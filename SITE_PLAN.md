@@ -47,8 +47,11 @@ No Markdown pipeline, no static site generator: the site is a NetWasm.UI app, li
 - **Do not add the site to `NetWasm.UI.BareComponents.slnx`**: the slnx currently holds only the
   library and tests, and the demo is deliberately out of it (a clean parallel build compiles a
   wasm project twice and fails). Build the site standalone: `dotnet build site`.
-- Run with `dotnet nwui-dev` from `site/` (the dev server handles deep links; `dotnet run` does
-  not).
+- Run with `dotnet run` from `site/` for a quick look at the root page, or `dotnet nwui-dev` when
+  checking routed pages (only the dev server falls back to `index.html` for deep links). Where
+  `nwui-dev` is not installed, verify deep links with `dotnet publish site -c Release` and a
+  throwaway SPA-fallback static server over the output; never add a server dependency to the repo
+  for this.
 - Styling: see "Styling" below. Tailwind builds `site/wwwroot/app.css` through a `BuildTailwind`
   target like the demo's; the site is styled by the site's CSS only (the library ships none).
 

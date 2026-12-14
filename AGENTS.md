@@ -48,8 +48,10 @@ dotnet build                                                         # the whole
 dotnet test                                                          # unit tests
 dotnet pack src\NetWasm.UI.BareComponents -c Release -o artifacts     # the NuGet package
 dotnet run --project samples\BareComponents.Server                    # demo at http://localhost:5180
-dotnet nwui-dev                                                      # only for a standalone sample app
+dotnet nwui-dev                                                      # standalone wasm dev server, e.g. the docs site in site\ (not installed everywhere)
 ```
+
+The docs site in `site/` is a standalone wasm app: `dotnet run --project site` serves it for the root URL. Use `dotnet nwui-dev` instead when checking routed pages: only the dev server falls back to `index.html` for deep links. Where `nwui-dev` is not installed, verify deep links by publishing (`dotnet publish site -c Release`) and serving the output with SPA fallback - a throwaway static server is fine for a check, but never add a server dependency to the repo for it.
 
 The demo's `wwwroot/app.css` is built by Tailwind on every demo build (`BuildTailwind` target) using the `tailwindcss.cli` .NET tool from `.config/dotnet-tools.json`; run it by hand with `dotnet tailwindcss -i samples\BareComponents.Demo\Styles\tailwind.css -o samples\BareComponents.Demo\wwwroot\app.css --minify`. No npm.
 
