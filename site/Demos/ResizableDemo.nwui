@@ -68,31 +68,12 @@
     private void ApplyLeftSize(double size)
     {
         leftSize.Value = size;
-        sizeText.Value = "left " + FormatPercent(size) + " · right " + FormatPercent(rightSize.Peek());
+        sizeText.Value = $"left {size:0}% · right {rightSize.Peek():0}%";
     }
 
     private void ApplyRightSize(double size)
     {
         rightSize.Value = size;
-        sizeText.Value = "left " + FormatPercent(leftSize.Peek()) + " · right " + FormatPercent(size);
-    }
-
-    private static string FormatPercent(double value) => FormatInt((int)(value + 0.5)) + "%";
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
+        sizeText.Value = $"left {leftSize.Peek():0}% · right {size:0}%";
     }
 }

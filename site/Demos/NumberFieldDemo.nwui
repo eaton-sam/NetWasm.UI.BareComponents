@@ -27,27 +27,6 @@
     private void ApplyCount(double? value)
     {
         count.Value = value;
-        countText.Value = value.HasValue ? FormatCount(value.Value) : "(empty)";
-    }
-
-    // Values in this demo land on whole numbers (step 2 from a 0 minimum), so an
-    // ASCII digit loop over the integer part is enough — no culture tables.
-    private static string FormatCount(double value) => FormatInt((int)value);
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
+        countText.Value = value.HasValue ? value.Value.ToString() : "(empty)";
     }
 }

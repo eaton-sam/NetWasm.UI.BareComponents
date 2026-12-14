@@ -50,7 +50,7 @@
     private void ApplyOpenItems(IReadOnlyList<string> values)
     {
         openItems.Value = values;
-        openText.Value = JoinValues(values);
+        openText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 
     private void OpenBoth()
@@ -63,17 +63,5 @@
     {
         openItems.Value = new string[0];
         openText.Value = "none";
-    }
-
-    private static string JoinValues(IReadOnlyList<string> values)
-    {
-        if (values.Count == 0) return "none";
-        var text = values[0];
-        for (var i = 1; i < values.Count; i++)
-        {
-            text += ", " + values[i];
-        }
-
-        return text;
     }
 }

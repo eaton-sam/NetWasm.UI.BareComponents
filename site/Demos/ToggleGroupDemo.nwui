@@ -33,30 +33,18 @@
     private void ApplyAlignment(IReadOnlyList<string> values)
     {
         alignment.Value = values;
-        alignmentText.Value = JoinValues(values);
+        alignmentText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 
     private void ApplyFormatting(IReadOnlyList<string> values)
     {
         formatting.Value = values;
-        formattingText.Value = JoinValues(values);
+        formattingText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 
     private void ApplyReading(IReadOnlyList<string> values)
     {
         reading.Value = values;
-        readingText.Value = JoinValues(values);
-    }
-
-    private static string JoinValues(IReadOnlyList<string> values)
-    {
-        if (values.Count == 0) return "none";
-        var text = values[0];
-        for (var i = 1; i < values.Count; i++)
-        {
-            text += ", " + values[i];
-        }
-
-        return text;
+        readingText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 }

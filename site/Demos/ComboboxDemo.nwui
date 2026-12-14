@@ -1,3 +1,4 @@
+@using System
 @using NetWasm.UI.BareComponents
 
 <section class="bc-combobox-demo">
@@ -59,7 +60,7 @@
         var result = new List<Lang>();
         foreach (var lang in Languages)
         {
-            if (ContainsIgnoringCase(lang.Text, text))
+            if (lang.Text.Contains(text, StringComparison.OrdinalIgnoreCase))
             {
                 result.Add(lang);
             }
@@ -67,28 +68,4 @@
 
         return result;
     }
-
-    // ASCII case folding: OrdinalIgnoreCase and ToLowerInvariant would pull the Unicode
-    // tables into the Wasm, so fold 'A'-'Z' by hand (a plain contains, no substring search
-    // beyond that).
-    private static bool ContainsIgnoringCase(string text, string query)
-    {
-        for (var start = 0; start + query.Length <= text.Length; start++)
-        {
-            var i = 0;
-            while (i < query.Length && Fold(text[start + i]) == Fold(query[i]))
-            {
-                i++;
-            }
-
-            if (i == query.Length)
-            {
-                return true;
-            }
-        }
-
-        return query.Length == 0;
-    }
-
-    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
 }

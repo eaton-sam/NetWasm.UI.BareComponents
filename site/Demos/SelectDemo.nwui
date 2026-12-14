@@ -30,7 +30,14 @@
     private void ApplyCountry(string value)
     {
         country.Value = value.Length == 0 ? null : value;
-        countryText.Value = value.Length == 0 ? "(none)" : TextOf(value);
+        countryText.Value = value switch
+        {
+            "" => "(none)",
+            "se" => "Sweden",
+            "no" => "Norway",
+            "us" => "United States",
+            _ => value,
+        };
     }
 
     private void SelectSweden()
@@ -43,13 +50,5 @@
     {
         country.Value = "us";
         countryText.Value = "United States";
-    }
-
-    private static string TextOf(string value)
-    {
-        if (value == "se") return "Sweden";
-        if (value == "no") return "Norway";
-        if (value == "us") return "United States";
-        return value;
     }
 }

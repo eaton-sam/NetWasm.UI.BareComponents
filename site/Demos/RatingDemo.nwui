@@ -27,29 +27,6 @@
     private void ApplyScore(double value)
     {
         score.Value = value;
-        scoreText.Value = FormatRating(value);
-    }
-
-    private static string FormatRating(double value)
-    {
-        var whole = (int)value;
-        return value - whole == 0 ? FormatInt(whole) : FormatInt(whole) + ".5";
-    }
-
-    // Ratings here are 0 to 5 in half steps, so an ASCII digit loop over the
-    // integer part is enough — no culture tables.
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var digits = new char[2];
-        var at = digits.Length;
-        var remaining = value;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + remaining % 10);
-            remaining /= 10;
-        }
-
-        return new string(digits, at, digits.Length - at);
+        scoreText.Value = value.ToString();
     }
 }

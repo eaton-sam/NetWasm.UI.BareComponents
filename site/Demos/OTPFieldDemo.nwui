@@ -23,7 +23,7 @@
     private void ApplyCode(string value)
     {
         code.Value = value;
-        filledText.Value = FormatInt(value.Length) + " of 6";
+        filledText.Value = $"{value.Length} of 6";
         if (value.Length < 6)
         {
             codeStatus.Value = "Waiting for the code.";
@@ -37,22 +37,5 @@
         code.Value = "";
         filledText.Value = "0 of 6";
         codeStatus.Value = "Waiting for the code.";
-    }
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
     }
 }

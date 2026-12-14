@@ -25,27 +25,10 @@
     private void ApplyPage(int value)
     {
         page.Value = value;
-        pageText.Value = FormatInt(value);
+        pageText.Value = value.ToString();
     }
 
     private void GoFirst() => ApplyPage(1);
 
     private void GoLast() => ApplyPage(10);
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
-    }
 }

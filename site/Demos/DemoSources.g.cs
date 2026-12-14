@@ -60,7 +60,7 @@ internal static class DemoSources
     private void ApplyOpenItems(IReadOnlyList<string> values)
     {
         openItems.Value = values;
-        openText.Value = JoinValues(values);
+        openText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 
     private void OpenBoth()
@@ -73,18 +73,6 @@ internal static class DemoSources
     {
         openItems.Value = new string[0];
         openText.Value = "none";
-    }
-
-    private static string JoinValues(IReadOnlyList<string> values)
-    {
-        if (values.Count == 0) return "none";
-        var text = values[0];
-        for (var i = 1; i < values.Count; i++)
-        {
-            text += ", " + values[i];
-        }
-
-        return text;
     }
 }
 """;
@@ -486,19 +474,7 @@ internal static class DemoSources
     private void ApplyFruits(IReadOnlyList<string> values)
     {
         fruits.Value = values;
-        fruitsText.Value = JoinValues(values);
-    }
-
-    private static string JoinValues(IReadOnlyList<string> values)
-    {
-        if (values.Count == 0) return "none";
-        var text = values[0];
-        for (var i = 1; i < values.Count; i++)
-        {
-            text += ", " + values[i];
-        }
-
-        return text;
+        fruitsText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 }
 """;
@@ -1076,6 +1052,7 @@ internal static class DemoSources
 """;
     /// <summary>Source of ComboboxDemo.</summary>
     public const string ComboboxDemo = """
+@using System
 @using NetWasm.UI.BareComponents
 
 <section class="bc-combobox-demo">
@@ -1137,7 +1114,7 @@ internal static class DemoSources
         var result = new List<Lang>();
         foreach (var lang in Languages)
         {
-            if (ContainsIgnoringCase(lang.Text, text))
+            if (lang.Text.Contains(text, StringComparison.OrdinalIgnoreCase))
             {
                 result.Add(lang);
             }
@@ -1145,30 +1122,6 @@ internal static class DemoSources
 
         return result;
     }
-
-    // ASCII case folding: OrdinalIgnoreCase and ToLowerInvariant would pull the Unicode
-    // tables into the Wasm, so fold 'A'-'Z' by hand (a plain contains, no substring search
-    // beyond that).
-    private static bool ContainsIgnoringCase(string text, string query)
-    {
-        for (var start = 0; start + query.Length <= text.Length; start++)
-        {
-            var i = 0;
-            while (i < query.Length && Fold(text[start + i]) == Fold(query[i]))
-            {
-                i++;
-            }
-
-            if (i == query.Length)
-            {
-                return true;
-            }
-        }
-
-        return query.Length == 0;
-    }
-
-    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
 }
 """;
     /// <summary>Source of ContextMenuDemo.</summary>
@@ -1746,24 +1699,7 @@ internal static class DemoSources
     private void ApplyFiles(IReadOnlyList<BrowserFile> value)
     {
         files.Value = value;
-        fileCount.Value = value.Count == 1 ? "1 file" : FormatInt(value.Count) + " files";
-    }
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
+        fileCount.Value = value.Count == 1 ? "1 file" : $"{value.Count} files";
     }
 }
 """;
@@ -2265,6 +2201,7 @@ internal static class DemoSources
 """;
     /// <summary>Source of MultiComboboxDemo.</summary>
     public const string MultiComboboxDemo = """
+@using System
 @using NetWasm.UI.BareComponents
 
 <section class="bc-multi-combobox-demo">
@@ -2346,7 +2283,7 @@ internal static class DemoSources
         var result = new List<Lang>();
         foreach (var lang in Languages)
         {
-            if (ContainsIgnoringCase(lang.Text, text))
+            if (lang.Text.Contains(text, StringComparison.OrdinalIgnoreCase))
             {
                 result.Add(lang);
             }
@@ -2354,30 +2291,6 @@ internal static class DemoSources
 
         return result;
     }
-
-    // ASCII case folding: OrdinalIgnoreCase and ToLowerInvariant would pull the Unicode
-    // tables into the Wasm, so fold 'A'-'Z' by hand (a plain contains, no substring search
-    // beyond that).
-    private static bool ContainsIgnoringCase(string text, string query)
-    {
-        for (var start = 0; start + query.Length <= text.Length; start++)
-        {
-            var i = 0;
-            while (i < query.Length && Fold(text[start + i]) == Fold(query[i]))
-            {
-                i++;
-            }
-
-            if (i == query.Length)
-            {
-                return true;
-            }
-        }
-
-        return query.Length == 0;
-    }
-
-    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
 }
 """;
     /// <summary>Source of NavigationMenuDemo.</summary>
@@ -2490,28 +2403,7 @@ internal static class DemoSources
     private void ApplyCount(double? value)
     {
         count.Value = value;
-        countText.Value = value.HasValue ? FormatCount(value.Value) : "(empty)";
-    }
-
-    // Values in this demo land on whole numbers (step 2 from a 0 minimum), so an
-    // ASCII digit loop over the integer part is enough — no culture tables.
-    private static string FormatCount(double value) => FormatInt((int)value);
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
+        countText.Value = value.HasValue ? value.Value.ToString() : "(empty)";
     }
 }
 """;
@@ -2542,7 +2434,7 @@ internal static class DemoSources
     private void ApplyCode(string value)
     {
         code.Value = value;
-        filledText.Value = FormatInt(value.Length) + " of 6";
+        filledText.Value = $"{value.Length} of 6";
         if (value.Length < 6)
         {
             codeStatus.Value = "Waiting for the code.";
@@ -2556,23 +2448,6 @@ internal static class DemoSources
         code.Value = "";
         filledText.Value = "0 of 6";
         codeStatus.Value = "Waiting for the code.";
-    }
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
     }
 }
 """;
@@ -2605,29 +2480,12 @@ internal static class DemoSources
     private void ApplyPage(int value)
     {
         page.Value = value;
-        pageText.Value = FormatInt(value);
+        pageText.Value = value.ToString();
     }
 
     private void GoFirst() => ApplyPage(1);
 
     private void GoLast() => ApplyPage(10);
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
-    }
 }
 """;
     /// <summary>Source of PasswordInputDemo.</summary>
@@ -2667,27 +2525,10 @@ internal static class DemoSources
     private void ApplyPassword(string value)
     {
         password.Value = value;
-        passwordLength.Value = FormatInt(value.Length);
+        passwordLength.Value = value.Length.ToString();
     }
 
     private void ApplyVisible(bool value) => visible.Value = value;
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
-    }
 }
 """;
     /// <summary>Source of PopoverDemo.</summary>
@@ -2893,30 +2734,7 @@ internal static class DemoSources
     private void ApplyScore(double value)
     {
         score.Value = value;
-        scoreText.Value = FormatRating(value);
-    }
-
-    private static string FormatRating(double value)
-    {
-        var whole = (int)value;
-        return value - whole == 0 ? FormatInt(whole) : FormatInt(whole) + ".5";
-    }
-
-    // Ratings here are 0 to 5 in half steps, so an ASCII digit loop over the
-    // integer part is enough — no culture tables.
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var digits = new char[2];
-        var at = digits.Length;
-        var remaining = value;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + remaining % 10);
-            remaining /= 10;
-        }
-
-        return new string(digits, at, digits.Length - at);
+        scoreText.Value = value.ToString();
     }
 }
 """;
@@ -2992,32 +2810,13 @@ internal static class DemoSources
     private void ApplyLeftSize(double size)
     {
         leftSize.Value = size;
-        sizeText.Value = "left " + FormatPercent(size) + " · right " + FormatPercent(rightSize.Peek());
+        sizeText.Value = $"left {size:0}% · right {rightSize.Peek():0}%";
     }
 
     private void ApplyRightSize(double size)
     {
         rightSize.Value = size;
-        sizeText.Value = "left " + FormatPercent(leftSize.Peek()) + " · right " + FormatPercent(size);
-    }
-
-    private static string FormatPercent(double value) => FormatInt((int)(value + 0.5)) + "%";
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
+        sizeText.Value = $"left {leftSize.Peek():0}% · right {size:0}%";
     }
 }
 """;
@@ -3112,7 +2911,14 @@ internal static class DemoSources
     private void ApplyCountry(string value)
     {
         country.Value = value.Length == 0 ? null : value;
-        countryText.Value = value.Length == 0 ? "(none)" : TextOf(value);
+        countryText.Value = value switch
+        {
+            "" => "(none)",
+            "se" => "Sweden",
+            "no" => "Norway",
+            "us" => "United States",
+            _ => value,
+        };
     }
 
     private void SelectSweden()
@@ -3125,14 +2931,6 @@ internal static class DemoSources
     {
         country.Value = "us";
         countryText.Value = "United States";
-    }
-
-    private static string TextOf(string value)
-    {
-        if (value == "se") return "Sweden";
-        if (value == "no") return "Norway";
-        if (value == "us") return "United States";
-        return value;
     }
 }
 """;
@@ -3261,34 +3059,13 @@ internal static class DemoSources
     private void ApplyVolume(IReadOnlyList<double> values)
     {
         volume.Value = values;
-        volumeText.Value = values.Count > 0 ? FormatInt((int)values[0]) : "";
+        volumeText.Value = values.Count > 0 ? values[0].ToString() : "";
     }
 
     private void ApplyRange(IReadOnlyList<double> values)
     {
         rangeValues.Value = values;
-        rangeText.Value = values.Count > 1
-            ? FormatInt((int)values[0]) + " to " + FormatInt((int)values[1])
-            : "";
-    }
-
-    // Step is 1 here, so values land on whole numbers; an ASCII digit loop
-    // formats them without culture tables.
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
+        rangeText.Value = values.Count > 1 ? $"{values[0]} to {values[1]}" : "";
     }
 }
 """;
@@ -3421,24 +3198,7 @@ internal static class DemoSources
     private void ApplyStep(int value)
     {
         step.Value = value;
-        stepText.Value = FormatInt(value);
-    }
-
-    private static string FormatInt(int value)
-    {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var remaining = negative ? -(long)value : value;
-        var digits = new char[11];
-        var at = digits.Length;
-        while (remaining > 0)
-        {
-            digits[--at] = (char)('0' + (int)(remaining % 10));
-            remaining /= 10;
-        }
-
-        if (negative) digits[--at] = '-';
-        return new string(digits, at, digits.Length - at);
+        stepText.Value = value.ToString();
     }
 }
 """;
@@ -3820,31 +3580,19 @@ internal static class DemoSources
     private void ApplyAlignment(IReadOnlyList<string> values)
     {
         alignment.Value = values;
-        alignmentText.Value = JoinValues(values);
+        alignmentText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 
     private void ApplyFormatting(IReadOnlyList<string> values)
     {
         formatting.Value = values;
-        formattingText.Value = JoinValues(values);
+        formattingText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 
     private void ApplyReading(IReadOnlyList<string> values)
     {
         reading.Value = values;
-        readingText.Value = JoinValues(values);
-    }
-
-    private static string JoinValues(IReadOnlyList<string> values)
-    {
-        if (values.Count == 0) return "none";
-        var text = values[0];
-        for (var i = 1; i < values.Count; i++)
-        {
-            text += ", " + values[i];
-        }
-
-        return text;
+        readingText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
     }
 }
 """;
