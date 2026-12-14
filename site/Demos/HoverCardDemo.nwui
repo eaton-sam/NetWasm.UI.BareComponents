@@ -3,7 +3,7 @@
 <section class="bc-hover-card-demo">
     <div class="bc-hover-card-demo-block">
         <h3 class="bc-hover-card-demo-heading">Preview behind a name</h3>
-        <p class="bc-hover-card-demo-note">Rest the pointer on the name below, or tab to it — focus opens at once, no delay. Moving into the card keeps it open and the link inside stays reachable; leaving both parts closes it after the close delay. The card never steals focus on hover.</p>
+        <p class="bc-hover-card-demo-note">Rest the pointer on the name below, or tab to it; focus opens at once, no delay. Moving into the card keeps it open and the link inside stays reachable; leaving both parts closes it after the close delay. The card never steals focus on hover.</p>
         <p class="bc-hover-card-text">
             Written by
             <HoverCard>
@@ -20,7 +20,7 @@
                     <a href="/components/popover" class="bc-hover-card-link">Read the Popover docs</a>
                 </HoverCardContent>
             </HoverCard>
-            — hover or focus the name to preview the card.
+            (hover or focus the name to preview the card).
         </p>
     </div>
 

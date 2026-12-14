@@ -85,7 +85,7 @@ internal sealed class CardState
 /// </summary>
 /// <remarks>
 /// <para>
-/// Unlike a dialog, a card is not a landmark by default — a dashboard full of
+/// Unlike a dialog, a card is not a landmark by default: a dashboard full of
 /// <c>role="region"</c> cards would clutter screen-reader landmark navigation. Pass
 /// <c>role="region"</c> through the caller's attributes to opt in when a card is a
 /// meaningful landmark. The root publishes <c>aria-labelledby</c> (the title's id,
@@ -93,13 +93,13 @@ internal sealed class CardState
 /// description's id, while a <see cref="CardDescription"/> is rendered) reactively.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) —
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision):
 /// each part renders its fixed element. Unlike Kobalte, where only the title and
 /// description read the context, <em>every</em> part requires a <see cref="Card"/>
 /// ancestor and throws the context error outside one
 /// (<c>No value provided for context 'NetWasm.UI.BareComponents.Card'</c>): a header,
 /// content or footer rendered outside a card is a wiring mistake, not a standalone
-/// widget. There are also no per-part custom <c>id</c> props — the title and
+/// widget. There are also no per-part custom <c>id</c> props: the title and
 /// description ids are the deterministic suffixes <c>&lt;id&gt;-title</c> and
 /// <c>&lt;id&gt;-description</c> (a caller <c>id</c> attribute on a part still wins
 /// through the splat, but the root's <c>aria-*</c> keeps pointing at the generated
@@ -136,7 +136,7 @@ public sealed class Card : Component
 
 /// <summary>
 /// Groups a card's title, description and header action: a <c>&lt;div&gt;</c>.
-/// Ships no layout — arrange <see cref="CardTitle"/>/<see cref="CardDescription"/>
+/// Ships no layout; arrange <see cref="CardTitle"/>/<see cref="CardDescription"/>
 /// alongside <see cref="CardHeaderAction"/> with your own CSS (for example a
 /// two-column grid). Must be used inside a <see cref="Card"/> (using it outside
 /// throws the context error).
@@ -246,7 +246,7 @@ public sealed class CardFooter : Component
 /// A structural slot for a trailing header action (for example an icon button or
 /// menu trigger), so it can be grid/flex-positioned against
 /// <see cref="CardTitle"/>/<see cref="CardDescription"/> without an extra wrapper
-/// <c>div</c>: a <c>&lt;div&gt;</c>. Ships no layout — this is a positioning hook
+/// <c>div</c>: a <c>&lt;div&gt;</c>. Ships no layout; this is a positioning hook
 /// for your own CSS, not a styled component. Must be used inside a
 /// <see cref="Card"/> (using it outside throws the context error).
 /// </summary>

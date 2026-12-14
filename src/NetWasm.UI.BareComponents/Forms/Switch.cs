@@ -18,7 +18,7 @@ namespace NetWasm.UI.BareComponents.Forms;
 /// Modeled on Kobalte's <c>switch-context</c> merged with its form-control context, with one
 /// structural deviation the task plan fixes: the focusable widget is a native
 /// <c>&lt;button role="switch"&gt;</c> (<see cref="SwitchControl"/>), and the native checkbox
-/// input (<see cref="SwitchInput"/>) is a hidden form carrier only — in Kobalte the hidden
+/// input (<see cref="SwitchInput"/>) is a hidden form carrier only, in Kobalte the hidden
 /// input is the widget (focusable, <c>role="switch"</c>) and the control is a plain
 /// <c>&lt;div&gt;</c>. A native button gives Space/Enter activation for free and needs no
 /// key handler; the hidden input keeps native form submission working.
@@ -30,7 +30,7 @@ internal sealed class SwitchState
 
     /// <summary>
     /// The functional visually-hidden style the input carries inline (the same one
-    /// <c>LiveAnnouncer</c> documents): hiding for function, not decoration — the library
+    /// <c>LiveAnnouncer</c> documents): hiding for function, not decoration: the library
     /// ships no CSS, and a <c>display:none</c> input could not be focused by constraint
     /// validation when the switch is required.
     /// </summary>
@@ -159,9 +159,9 @@ internal static class SwitchData
 
 /// <summary>
 /// A switch with shared field wiring (modeled on Kobalte's <c>Switch.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share — a
-/// <see cref="FormControlState"/> (input id, flags, description/error registration) plus the
-/// ownable checked state — and renders <see cref="SwitchInput"/>, <see cref="SwitchControl"/>
+/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share (a
+/// <see cref="FormControlState"/> with input id, flags and description/error registration,
+/// plus the ownable checked state) and renders <see cref="SwitchInput"/>, <see cref="SwitchControl"/>
 /// (usually wrapping <see cref="SwitchThumb"/>), <see cref="SwitchLabel"/>,
 /// <see cref="SwitchDescription"/> and <see cref="SwitchError"/> around it.
 /// </summary>
@@ -182,7 +182,7 @@ internal static class SwitchData
 /// </para>
 /// <para>
 /// Deviations from Kobalte: the widget is the button control, not the hidden input (see
-/// <see cref="SwitchState"/>); no <c>as</c> polymorphism (library-wide v1 decision) — the root
+/// <see cref="SwitchState"/>); no <c>as</c> polymorphism (library-wide v1 decision): the root
 /// is always a <c>&lt;div&gt;</c>, the control always a <c>&lt;button&gt;</c>, the thumb always
 /// a <c>&lt;span&gt;</c>. There is no <c>validationState</c> enum or <c>Form</c> error
 /// distribution yet (<see cref="Invalid"/> is a <see cref="Prop{T}"/> bool, so no
@@ -215,7 +215,7 @@ public sealed class Switch : Component
     /// <summary>The initial checked state when uncontrolled (<see cref="Checked"/> is null). Defaults to unchecked (off).</summary>
     public bool DefaultChecked { get; set; }
 
-    /// <summary>Called with the new checked state on user changes only — never when the caller writes <see cref="Checked"/>.</summary>
+    /// <summary>Called with the new checked state on user changes only; never when the caller writes <see cref="Checked"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnCheckedChange</c> (see <c>AGENTS.md</c>).
@@ -225,7 +225,7 @@ public sealed class Switch : Component
     /// <summary>Whether the switch is disabled. Publishes <c>data-disabled</c> on the root and every part and disables the control button and the hidden input; user changes are ignored while disabled.</summary>
     public Prop<bool> Disabled { get; set; } = false;
 
-    /// <summary>Whether the switch is required. Publishes <c>data-required</c> on the root and every part and <c>aria-required</c> on the control (and carrier input); the hidden carrier input deliberately carries no native <c>required</c> — it is <c>aria-hidden</c> and out of the tab order, so the control's <c>aria-required</c> (and any <c>Field&lt;T&gt;</c> validation) owns the message.</summary>
+    /// <summary>Whether the switch is required. Publishes <c>data-required</c> on the root and every part and <c>aria-required</c> on the control (and carrier input); the hidden carrier input deliberately carries no native <c>required</c>; it is <c>aria-hidden</c> and out of the tab order, so the control's <c>aria-required</c> (and any <c>Field&lt;T&gt;</c> validation) owns the message.</summary>
     public Prop<bool> Required { get; set; } = false;
 
     /// <summary>Whether the switch is invalid. Publishes <c>data-invalid</c> on the root and every part and <c>aria-invalid</c> on the control and the hidden input; the caller renders <see cref="SwitchError"/> while invalid.</summary>
@@ -264,7 +264,7 @@ public sealed class Switch : Component
 
 /// <summary>
 /// The hidden native <c>&lt;input type="checkbox"&gt;</c> of a <see cref="Switch"/>: it exists
-/// for native form submission (and for a label click activating it), not as a widget — it is
+/// for native form submission (and for a label click activating it), not as a widget; it is
 /// visually hidden with the functional inline style documented on <see cref="SwitchState"/>,
 /// <c>tabindex="-1"</c> and <c>aria-hidden="true"</c>, so the one tab stop and the one
 /// accessible switch is the control button. Its id, <c>name</c>, form <c>value</c>,

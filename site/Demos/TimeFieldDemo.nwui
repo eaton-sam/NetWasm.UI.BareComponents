@@ -14,7 +14,7 @@
 
     <div class="bc-time-field-demo-block">
         <h3 class="bc-time-field-demo-heading">Starts at, 12-hour and controlled</h3>
-        <p class="bc-time-field-demo-note">With <code>Hour12</code> the hour runs 1–12 and an AM/PM segment appears — type <code>a</code> or <code>p</code> on it, or toggle it with the arrows. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; on a 12-hour clock the value composes only once the period is set. Last change: @startStatus</p>
+        <p class="bc-time-field-demo-note">With <code>Hour12</code> the hour runs 1–12 and an AM/PM segment appears: type <code>a</code> or <code>p</code> on it, or toggle it with the arrows. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; on a 12-hour clock the value composes only once the period is set. Last change: @startStatus</p>
         <TimeField Id="bc-time-start" @bind-Value="start" OnValueChange="@ApplyStart" Hour12="@true" Name="starts" class="bc-time-field">
             <TimeFieldLabel class="bc-time-field-label">Starts at</TimeFieldLabel>
             <TimeFieldInput class="bc-time-field-input" />

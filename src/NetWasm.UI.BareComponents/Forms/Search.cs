@@ -25,7 +25,7 @@ namespace NetWasm.UI.BareComponents.Forms;
 /// Deviation from Kobalte (deliberate, matching this project's plan): Kobalte's <c>Search</c> is a
 /// combobox with externally handled filtering (options, listbox, debounce, loading/no-result
 /// indicators). That behavior belongs to the Combobox family; this component is the plain
-/// clearable search text field — for a suggestions listbox, point a Combobox at the same value.
+/// clearable search text field, for a suggestions listbox, point a Combobox at the same value.
 /// There is also no <c>as</c> polymorphism (library-wide v1 decision), and the value callback
 /// follows the library convention (<see cref="OnValueChange"/>, not Kobalte's <c>onChange</c>).
 /// A part used outside a <see cref="Search"/> throws.
@@ -46,7 +46,7 @@ public sealed class Search : Component
     /// <summary>The initial text when uncontrolled (<see cref="Value"/> is null). Defaults to empty.</summary>
     public string DefaultValue { get; set; } = "";
 
-    /// <summary>Called with the new text on user edits only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new text on user edits only; never when the caller writes <see cref="Value"/>.</summary>
     public Action<string>? OnValueChange { get; set; }
 
     /// <summary>Whether the field is disabled. Publishes <c>data-disabled</c> on the root and every part and disables the input and the clear button.</summary>
@@ -98,9 +98,10 @@ public sealed class Search : Component
 }
 
 /// <summary>
-/// The native <c>&lt;input type="search"&gt;</c> of a <see cref="Search"/>: the same
-/// id/<c>name</c>/value/disabled/required/readonly and ARIA wiring as <see cref="TextFieldInput"/>,
-/// plus keyboard handling — Enter fires the root's <see cref="Search.OnSearch"/> with the current
+/// The native <c>&lt;input type="search"&gt;</c> of a <see cref="Search"/>, with the same
+/// id/<c>name</c>/value/disabled/required/readonly and ARIA wiring as
+/// <see cref="TextFieldInput"/>, plus keyboard handling: Enter fires the root's
+/// <see cref="Search.OnSearch"/> with the current
 /// text, Escape clears the text (through the user-edit path, so <c>OnValueChange</c> fires when
 /// it was non-empty). Must be used inside a <see cref="Search"/>.
 /// </summary>
@@ -155,14 +156,14 @@ public sealed class SearchInput : Component
 /// <summary>
 /// The clear button of a <see cref="Search"/>: a native <c>&lt;button type="button"&gt;</c>
 /// rendered only while the value is non-empty. Clicking clears the text (through the user-edit
-/// path, so <c>OnValueChange</c> fires) and returns focus to the input — the button itself is
+/// path, so <c>OnValueChange</c> fires) and returns focus to the input: the button itself is
 /// about to leave the tree, so focus must not be lost with it. Must be used inside a
 /// <see cref="Search"/>.
 /// </summary>
 /// <remarks>
 /// A component builds exactly one root node, so the button sits in a bare wrapper
-/// <c>&lt;span&gt;</c> (no slot, no attributes of its own) that is always present; the button —
-/// the part consumers style — appears and leaves with the value. The caller's attributes land on
+/// <c>&lt;span&gt;</c> (no slot, no attributes of its own) that is always present; the button
+/// (the part consumers style) appears and leaves with the value. The caller's attributes land on
 /// the button. While the field is disabled the button is disabled (and unreachable in practice:
 /// clearing is also guarded by the disabled check on the edit path).
 /// </remarks>

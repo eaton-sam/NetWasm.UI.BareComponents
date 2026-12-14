@@ -5,7 +5,7 @@ namespace NetWasm.UI.Color;
 /// the color area/slider/wheel). The numeric domain of a channel is its displayed
 /// domain: red/green/blue are bytes (<c>0..255</c>), hue is degrees (<c>0..360</c>,
 /// wrapping to <c>0</c>), saturation and lightness are percents (<c>0..100</c>, the HSL
-/// saturation/lightness — this library has no HSV saturation channel), and alpha is a
+/// saturation/lightness; this library has no HSV saturation channel), and alpha is a
 /// percent (<c>0..100</c>, <c>100</c> being opaque).
 /// </summary>
 public enum ColorChannel
@@ -113,7 +113,7 @@ internal static class ColorChannelInfo
     /// Normalizes a displayed-domain value for a commit: NaN counts as the minimum,
     /// the value is clamped to [<see cref="Min(ColorChannel)"/>, <see cref="Max(ColorChannel)"/>]
     /// and rounded to the channel's whole-unit step (hue <c>360</c> stays <c>360</c>
-    /// here and wraps to <c>0</c> only when it is stored on a color — see
+    /// here and wraps to <c>0</c> only when it is stored on a color (see
     /// <see cref="ColorValue.WithChannel(ColorChannel, double)"/>).
     /// </summary>
     /// <param name="channel">The channel.</param>

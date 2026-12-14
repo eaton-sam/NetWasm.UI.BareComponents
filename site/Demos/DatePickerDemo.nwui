@@ -4,7 +4,7 @@
 <section class="bc-date-picker-demo">
     <div class="bc-date-picker-demo-block">
         <h3 class="bc-date-picker-demo-heading">Segments plus a calendar popover, one value</h3>
-        <p class="bc-date-picker-demo-note">A segmented date input and a calendar popover anchored to its trigger button, sharing one value: type a date, or open the calendar and pick a day — picking commits the value, closes the panel and returns focus to the trigger. Escape and a click outside dismiss it. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. Last change: @pickedStatus</p>
+        <p class="bc-date-picker-demo-note">A segmented date input and a calendar popover anchored to its trigger button, sharing one value: type a date, or open the calendar and pick a day; picking commits the value, closes the panel and returns focus to the trigger. Escape and a click outside dismiss it. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. Last change: @pickedStatus</p>
         <DatePicker Id="bc-picker-appointment" @bind-Value="picked" OnValueChange="@ApplyPicked" MinValue="@minDate" MaxValue="@maxDate" Name="date" class="bc-date-picker">
             <DatePickerLabel class="bc-date-picker-label">Appointment date</DatePickerLabel>
             <div class="bc-date-picker-row">
@@ -20,7 +20,7 @@
 
     <div class="bc-date-picker-demo-block">
         <h3 class="bc-date-picker-demo-heading">Trigger only, open state controlled by the page</h3>
-        <p class="bc-date-picker-demo-note">The popover open state is its own triple: the page owns it with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>. The buttons below write the signal directly — no callback fires for those — while the trigger, Escape and a calendar pick report through the handler. Last open change: @openStatus</p>
+        <p class="bc-date-picker-demo-note">The popover open state is its own triple: the page owns it with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>. The buttons below write the signal directly (no callback fires for those), while the trigger, Escape and a calendar pick report through the handler. Last open change: @openStatus</p>
         <div class="bc-date-picker-demo-row">
             <button type="button" class="bc-date-picker-demo-button" @onclick="OpenFromPage">Open from the page</button>
             <button type="button" class="bc-date-picker-demo-button" @onclick="CloseFromPage">Close from the page</button>

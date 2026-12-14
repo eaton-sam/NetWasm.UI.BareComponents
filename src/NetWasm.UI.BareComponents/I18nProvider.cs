@@ -8,14 +8,14 @@ namespace NetWasm.UI.BareComponents;
 
 /// <summary>
 /// Translates message keys through the nearest enclosing <see cref="I18nProvider"/>.
-/// Call while building a descendant of a provider — or from an effect, reactive lambda
+/// Call while building a descendant of a provider, or from an effect, reactive lambda
 /// or event handler created while building, like <c>Use</c>: each call looks up the
 /// nearest provided <see cref="I18nState"/> at call time. When no provider exists, or
 /// the provider's dictionary has no entry for the key, the English
 /// <paramref name="fallback"/> the caller passes is used (so components work with no
 /// provider at all, in English). Placeholders <c>{0}</c>/<c>{1}</c> in the resolved
 /// template are substituted by the single-pass ASCII scan in
-/// the internal substitution scan — no culture tables
+/// the internal substitution scan; no culture tables
 /// and no ICU number/date formatting: arguments are already-formatted strings.
 /// </summary>
 /// <remarks>
@@ -24,7 +24,7 @@ namespace NetWasm.UI.BareComponents;
 /// over <c>@solid-primitives/i18n</c> templates). Here there is one plain
 /// <see cref="IReadOnlyDictionary{TKey, TValue}"/> of override strings (see
 /// <see cref="I18nKeys"/>) and the English fallback travels with each call site; there
-/// are no formatters, collators, plurals or locale-derived direction/week-start — the
+/// are no formatters, collators, plurals or locale-derived direction/week-start: the
 /// dictionary is the whole mechanism, which keeps the Wasm small and behavior
 /// predictable. Components resolve their labels while building and capture them, so a
 /// provider value is read once per build (changing <see cref="I18nProvider.Messages"/>
@@ -106,11 +106,11 @@ public static class I18n
 /// <summary>
 /// Provides a locale tag and a plain string dictionary to every descendant component:
 /// the library's own default labels (month and weekday names, button accessible names,
-/// and the like — see <see cref="I18nKeys"/>) resolve through it via
+/// and the like; see <see cref="I18nKeys"/>) resolve through it via
 /// <see cref="I18n.Translate(string, string)"/>, falling back to built-in English per
 /// key. Place one around the content it localizes (an app typically places exactly one
 /// near its root); a nested provider overrides the outer one for its subtree (the
-/// nearest provider wins — dictionaries are not merged). Modeled on Kobalte's
+/// nearest provider wins; dictionaries are not merged). Modeled on Kobalte's
 /// <c>I18nProvider</c>, reduced to a dictionary (see <see cref="I18n"/>).
 /// </summary>
 /// <remarks>
@@ -118,7 +118,7 @@ public static class I18n
 /// The provider renders a single <c>&lt;div data-slot="i18n-provider" data-locale="…"&gt;</c>
 /// whose inline style is <c>display:contents</c>, splatted with the caller's attributes
 /// (a caller <c>style</c> joins it) and wrapping <see cref="ChildContent"/>. That style
-/// is functional, not decorative — exactly the documented exception
+/// is functional, not decorative: exactly the documented exception
 /// <see cref="LiveAnnouncer"/> uses for its visually-hidden regions, and the same
 /// pattern <c>NwUi.Primitives</c> uses for its context-only roots
 /// (<c>TooltipProvider</c>, <c>FocusScope</c>, <c>Portal</c>): a NetWasm.UI component's
@@ -128,7 +128,7 @@ public static class I18n
 /// removes the wrapper's box entirely, so the provider adds no layout. Deviations from
 /// Kobalte: no Intl formatters, collators or direction derivation (see
 /// <see cref="I18n"/>), and the dictionary is an override map over English fallbacks
-/// rather than a full locale catalog — untranslated keys stay English.
+/// rather than a full locale catalog; untranslated keys stay English.
 /// </para>
 /// <para>
 /// Default English messages (the fallback text each key resolves to; override any of
@@ -173,15 +173,15 @@ public sealed class I18nProvider : Component
     /// <summary>
     /// The locale tag descendants see and the root publishes as <c>data-locale</c>.
     /// Defaults to <c>"en"</c>; null or empty counts as <c>"en"</c>. The tag is carried,
-    /// not interpreted — no culture data is consulted (see <see cref="I18n"/>).
+    /// not interpreted; no culture data is consulted (see <see cref="I18n"/>).
     /// </summary>
     public string Locale { get; set; } = "en";
 
     /// <summary>
     /// The message overrides: <see cref="I18nKeys"/> keys mapped to translations
     /// (templates may use <c>{0}</c>/<c>{1}</c>). Null (the default) means every key
-    /// resolves to its built-in English fallback; a partial dictionary is fine — missing
-    /// keys (and null values) fall back per key.
+    /// resolves to its built-in English fallback; partial dictionaries are fine, and
+    /// missing keys (and null values) fall back per key.
     /// </summary>
     public IReadOnlyDictionary<string, string>? Messages { get; set; }
 
@@ -196,7 +196,7 @@ public sealed class I18nProvider : Component
             Part.Slot("i18n-provider"),
             Attr("data-locale", state.Locale),
             // Functional, not decorative: the wrapper has no box of its own (see the
-            // class remarks) — the framework's context-only-root pattern.
+            // class remarks): the framework's context-only-root pattern.
             Splat(Attributes, baseStyle: "display:contents"),
             ChildContent is null ? Spread() : ChildContent);
     }

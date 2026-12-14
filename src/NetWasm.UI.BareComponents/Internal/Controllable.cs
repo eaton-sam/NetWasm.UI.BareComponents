@@ -50,7 +50,7 @@ internal sealed class Controllable<T>
     /// <paramref name="value"/> to the signal first and then invokes
     /// <paramref name="onChange"/> with it, so a handler that reads <see cref="Value"/>
     /// already sees the new value; in controlled mode (<see cref="IsControlled"/>) it
-    /// never writes the caller's signal — the caller owns it — and only invokes the
+    /// never writes the caller's signal: the caller owns it, and only invokes the
     /// callback. When the caller writes the signal directly, no callback fires.
     /// </summary>
     /// <param name="value">The new value, chosen by the user.</param>

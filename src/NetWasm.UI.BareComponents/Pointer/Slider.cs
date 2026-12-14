@@ -257,7 +257,7 @@ internal sealed class SliderState
     /// The range part's reactive functional style (tracked): <c>--nwui-slider-range-start</c> and
     /// <c>--nwui-slider-range-end</c> as value-axis percentages (0% at <see cref="Min"/>, 100% at
     /// <see cref="Max"/>), so consumer CSS can inset the range between the thumbs (or from the start
-    /// edge for a single thumb) — for example <c>left: var(--nwui-slider-range-start); right:
+    /// edge for a single thumb), for example <c>left: var(--nwui-slider-range-start); right:
     /// calc(100% - var(--nwui-slider-range-end))</c> on a horizontal slider (mirrored when inverted).
     /// This is functional positioning published for the consumer's CSS, not visual styling.
     /// </summary>
@@ -628,8 +628,8 @@ internal sealed class SliderState
 
 /// <summary>
 /// The root of a slider (modeled on Kobalte's <c>Slider.Root</c>, following the WAI-ARIA slider
-/// pattern): a <c>&lt;div role="group"&gt;</c> providing the state its parts share — the ownable
-/// multi-thumb value, min/max/step, orientation, inverted and direction — and rendering
+/// pattern): a <c>&lt;div role="group"&gt;</c> providing the state its parts share (the ownable
+/// multi-thumb value, min/max/step, orientation, inverted and direction) and rendering
 /// <see cref="SliderLabel"/>, <see cref="SliderTrack"/> (with <see cref="SliderRange"/> and one
 /// <see cref="SliderThumb"/> per value) and <see cref="SliderValueLabel"/> around it. The root
 /// also renders one visually hidden form input per thumb, carrying the value under
@@ -639,7 +639,7 @@ internal sealed class SliderState
 /// <para>
 /// Pointer: a press on the track moves the closest thumb to the press (measured against the
 /// track's <c>GetRect</c>), a press on a thumb moves that thumb; window pointer moves keep
-/// dragging (no pointer capture in NwUi 0.21 — see the deviations), and the release ends the
+/// dragging (no pointer capture in NwUi 0.21; see the deviations), and the release ends the
 /// drag. While dragging the root, track and dragging thumb publish <c>data-dragging</c>. Keyboard
 /// on a thumb: arrows step by <see cref="Step"/> (all four arrows in either orientation, as in
 /// Kobalte), Shift+arrows and PageUp/PageDown step by the page size (a tenth of the range), Home
@@ -661,7 +661,7 @@ internal sealed class SliderState
 /// <c>Fill</c>) and publishes its start/end as the <c>--nwui-slider-range-start</c>/
 /// <c>--nwui-slider-range-end</c> CSS custom properties (and each thumb its
 /// <c>--nwui-slider-thumb-position</c>) instead of Kobalte's inline <c>left</c>/<c>right</c>/
-/// <c>transform</c> positioning — functional positioning for the consumer's CSS, the same pattern
+/// <c>transform</c> positioning; functional positioning for the consumer's CSS, the same pattern
 /// as <c>Drawer</c>'s swipe variables; the library sets no visual styles and no <c>touch-action</c>
 /// (consumer CSS should set <c>touch-action: none</c> on the track/thumbs, as the demo does).
 /// Kobalte tracks drags by pointer-capture deltas; here the value comes from the absolute pointer
@@ -686,7 +686,7 @@ public sealed class Slider : Component
     /// <summary>The initial values when uncontrolled (<see cref="Value"/> is null). Null or empty (the default) is a single thumb at <see cref="Min"/>.</summary>
     public IReadOnlyList<double>? DefaultValue { get; set; }
 
-    /// <summary>Called with the new values on user changes only (drag moves and keyboard steps) — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new values on user changes only (drag moves and keyboard steps); never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <see cref="OnValueChange"/> (see <c>AGENTS.md</c>).
@@ -850,7 +850,7 @@ public sealed class SliderTrack : Component
 /// The filled portion of the track (Kobalte's <c>Slider.Fill</c>, named <c>SliderRange</c> here):
 /// a <c>&lt;div&gt;</c> publishing the slider dataset and its span as the
 /// <c>--nwui-slider-range-start</c>/<c>--nwui-slider-range-end</c> CSS custom properties through a
-/// functional style (see <see cref="SliderState.RangeStyle"/>) — the start percent is 0 for a single
+/// functional style (see <see cref="SliderState.RangeStyle"/>): the start percent is 0 for a single
 /// thumb (the range runs from the start edge) and the smallest thumb's percent otherwise; the end
 /// percent is the largest thumb's. Must be used inside a <see cref="Slider"/> (using it outside
 /// throws the context error).
@@ -883,11 +883,11 @@ public sealed class SliderRange : Component
 /// One slider thumb (Kobalte's <c>Slider.Thumb</c>): a <c>&lt;span role="slider"&gt;</c> for the
 /// value at <see cref="Index"/>, publishing <c>aria-valuemin</c>/<c>aria-valuemax</c> (the global
 /// range, as in Kobalte), <c>aria-valuenow</c>/<c>aria-valuetext</c> (its clamped, invariantly
-/// formatted value, or the composing root's thumb-value-text override when one is given —
+/// formatted value, or the composing root's thumb-value-text override when one is given,
 /// see <see cref="Slider.ThumbValueTextOverride"/>), <c>aria-orientation</c>,
 /// <c>aria-labelledby</c> at the <see cref="SliderLabel"/>
 /// while one is rendered, the roving-free tab stop (<c>tabindex="0"</c> enabled, <c>"-1"</c>
-/// disabled — every thumb is tabbable, see <see cref="Slider"/>), <c>data-value</c>,
+/// disabled; every thumb is tabbable (see <see cref="Slider"/>), <c>data-value</c>,
 /// <c>data-index</c>, its position percent as <c>--nwui-slider-thumb-position</c>, and
 /// <c>data-dragging</c> while it is the dragging thumb. Arrow/Page/Home/End keys step it (see
 /// <see cref="SliderState.HandleKey"/>); a primary pointer press starts its drag against the
@@ -900,7 +900,7 @@ public sealed class SliderRange : Component
 /// style (Kobalte positions it absolutely in the track); its value-axis percent rides in the
 /// <c>--nwui-slider-thumb-position</c> custom property for consumer CSS (functional positioning,
 /// like <see cref="SliderRange"/>). There is no per-thumb <c>Slider.Input</c> child (the root
-/// renders the hidden inputs — see <see cref="Slider"/>), and a caller <c>aria-label</c> attribute
+/// renders the hidden inputs; see <see cref="Slider"/>), and a caller <c>aria-label</c> attribute
 /// splatted here wins over the label part's <c>aria-labelledby</c> naming.
 /// </remarks>
 public sealed class SliderThumb : Component
@@ -981,7 +981,7 @@ public sealed class SliderLabel : Component
 /// <summary>
 /// The accessible label text representing the current values in a human-readable format
 /// (Kobalte's <c>Slider.ValueLabel</c>): a <c>&lt;div&gt;</c> publishing the slider dataset and
-/// rendering the root's value label — the custom <see cref="Slider.GetValueLabel"/> result, else
+/// rendering the root's value label: the custom <see cref="Slider.GetValueLabel"/> result, else
 /// the invariantly formatted values joined with <c>", "</c>. Must be used inside a
 /// <see cref="Slider"/> (using it outside throws the context error).
 /// </summary>

@@ -10,7 +10,7 @@ namespace NetWasm.UI.BareComponents;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This library ships no styles, so — unlike Kobalte — there are no
+/// This library ships no styles, so, unlike Kobalte, there are no
 /// <c>width</c>/<c>height</c>/<c>radius</c>/<c>circle</c> props and no inline
 /// <c>style</c>: consumers size the skeleton with their own CSS (for example
 /// <c>[data-slot="skeleton"] { width: 100%; height: 1em; }</c>). The state that CSS
@@ -22,7 +22,7 @@ namespace NetWasm.UI.BareComponents;
 /// </para>
 /// <para>
 /// Deviation from Kobalte: Kobalte renders <c>role="group"</c> and leaves the content
-/// exposed to assistive technology. Here the skeleton is <c>aria-hidden="true"</c> —
+/// exposed to assistive technology. Here the skeleton is <c>aria-hidden="true"</c>;
 /// it is decoration standing in for content that is not there yet, and a live region
 /// should not announce an empty placeholder. There is also no <c>as</c> polymorphism
 /// (library-wide v1 decision).

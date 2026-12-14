@@ -10,7 +10,7 @@
                 <div class="bc-alert-dialog-body">
                     <div class="bc-alert-dialog-heading">
                         <AlertDialogTitle class="bc-alert-dialog-title">Delete this project?</AlertDialogTitle>
-                        <AlertDialogDescription class="bc-alert-dialog-description">This cannot be undone. Clicking outside will not dismiss it — choose an action, or press Escape to cancel.</AlertDialogDescription>
+                        <AlertDialogDescription class="bc-alert-dialog-description">This cannot be undone. Clicking outside will not dismiss it: choose an action, or press Escape to cancel.</AlertDialogDescription>
                     </div>
                     <div class="bc-alert-dialog-actions">
                         <AlertDialogCancel class="bc-alert-dialog-button-secondary" @onclick="() => Choose(false)">Keep project</AlertDialogCancel>

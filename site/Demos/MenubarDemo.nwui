@@ -4,7 +4,7 @@
 <section class="bc-menubar-demo">
     <div class="bc-menubar-demo-block">
         <h3 class="bc-menubar-demo-heading">File, Edit and View</h3>
-        <p class="bc-menubar-demo-note">A persistent row of menus: only one is open at a time and one trigger at a time is in the tab order. Tab to the menubar once, then ArrowLeft/ArrowRight, Home and End move between triggers — switching the open menu while one is open, including from inside it, where focus lands on the next menu's first item. Enter, Space or ArrowDown opens the focused menu. While a menu is open, resting the pointer on another trigger for 100&nbsp;ms switches to its menu; hovering while nothing is open opens nothing. File also carries a submenu (Open recent).</p>
+        <p class="bc-menubar-demo-note">A persistent row of menus: only one is open at a time and one trigger at a time is in the tab order. Tab to the menubar once, then ArrowLeft/ArrowRight, Home and End move between triggers, switching the open menu while one is open, including from inside it, where focus lands on the next menu's first item. Enter, Space or ArrowDown opens the focused menu. While a menu is open, resting the pointer on another trigger for 100&nbsp;ms switches to its menu; hovering while nothing is open opens nothing. File also carries a submenu (Open recent).</p>
         <Menubar class="bc-menubar">
             <MenubarMenu Value="file">
                 <MenubarTrigger class="bc-menubar-trigger">File</MenubarTrigger>
@@ -60,7 +60,7 @@
 
     <div class="bc-menubar-demo-block">
         <h3 class="bc-menubar-demo-heading">Controlled open value</h3>
-        <p class="bc-menubar-demo-note">Each menu has a <code>Value</code>; the root's <code>@("@bind-Value")</code> names the open one and <code>OnValueChange</code> writes it back. The page buttons write the signal directly — the menus switch silently, with no <code>OnValueChange</code> — while clicking, hovering or arrowing reports the new value through the callback.</p>
+        <p class="bc-menubar-demo-note">Each menu has a <code>Value</code>; the root's <code>@("@bind-Value")</code> names the open one and <code>OnValueChange</code> writes it back. The page buttons write the signal directly (the menus switch silently, with no <code>OnValueChange</code>), while clicking, hovering or arrowing reports the new value through the callback.</p>
         <Menubar @bind-Value="controlledValue" OnValueChange="@ApplyControlledValue" class="bc-menubar">
             <MenubarMenu Value="controlled-file">
                 <MenubarTrigger class="bc-menubar-trigger">File</MenubarTrigger>

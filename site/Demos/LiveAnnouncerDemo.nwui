@@ -4,7 +4,7 @@
     <LiveAnnouncer>
         <div class="bc-live-announcer-demo-block">
             <h3 class="bc-live-announcer-demo-heading">Announce something</h3>
-            <p class="bc-live-announcer-demo-note">Two visually hidden live regions — polite (<code>role="status"</code>) and assertive (<code>role="alert"</code>) — that descendants announce into with <code>LiveAnnouncer.Announce(message, politeness)</code>. The regions are clipped to 1px, so screen readers pick the messages up and sighted users do not; the boxed line below is only this demo's own status text mirroring the last call. With a screen reader running, the polite message waits for a pause in speech, while the assertive one interrupts.</p>
+            <p class="bc-live-announcer-demo-note">Two visually hidden live regions (polite <code>role="status"</code> and assertive <code>role="alert"</code>) that descendants announce into with <code>LiveAnnouncer.Announce(message, politeness)</code>. The regions are clipped to 1px, so screen readers pick the messages up and sighted users do not; the boxed line below is only this demo's own status text mirroring the last call. With a screen reader running, the polite message waits for a pause in speech, while the assertive one interrupts.</p>
             <div class="bc-live-announcer-demo-row">
                 <button type="button" class="bc-live-announcer-demo-button" @onclick="AnnouncePolite">Announce politely</button>
                 <button type="button" class="bc-live-announcer-demo-button" @onclick="AnnounceAssertive">Announce assertively</button>

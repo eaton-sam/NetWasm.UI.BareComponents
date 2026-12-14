@@ -28,7 +28,7 @@ internal sealed class LiveAnnouncerState
     /// <summary>
     /// Announces <paramref name="message"/> in the region for <paramref name="politeness"/>.
     /// The region is cleared first and the message is set again on the next tick
-    /// (<c>Html.After(1, …)</c>), so announcing the same text twice is announced twice — a
+    /// (<c>Html.After(1, …)</c>), so announcing the same text twice is announced twice, a
     /// plain signal write of an equal value would notify nobody, and a screen reader would
     /// not re-read an unchanged region. A pending announcement for the same region is
     /// cancelled (the newest message wins); pending timers are also disposed when the

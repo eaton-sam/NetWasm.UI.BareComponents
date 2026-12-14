@@ -39,8 +39,8 @@ internal sealed class ColorSwatchPickerEntry
 /// <summary>
 /// What the parts of a <see cref="ColorSwatchPicker"/> share: the shared
 /// <see cref="ColorState"/> (the ownable color value and disabled flag, possibly bound to
-/// an ancestor picker — see <see cref="ColorState"/>), the layout, and the roving-tabindex
-/// registry — items in build order, the remembered tab stop and focused item, and
+/// an ancestor picker; see <see cref="ColorState"/>), the layout, and the roving-tabindex
+/// registry of items in build order, the remembered tab stop and focused item, and
 /// grid-aware focus movement (left/right through the build order crossing rows, up/down
 /// to the closest item in the adjacent visual row measured from rects, no wrapping).
 /// Internal: callers talk to the parts only, and a part used outside its root throws when
@@ -454,9 +454,9 @@ internal sealed class ColorSwatchPickerItemState
 /// <summary>
 /// A single-choice list of color swatches (modeled on Kobalte's
 /// <c>ColorSwatchPicker.Root</c>): a <c>&lt;div role="listbox"&gt;</c> providing the state
-/// its items share — the ownable color value (see <see cref="ColorState"/> for the binding
+/// its items share (the ownable color value, see <see cref="ColorState"/> for the binding
 /// rule: inside a <see cref="ColorPicker"/> with no own <see cref="Value"/>, picking a
-/// swatch selects the picker's color) and the roving-tabindex registry — and rendering
+/// swatch selects the picker's color, and the roving-tabindex registry) and rendering
 /// its <see cref="ColorSwatchPickerItem"/>s around it.
 /// </summary>
 /// <remarks>
@@ -468,7 +468,7 @@ internal sealed class ColorSwatchPickerItemState
 /// horizontal center is closest (measured from the items' rects); in <c>stack</c> layout
 /// only ArrowUp/ArrowDown move (through the build order) and the root publishes
 /// <c>aria-orientation="vertical"</c>. Home/End jump to the first/last enabled item.
-/// Focus never wraps and disabled items are skipped; moving focus never selects —
+/// Focus never wraps and disabled items are skipped; moving focus never selects:
 /// clicking an item, or Enter/Space on the focused one, selects it, and re-picking the
 /// selected swatch fires nothing (the selection cannot be emptied). Items publish
 /// <c>data-layout</c> on the root plus, per item, <c>aria-selected</c>, <c>data-selected</c>,
@@ -480,17 +480,18 @@ internal sealed class ColorSwatchPickerItemState
 /// (<see cref="Value"/>/<see cref="DefaultValue"/>/<see cref="OnValueChange"/>), not
 /// Kobalte's color-object value (an item's <see cref="ColorSwatchPickerItem.Color"/>
 /// likewise); there are no generated Intl color names (the item's accessible name is its
-/// <see cref="ColorSwatchPickerItem.ColorName"/>, else its CSS string — see the item); the
+/// <see cref="ColorSwatchPickerItem.ColorName"/>, else its CSS string; see the item); the
 /// roving tabindex lives on the items only, where Kobalte makes the listbox container
-/// tabbable first and moves focus into it (same entry point — the selected/first enabled
-/// item — different tab stop owner); there is no RTL flipping of the horizontal arrows
-/// (there is no locale direction here), and when the items have no measurable rect (an
-/// unstyled or not-yet-laid-out list) ArrowUp/ArrowDown fall back to the build order
-/// instead of not moving (Kobalte's grid delegate moves nothing without a rect); there is no <c>readOnly</c> or <c>validationState</c>
-/// (use <see cref="Disabled"/>), no duplicate-color dev warning, and no form-control
+/// tabbable first and moves focus into it (the same entry point, the selected or first
+/// enabled item, but a different tab stop owner); there is no RTL flipping of the
+/// horizontal arrows (there is no locale direction here), and when the items have no
+/// measurable rect (an unstyled or not-yet-laid-out list) ArrowUp/ArrowDown fall back to
+/// the build order instead of not moving (Kobalte's grid delegate moves nothing without
+/// a rect); there is no <c>readOnly</c> or <c>validationState</c> (use
+/// <see cref="Disabled"/>), no duplicate-color dev warning, and no form-control
 /// label/description/error plumbing (give the root an accessible name with
 /// <c>aria-label</c>/<c>aria-labelledby</c> attributes); there is no <c>as</c> polymorphism
-/// (library-wide v1 decision) — the root is always a <c>&lt;div&gt;</c>. A part used
+/// (library-wide v1 decision): the root is always a <c>&lt;div&gt;</c>. A part used
 /// outside a <see cref="ColorSwatchPicker"/> throws the context error (<c>No value
 /// provided for context 'NetWasm.UI.BareComponents.ColorSwatchPicker'</c>).
 /// </para>
@@ -506,7 +507,7 @@ public sealed class ColorSwatchPicker : Component
     /// <summary>The initial selected color when uncontrolled (<see cref="Value"/> is null). Null (the default) starts from red (<c>hsl(0, 100%, 50%)</c>), the color widgets' default. Ignored while bound to an ancestor color.</summary>
     public ColorValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the picked color on user selections only (click, Enter, Space) — never when the caller writes <see cref="Value"/> or moves focus.</summary>
+    /// <summary>Called with the picked color on user selections only (click, Enter, Space); never when the caller writes <see cref="Value"/> or moves focus.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -574,9 +575,9 @@ public sealed class ColorSwatchPicker : Component
 /// Deviations from Kobalte: the color is the <see cref="Color"/> prop (a
 /// <see cref="ColorValue"/>), not Kobalte's <c>value</c> color-or-string; the accessible
 /// name is <see cref="ColorName"/> when given, else the color's CSS string (<c>"transparent"</c>
-/// while fully transparent) — there are no Intl color names here, and a caller
+/// while fully transparent); there are no Intl color names here, and a caller
 /// <c>aria-label</c> attribute wins over both; there is no <c>as</c> polymorphism
-/// (library-wide v1 decision) — the item is always a <c>&lt;div&gt;</c>.
+/// (library-wide v1 decision): the item is always a <c>&lt;div&gt;</c>.
 /// </remarks>
 public sealed class ColorSwatchPickerItem : Component
 {
@@ -590,7 +591,7 @@ public sealed class ColorSwatchPickerItem : Component
     /// <summary>The item's color (transparent black by default). Read once at build time; items should use unique colors (two items with the same color both read as selected).</summary>
     public ColorValue Color { get; set; }
 
-    /// <summary>The accessible name of the color. Null (the default) names the item with its CSS string (<c>"rgb(255, 0, 0)"</c>), or <c>"transparent"</c> while the alpha is 0 — there are no Intl color names here. A caller <c>aria-label</c> attribute wins over both.</summary>
+    /// <summary>The accessible name of the color. Null (the default) names the item with its CSS string (<c>"rgb(255, 0, 0)"</c>), or <c>"transparent"</c> while the alpha is 0; there are no Intl color names here. A caller <c>aria-label</c> attribute wins over both.</summary>
     public string? ColorName { get; set; }
 
     /// <summary>Whether this item is disabled (in addition to the picker's <see cref="ColorSwatchPicker.Disabled"/>). Publishes <c>data-disabled</c>/<c>aria-disabled</c>, leaves the tab order, is skipped by the arrow keys, and cannot be selected.</summary>
@@ -673,7 +674,7 @@ public sealed class ColorSwatchPickerItem : Component
 /// <remarks>
 /// A component builds exactly one root node, so the indicator sits in a bare wrapper
 /// <c>&lt;span&gt;</c> (no slot, no attributes of its own) that is always present; the
-/// indicator — the part consumers style — appears and leaves with the selection. The
+/// indicator (the part consumers style) appears and leaves with the selection. The
 /// caller's attributes land on the indicator. Deviation from Kobalte: there is no
 /// exit-animation hold before the indicator leaves; it leaves at once when the selection
 /// moves away.

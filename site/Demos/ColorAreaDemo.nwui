@@ -4,7 +4,7 @@
 <section class="bc-color-area-demo">
     <div class="bc-color-area-demo-block">
         <h3 class="bc-color-area-demo-heading">Drag saturation and lightness, controlled</h3>
-        <p class="bc-color-area-demo-note">A two-dimensional picker over HSL saturation (x, left to right) and lightness (y, bottom to top) with the hue fixed: drag the thumb or press the area, or focus the thumb and step with the arrow keys (1% per step, 10% with Shift, PageUp/PageDown on lightness, Home/End to both bounds). The page owns the value signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. The thumb publishes its position as <code>--nwui-color-area-x</code>/<code>--nwui-color-area-y</code> and the hue as <code>--nwui-color-area-hue</code> — this page's CSS paints the gradient and places the thumb from those variables.</p>
+        <p class="bc-color-area-demo-note">A two-dimensional picker over HSL saturation (x, left to right) and lightness (y, bottom to top) with the hue fixed: drag the thumb or press the area, or focus the thumb and step with the arrow keys (1% per step, 10% with Shift, PageUp/PageDown on lightness, Home/End to both bounds). The page owns the value signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. The thumb publishes its position as <code>--nwui-color-area-x</code>/<code>--nwui-color-area-y</code> and the hue as <code>--nwui-color-area-hue</code>; this page's CSS paints the gradient and places the thumb from those variables.</p>
         <div class="bc-color-area-demo-current">
             <ColorSwatch Color="@swatchColor" class="bc-color-area-preview-swatch" />
             <span>Current: @colorText</span>

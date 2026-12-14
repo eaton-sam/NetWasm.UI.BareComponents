@@ -4,7 +4,7 @@
 <section class="bc-color-swatch-demo">
     <div class="bc-color-swatch-demo-block">
         <h3 class="bc-color-swatch-demo-heading">Opaque colors, and no color</h3>
-        <p class="bc-color-swatch-demo-note">A span presenting one color from the culture-free <code>ColorValue</code> core. It publishes <code>data-color</code> (hex), <code>data-alpha</code> while translucent, and the <code>--nwui-color</code> / <code>--nwui-color-alpha</code> custom properties — this page's CSS paints the swatches from those variables. With no color it publishes no data attributes and the variables read transparent.</p>
+        <p class="bc-color-swatch-demo-note">A span presenting one color from the culture-free <code>ColorValue</code> core. It publishes <code>data-color</code> (hex), <code>data-alpha</code> while translucent, and the <code>--nwui-color</code> / <code>--nwui-color-alpha</code> custom properties; this page's CSS paints the swatches from those variables. With no color it publishes no data attributes and the variables read transparent.</p>
         <div class="bc-color-swatch-demo-row">
             <div class="bc-color-swatch-demo-item">
                 <ColorSwatch Color="@red" class="bc-color-swatch" />

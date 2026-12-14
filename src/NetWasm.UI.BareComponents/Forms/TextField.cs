@@ -130,7 +130,7 @@ internal sealed class TextFieldState
     /// The value the input element shows (tracked): the current text, plus the input-event sync
     /// counter so the binding also re-runs after an edit the caller rejected in controlled mode
     /// (the signal then never changed, and without the counter the typed text would linger in the
-    /// DOM — Kobalte solves the same problem by re-syncing the input from an effect). Read inside
+    /// DOM; Kobalte solves the same problem by re-syncing the input from an effect). Read inside
     /// the input's <c>Value</c> binding.
     /// </summary>
     public string DisplayValue()
@@ -259,9 +259,10 @@ internal static class TextFieldData
 
 /// <summary>
 /// A text input with shared field wiring (modeled on Kobalte's <c>TextField.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share — a
-/// <see cref="FormControlState"/> (input id, flags, description/error registration) plus the
-/// ownable text value — and renders <see cref="TextFieldLabel"/>, <see cref="TextFieldInput"/> or
+/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share (a
+/// <see cref="FormControlState"/> with input id, flags and description/error registration,
+/// plus the ownable text value) and renders <see cref="TextFieldLabel"/>,
+/// <see cref="TextFieldInput"/> or
 /// <see cref="TextFieldTextArea"/>, <see cref="TextFieldDescription"/> and
 /// <see cref="TextFieldError"/> around it. <see cref="PasswordInput"/> and <see cref="Search"/>
 /// reuse the same state with their own roots and input parts.
@@ -279,11 +280,11 @@ internal static class TextFieldData
 /// input's: the parts add no key handlers and never move focus.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the root is
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the root is
 /// always a <c>&lt;div&gt;</c>, the input always an <c>&lt;input&gt;</c>, the textarea always a
 /// <c>&lt;textarea&gt;</c>. There is no <c>validationState</c> enum and no <c>Form</c> error
 /// distribution yet (<see cref="Invalid"/> is a <see cref="Prop{T}"/> bool, so no
-/// <c>data-valid</c> is published — see <see cref="FormControlState"/>), the error part is named
+/// <c>data-valid</c> is published; see <see cref="FormControlState"/>), the error part is named
 /// <see cref="TextFieldError"/> (Kobalte's <c>ErrorMessage</c>, matching this library's
 /// <see cref="FormControlError"/>), the textarea has no <c>autoResize</c>/<c>submitOnEnter</c>, and
 /// a form reset does not restore <see cref="DefaultValue"/> (there is no form-reset listener in
@@ -312,7 +313,7 @@ public sealed class TextField : Component
     /// <summary>The initial text when uncontrolled (<see cref="Value"/> is null). Defaults to empty.</summary>
     public string DefaultValue { get; set; } = "";
 
-    /// <summary>Called with the new text on user edits only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new text on user edits only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -493,7 +494,7 @@ public sealed class TextFieldInput : Component
 }
 
 /// <summary>
-/// The native <c>&lt;textarea&gt;</c> of a <see cref="TextField"/>: the same wiring as
+/// The native <c>&lt;textarea&gt;</c> of a <see cref="TextField"/>, with the same wiring as
 /// <see cref="TextFieldInput"/> (id, <c>name</c>, value binding, disabled/required/readonly,
 /// ARIA flags, <c>aria-describedby</c>, edit callback) on a textarea. Must be used inside a
 /// <see cref="TextField"/> (using it inside a <see cref="PasswordInput"/> or <see cref="Search"/>

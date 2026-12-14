@@ -10,7 +10,7 @@ namespace NetWasm.UI.BareComponents;
 
 /// <summary>
 /// What the parts of a <see cref="ColorWheel"/> share: the shared <see cref="ColorState"/>
-/// (the ownable color value and disabled flag, possibly bound to an ancestor — see
+/// (the ownable color value and disabled flag, possibly bound to an ancestor; see
 /// <see cref="ColorState"/>), the track thickness (which fixes the thumb's ring radius), the
 /// dragging flag, the track/thumb elements (the pointer math's rect source and focus target),
 /// and whether a <see cref="ColorWheelLabel"/> is rendered. Internal: callers talk to the
@@ -97,7 +97,7 @@ internal sealed class ColorWheelState
 
     /// <summary>
     /// The thumb's ring radius as a fraction of the track's outer radius: Kobalte's formula
-    /// (<c>(139.75 − thickness% × 70) / 140</c> — 30% thickness, its default, gives about 0.848),
+    /// (<c>(139.75 − thickness% × 70) / 140</c>; 30% thickness, its default, gives about 0.848),
     /// clamped to <c>0..1</c>. Fixed at build (the thickness is read once), so it reads untracked.
     /// </summary>
     public double RadiusFraction
@@ -152,7 +152,11 @@ internal sealed class ColorWheelState
         return formatter is not null ? formatter(Current()) : HueText();
     }
 
-    /// <summary>The thumb's <c>aria-label</c> (tracked): <see langword="null"/> while a label part is rendered (it names the thumb), else the resolved <paramref name="hueLabel"/> (<c>"Hue"</c> by default) — a caller <c>aria-label</c> splatted on the thumb wins over both.</summary>
+    /// <summary>
+    /// The thumb's <c>aria-label</c> (tracked): <see langword="null"/> while a label part is
+    /// rendered (it names the thumb), else the resolved <paramref name="hueLabel"/>
+    /// (<c>"Hue"</c> by default). A caller <c>aria-label</c> splatted on the thumb wins over both.
+    /// </summary>
     /// <param name="hueLabel">The hue label resolved by the thumb part while building (through the nearest <see cref="I18nProvider"/>).</param>
     /// <returns>The aria-label, or <see langword="null"/>.</returns>
     public string? ThumbAriaLabel(string hueLabel) => HasLabel ? null : hueLabel;
@@ -163,7 +167,7 @@ internal sealed class ColorWheelState
 
     /// <summary>
     /// The thumb's functional style (tracked): <c>--nwui-color-wheel-angle</c> (the hue in whole
-    /// degrees, <c>deg</c> suffixed — east is 0°, south 90°, as in Kobalte's screen-space angle)
+    /// degrees, <c>deg</c> suffixed; east is 0°, south 90°, as in Kobalte's screen-space angle)
     /// and <c>--nwui-color-wheel-radius</c> (the ring radius as a percent of the track's outer
     /// radius), plus the derived <c>--nwui-color-wheel-x</c>/<c>--nwui-color-wheel-y</c> position
     /// percents (from the left/top of the track's box) for CSS that places the thumb with
@@ -214,7 +218,7 @@ internal sealed class ColorWheelState
     /// <summary>
     /// A pointerdown on the track or the thumb: ignored while disabled, for a non-primary button,
     /// or without a measurable rect; otherwise starts the drag, sets the hue from the pointer's
-    /// angle around the track center (the distance is clamped to the outer radius — the wheel is
+    /// angle around the track center (the distance is clamped to the outer radius: the wheel is
     /// hue-only, so only the angle lands; the rect is the track's, falling back to the root's,
     /// then the thumb's) and focuses the thumb.
     /// </summary>
@@ -257,7 +261,7 @@ internal sealed class ColorWheelState
     /// <summary>
     /// A keydown on the thumb (Kobalte's circular step keys): ArrowRight/ArrowUp increase the hue
     /// by one degree, ArrowLeft/ArrowDown decrease it, Shift+arrows and PageUp/PageDown by ten
-    /// degrees — wrapping around 360/0, as a wheel does (ArrowDown at 0 goes to 359) — Home goes
+    /// degrees, wrapping around 360/0, as a wheel does (ArrowDown at 0 goes to 359); Home goes
     /// to 0 and End to the maximum (360, which wraps to 0 when stored). Ignored while disabled.
     /// </summary>
     /// <param name="e">The keydown event.</param>
@@ -360,8 +364,8 @@ internal sealed class ColorWheelState
 
 /// <summary>
 /// A circular hue picker (modeled on Kobalte's <c>ColorWheel.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> providing the state its parts share — the ownable color
-/// value (see <see cref="ColorState"/> for the binding rule), the thickness, the drag gesture —
+/// <c>&lt;div role="group"&gt;</c> providing the state its parts share (the ownable color
+/// value, see <see cref="ColorState"/> for the binding rule; the thickness; the drag gesture)
 /// and rendering <see cref="ColorWheelLabel"/>, <see cref="ColorWheelTrack"/> (with
 /// <see cref="ColorWheelThumb"/>) and <see cref="ColorWheelValueLabel"/> around it. The root
 /// also renders a visually hidden range input (<c>data-slot="color-wheel-hidden-input"</c>)
@@ -371,12 +375,12 @@ internal sealed class ColorWheelState
 /// <remarks>
 /// <para>
 /// Pointer: a press on the track or the thumb sets the hue from the pointer's angle around the
-/// track's center (east 0°, south 90°, west 180°, north 270° — the distance is clamped to the
+/// track's center (east 0°, south 90°, west 180°, north 270°: the distance is clamped to the
 /// outer radius; at the exact center the hue becomes 0), window moves keep dragging (no pointer
 /// capture in NwUi 0.21), and the release ends the drag and focuses the thumb; the root, track
 /// and thumb publish <c>data-dragging</c> while dragging. Keyboard on the thumb: arrows step the
 /// hue by one degree (ten with Shift), PageUp/PageDown by ten, wrapping around 360°/0°, and
-/// Home/End go to 0/the maximum (360 wraps to 0 when stored — Kobalte's End lands on 0 too).
+/// Home/End go to 0/the maximum (360 wraps to 0 when stored, Kobalte's End lands on 0 too).
 /// The thumb is a <c>role="slider"</c> with <c>aria-valuemin</c> 0, <c>aria-valuemax</c> 360,
 /// <c>aria-valuenow</c> the hue and <c>aria-valuetext</c> the formatted hue; it publishes
 /// <c>--nwui-color-wheel-angle</c> (whole degrees) and <c>--nwui-color-wheel-radius</c> (percent
@@ -388,16 +392,16 @@ internal sealed class ColorWheelState
 /// Deviations from Kobalte: a thumb press jumps to the pointer's angle instead of dragging by
 /// delta (the track press already jumps in Kobalte); drags use the absolute pointer position
 /// against the rect captured at pointerdown with window listeners instead of pointer-capture
-/// deltas (NwUi 0.21 has no pointer capture), so the thumb needs no measured element size — its
+/// deltas (NwUi 0.21 has no pointer capture), so the thumb needs no measured element size; its
 /// radius is a percent of the outer radius rather than Kobalte's pixel ring (and there is no
 /// opacity fade-in while unmeasured); the track paints no conic gradient and the thumb no inline
-/// positioning (consumer CSS from the published variables — the demo paints the conic ring
+/// positioning (consumer CSS from the published variables: the demo paints the conic ring
 /// itself); the hidden input is rendered by the root instead of an explicit <c>Input</c> part
 /// (the <see cref="Slider"/> precedent), and there are no form-control
 /// <c>Description</c>/<c>ErrorMessage</c> parts, <c>required</c>/<c>readOnly</c> or form-reset
-/// restore; no Intl hue names — the thumb's <c>aria-valuetext</c> is the formatted hue alone and
+/// restore; no Intl hue names: the thumb's <c>aria-valuetext</c> is the formatted hue alone and
 /// its fallback <c>aria-label</c> is <c>"Hue"</c>; no RTL flipping of the horizontal keys; the
-/// change-end fires on drag release (Kobalte's wheel misses it on track presses — a known bug
+/// change-end fires on drag release (Kobalte's wheel misses it on track presses: a known bug
 /// its test documents); <c>onChange</c> is <see cref="OnValueChange"/> (library convention).
 /// There is no <c>as</c> polymorphism (library-wide v1 decision). A part used outside a
 /// <see cref="ColorWheel"/> throws the context error (<c>No value provided for context
@@ -415,7 +419,7 @@ public sealed class ColorWheel : Component
     /// <summary>The initial color when uncontrolled (<see cref="Value"/> is null). Null (the default) starts from red (<c>hsl(0, 100%, 50%)</c>), Kobalte's default. Ignored while bound to an ancestor color.</summary>
     public ColorValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the new color on user changes only (drag moves and keyboard steps) — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new color on user changes only (drag moves and keyboard steps); never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <see cref="OnValueChange"/> (see <c>AGENTS.md</c>).
@@ -426,7 +430,7 @@ public sealed class ColorWheel : Component
     public Action<ColorValue>? OnChangeEnd { get; set; }
 
     /// <summary>
-    /// The track thickness percent (<c>0..100</c>, default 30 — Kobalte's default): a thicker
+    /// The track thickness percent (<c>0..100</c>, default 30, Kobalte's default): a thicker
     /// track puts the thumb's ring closer to the center. It only fixes the published
     /// <c>--nwui-color-wheel-radius</c> percent; the track's own look is consumer CSS. NaN counts
     /// as 30; other values clamp to <c>0..100</c>. Read once at build time.
@@ -642,7 +646,7 @@ public sealed class ColorWheelLabel : Component
 /// <summary>
 /// The accessible label text representing the current hue in a human-readable format
 /// (Kobalte's <c>ColorWheel.ValueLabel</c>): a <c>&lt;div&gt;</c> publishing the wheel dataset
-/// and rendering the root's value label — the custom <see cref="ColorWheel.GetValueLabel"/>
+/// and rendering the root's value label: the custom <see cref="ColorWheel.GetValueLabel"/>
 /// result, else the formatted hue. Must be used inside a <see cref="ColorWheel"/> (using it
 /// outside throws the context error).
 /// </summary>

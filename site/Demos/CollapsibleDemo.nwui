@@ -3,7 +3,7 @@
 <section class="bc-collapsible-demo">
     <div class="bc-collapsible-demo-block">
         <h3 class="bc-collapsible-demo-heading">Controlled details</h3>
-        <p class="bc-collapsible-demo-note">The trigger's content goes in the named <code>Trigger</code> slot and the panel's content is the default content — there are no separate trigger/content parts, so the button and panel are styled from the root. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed.</p>
+        <p class="bc-collapsible-demo-note">The trigger's content goes in the named <code>Trigger</code> slot and the panel's content is the default content. There are no separate trigger/content parts, so the button and panel are styled from the root. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed.</p>
         <Collapsible @bind-Open="detailsOpen" OnOpenChange="@ApplyDetailsOpen" class="bc-collapsible">
             <template slot="Trigger"><span>Shipping details</span></template>
             <div>

@@ -31,7 +31,7 @@
             </CheckboxControl>
             <CheckboxLabel class="bc-checkbox-group-item-label">Cherry</CheckboxLabel>
         </Checkbox>
-        <CheckboxGroupDescription class="bc-checkbox-group-description">Pick any combination — or use select all.</CheckboxGroupDescription>
+        <CheckboxGroupDescription class="bc-checkbox-group-description">Pick any combination, or use select all.</CheckboxGroupDescription>
     </CheckboxGroup>
     <p class="bc-checkbox-group-demo-note">Selected: @fruitsText. Select all shows a dash while some are selected and a check when all are.</p>
 

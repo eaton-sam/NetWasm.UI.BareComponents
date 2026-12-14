@@ -148,7 +148,7 @@ internal sealed class PaginationState
     /// The user-navigation path: ignored while the pagination is disabled or when the
     /// clamped target is already the (clamped) current page; otherwise writes the
     /// uncontrolled signal and fires <see cref="OnPageChange"/> through
-    /// <see cref="Internal.Controllable{T}.Set(T, Action{T})"/> — in controlled mode the
+    /// <see cref="Internal.Controllable{T}.Set(T, Action{T})"/>, in controlled mode the
     /// caller's signal is never written.
     /// </summary>
     /// <param name="page">The requested page (clamped to <c>[1, Count]</c>).</param>
@@ -331,7 +331,7 @@ internal sealed class PaginationItemState
 /// </para>
 /// <para>
 /// Deviations from Kobalte: there is no <c>itemComponent</c>/<c>ellipsisComponent</c> render
-/// props on the root — the elided list is rendered by the <see cref="PaginationItems"/> part
+/// props on the root: the elided list is rendered by the <see cref="PaginationItems"/> part
 /// (with its <see cref="PaginationItems.Item"/> and <see cref="PaginationItems.Ellipsis"/>
 /// custom slots) or composed by hand from <see cref="PaginationList"/> parts, because every
 /// part here is a component with its own element (Kobalte's root also wraps its children in
@@ -349,7 +349,7 @@ internal sealed class PaginationItemState
 /// clickable). There is no <c>as</c> polymorphism (library-wide v1 decision): the root is
 /// always a <c>&lt;nav&gt;</c>, and although the label defaults to <c>"Pagination"</c> it
 /// resolves through the nearest <see cref="I18nProvider"/> under
-/// <see cref="I18nKeys.PaginationLabel"/> — override it with an <c>aria-label</c> caller
+/// <see cref="I18nKeys.PaginationLabel"/>; override it with an <c>aria-label</c> caller
 /// attribute. A part used outside a <see cref="Pagination"/> throws the context error
 /// (<c>No value provided for context 'NetWasm.UI.BareComponents.Pagination'</c>).
 /// </para>
@@ -362,10 +362,10 @@ public sealed class Pagination : Component
     /// <summary>The initial page when uncontrolled (<see cref="Page"/> is null). Defaults to page 1; clamped to <c>[1, <see cref="Count"/>]</c> for display.</summary>
     public int DefaultPage { get; set; } = 1;
 
-    /// <summary>Called with the new page (1-indexed, clamped) on user navigation only — never when the caller writes <see cref="Page"/>, and never for a navigation to the current page.</summary>
+    /// <summary>Called with the new page (1-indexed, clamped) on user navigation only; never when the caller writes <see cref="Page"/>, and never for a navigation to the current page.</summary>
     public Action<int>? OnPageChange { get; set; }
 
-    /// <summary>The total number of pages. Below 1 renders no page items, and every jump button is disabled. Read once at build time (like Kobalte's prop, but not reactive — rebuild the pagination to change it).</summary>
+    /// <summary>The total number of pages. Below 1 renders no page items, and every jump button is disabled. Read once at build time (like Kobalte's prop, but not reactive, so rebuild the pagination to change it).</summary>
     public int Count { get; set; }
 
     /// <summary>How many pages to show on each side of the current page. Defaults to 1; negative counts as 0. Read once at build time.</summary>
@@ -373,7 +373,7 @@ public sealed class Pagination : Component
 
     /// <summary>
     /// How many pages to always show at each end (the first and last boundary blocks).
-    /// Defaults to 1 — exactly Kobalte's <c>showFirst</c>/<c>showLast</c> behavior; 0 shows no
+    /// Defaults to 1, exactly Kobalte's <c>showFirst</c>/<c>showLast</c> behavior; 0 shows no
     /// boundary pages (like hiding both), larger values show more. A boundary block is only
     /// rendered as its own block when it is not already reached by the sibling range (then
     /// those pages are part of the range). Read once at build time.
@@ -390,7 +390,7 @@ public sealed class Pagination : Component
     /// Whether to always show the same number of items (to avoid content shift), as in
     /// Kobalte's <c>fixedItems</c>: <c>""</c> (the default, off), <c>"true"</c> (the count is
     /// kept constant counting ellipses as items) or <c>"no-ellipsis"</c> (the count is kept
-    /// constant without counting ellipses — for use when ellipses are customized away).
+    /// constant without counting ellipses, for use when ellipses are customized away).
     /// Any other value counts as off.
     /// </summary>
     public string FixedItems { get; set; } = "";
@@ -401,7 +401,7 @@ public sealed class Pagination : Component
     /// <summary>
     /// The optional factory that makes <see cref="PaginationLink"/>s render anchors: given a
     /// page it returns that page's <c>href</c>. A link's own <c>Href</c> wins over this one;
-    /// when neither is set links render as buttons (Kobalte's <c>Item</c> is always a button —
+    /// when neither is set links render as buttons (Kobalte's <c>Item</c> is always a button;
     /// see <see cref="PaginationLink"/>). Read once at build time.
     /// </summary>
     public Func<int, string>? Href { get; set; }
@@ -440,7 +440,7 @@ public sealed class Pagination : Component
 /// used inside a <see cref="Pagination"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviation from Kobalte: upstream has no list part — <c>Pagination.Root</c> wraps its
+/// Deviation from Kobalte: upstream has no list part; <c>Pagination.Root</c> wraps its
 /// children in its own <c>&lt;ul&gt;</c>. Here the root renders its children directly (a
 /// component builds one root node) and this part owns the list element, so manual and
 /// auto-elided compositions share the same shape.
@@ -463,9 +463,10 @@ public sealed class PaginationList : Component
 
 /// <summary>
 /// The auto-elided page list (Kobalte's <c>Pagination.Items</c>): a <c>&lt;ul&gt;</c> rendering
-/// the root's computed page list — boundary blocks, ellipses for the skipped runs and the
-/// sibling range around the current page (see <see cref="PaginationState.ComputeItems(int, int, int, int, bool, bool, string)"/>)
-/// — as <see cref="PaginationItem"/>s with <see cref="PaginationLink"/>s and
+/// the root's computed page list: boundary blocks, ellipses for the skipped runs and the
+/// sibling range around the current page (see
+/// <see cref="PaginationState.ComputeItems(int, int, int, int, bool, bool, string)"/>), as
+/// <see cref="PaginationItem"/>s with <see cref="PaginationLink"/>s and
 /// <see cref="PaginationEllipsis"/>s, updating as the page changes. Must be used inside a
 /// <see cref="Pagination"/> (using it outside throws the context error).
 /// </summary>
@@ -546,7 +547,7 @@ public sealed class PaginationItems : Component
 /// </summary>
 /// <remarks>
 /// Deviation from Kobalte: upstream's <c>Pagination.Item</c> is the <c>&lt;li&gt;</c> and its
-/// button combined (the render props — <c>aria-current</c>, <c>data-current</c> — land on the
+/// button combined (the render props <c>aria-current</c> and <c>data-current</c> land on the
 /// button); here the item and the clickable control are separate parts
 /// (<see cref="PaginationItem"/> and <see cref="PaginationLink"/>, so the clickable element
 /// can be a button or, with an <c>href</c> factory, an anchor), and the current state is
@@ -587,7 +588,7 @@ public sealed class PaginationItem : Component
 /// <para>
 /// With an <see cref="Href"/> factory (this link's own, or the root's
 /// <see cref="Pagination.Href"/>) it renders a native <c>&lt;a&gt;</c> instead, whose
-/// <c>href</c> is the factory applied to the page — clicking still navigates through the
+/// <c>href</c> is the factory applied to the page; clicking still navigates through the
 /// page state, so a factory that points at the page's route doubles as the link target and
 /// the state update (leave the page uncontrolled, or sync it from the route). While the
 /// pagination is disabled the anchor gets no <c>href</c>, an explicit <c>role="link"</c>
@@ -596,7 +597,7 @@ public sealed class PaginationItem : Component
 /// </para>
 /// <para>
 /// Deviation from Kobalte: upstream's <c>Item</c> is a button by default and becomes another
-/// element only through <c>as</c> polymorphism (no <c>as</c> in this library's v1 — see
+/// element only through <c>as</c> polymorphism (no <c>as</c> in this library's v1; see
 /// <see cref="Pagination"/>). The <c>href</c> factory is this library's answer for anchor
 /// paginations; without one the link is a button, as upstream.
 /// </para>
@@ -663,7 +664,7 @@ public sealed class PaginationLink : Component
 /// <c>ellipsisComponent</c> decides the text); here the <c>…</c>/“More pages” pairing is the
 /// default content, since the parts are components, and the caller's attributes land on the
 /// <c>&lt;li&gt;</c>. The visually hidden span carries the library's functional
-/// visually-hidden style (see <c>SwitchState.VisuallyHiddenStyle</c> in the forms family) —
+/// visually-hidden style (see <c>SwitchState.VisuallyHiddenStyle</c> in the forms family),
 /// hiding for function, not decoration; no CSS ships here.
 /// </remarks>
 public sealed class PaginationEllipsis : Component

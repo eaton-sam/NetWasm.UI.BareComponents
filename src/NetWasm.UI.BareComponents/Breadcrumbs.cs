@@ -33,7 +33,7 @@ internal sealed class BreadcrumbsState
 /// application: a <c>&lt;nav aria-label="Breadcrumbs"&gt;</c> providing the default
 /// separator its <see cref="BreadcrumbsSeparator"/> parts render. Modeled on Kobalte's
 /// <c>Breadcrumbs.Root</c> (plus the <see cref="BreadcrumbsList"/> and
-/// <see cref="BreadcrumbsItem"/> parts below, which are extensions beyond Kobalte —
+/// <see cref="BreadcrumbsItem"/> parts below, which are extensions beyond Kobalte:
 /// upstream ships only Root, Link and Separator).
 /// </summary>
 /// <remarks>
@@ -68,7 +68,7 @@ public sealed class Breadcrumbs : Component
 
 /// <summary>
 /// The ordered list of breadcrumb items: an <c>&lt;ol&gt;</c>. An extension beyond Kobalte
-/// (upstream ships no list part — callers write their own <c>&lt;ol&gt;</c>), provided so
+/// (upstream ships no list part; callers write their own <c>&lt;ol&gt;</c>), provided so
 /// the common <c>nav &gt; ol &gt; li</c> trail composes from parts. Must be used inside a
 /// <see cref="Breadcrumbs"/> (using it outside throws the context error), like every part
 /// of this family.
@@ -126,13 +126,13 @@ public sealed class BreadcrumbsItem : Component
 /// role; no <c>tabindex</c> is published for a real anchor.
 /// </para>
 /// <para>
-/// It needs no separator or id state from the root, but — like every part of this family,
-/// and unlike Kobalte where the link does not read the breadcrumbs context — it must be
+/// It needs no separator or id state from the root, but, like every part of this family (and
+/// unlike Kobalte, where the link does not read the breadcrumbs context), it must be
 /// used inside a <see cref="Breadcrumbs"/> (using it outside throws the context error):
 /// a breadcrumb link outside a trail is a wiring mistake. Deviation from Kobalte: no
-/// <c>as</c> polymorphism (library-wide v1 decision) — always an <c>&lt;a&gt;</c>: while
+/// <c>as</c> polymorphism (library-wide v1 decision): always an <c>&lt;a&gt;</c>: while
 /// enabled its implicit link role needs no explicit <c>role</c>, while current or disabled
-/// an explicit <c>role="link"</c> is published (no <c>tabindex</c> — see <see cref="Link"/>).
+/// an explicit <c>role="link"</c> is published (no <c>tabindex</c>; see <see cref="Link"/>).
 /// </para>
 /// </remarks>
 public sealed class BreadcrumbsLink : Component

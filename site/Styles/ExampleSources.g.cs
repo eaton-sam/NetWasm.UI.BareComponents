@@ -200,7 +200,7 @@ internal static class ExampleSources
 /* Example styles for the AlertDialog family. Like Dialog, the content is a
    native <dialog> (role="alertdialog") shown with showModal(): ::backdrop is
    the overlay, a backdrop click never dismisses it, and the browser hides it
-   while closed — so no display is set here. Root/trigger/content publish
+   while closed, so no display is set here. Root/trigger/content publish
    data-state="open"|"closed"; focus starts on the Cancel button. */
 
 .bc-alert-dialog-demo {
@@ -933,8 +933,8 @@ internal static class ExampleSources
 /* Example styles for the CheckboxGroup family. The group root publishes
    data-required and data-disabled; each checkbox inside publishes exactly one
    of data-checked / data-indeterminate / data-unchecked (the select-all
-   checkbox carries the mixed state as data-indeterminate while some — but not
-   all — items are checked). Inputs are visually hidden and ring their sibling
+   checkbox carries the mixed state as data-indeterminate while some (but not
+   all) items are checked). Inputs are visually hidden and ring their sibling
    control when focused. */
 
 .bc-checkbox-group {
@@ -2311,7 +2311,7 @@ internal static class ExampleSources
 }
 """,
         "context-menu" => """
-/* Example styles for the ContextMenu family — the same menu look as the
+/* Example styles for the ContextMenu family, with the same menu look as the
    dropdown menu, plus the dashed trigger area. The content (and each submenu
    panel) is a native popover="auto" element the primitive places at the
    anchor point (the pointer, or the trigger's top-left corner for a keyboard
@@ -3174,7 +3174,7 @@ internal static class ExampleSources
    the content publishes data-placement, and each placement below resets the
    OPPOSITE inset of the UA's built-in centering (all four insets 0, fit-content
    size, max size just under 100%) to auto and gives the sheet an explicit size
-   along that inset axis — without that, a right sheet sticks to the left edge
+   along that inset axis; without that, a right sheet sticks to the left edge
    and a bottom sheet to the top. The swipe offset the library publishes as
    --nwui-drawer-swipe (with data-swiping/data-swipe) becomes the transform. */
 
@@ -3409,7 +3409,7 @@ internal static class ExampleSources
         "dropdown-menu" => """
 /* Example styles for the DropdownMenu family. The content (and each submenu
    panel) is a native popover="auto" element the primitive places next to its
-   trigger — the submenu panel is placed next to its row by the library — so
+   trigger (the submenu panel is placed next to its row by the library), so
    no display or position is set here; the browser hides a closed popover and
    :popover-open marks the open moment. Parts publish data-state
    ("open"/"closed" on root, trigger, content and sub trigger;
@@ -3854,7 +3854,7 @@ internal static class ExampleSources
    primitive's panel (a native popover="auto" element placed next to the
    trigger, publishing data-side/data-align); the browser hides it while
    closed, so no display is set here. Trigger/content publish
-   data-state="open"|"closed". Note the trigger is a <button>, not a link —
+   data-state="open"|"closed". Note the trigger is a <button>, not a link;
    it is styled as one below. */
 
 .bc-hover-card-demo {
@@ -4387,7 +4387,7 @@ internal static class ExampleSources
    (data-slot="live-announcer-polite" and -assertive) carry the library's
    functional visually-hidden inline style and are deliberately not styled
    here: they stay at 1px, clipped, for assistive technology only. What is
-   styled is the demo around them — the buttons that announce and a boxed
+   styled is the demo around them: the buttons that announce and a boxed
    status line mirroring the last call for sighted readers. */
 
 .bc-live-announcer-demo-block {
@@ -4893,7 +4893,7 @@ internal static class ExampleSources
    context: the viewport and the indicator publish the active trigger's
    measured geometry as CSS custom properties on their own style
    (--nwui-navigation-menu-viewport-* / --nwui-navigation-menu-indicator-*),
-   and the rules below place them from those variables — functional
+   and the rules below place them from those variables: functional
    positioning that tracks the trigger, not library styling. Without a
    viewport a panel renders inline inside its item and is placed beside it.
    Triggers, contents, viewport and indicator publish
@@ -5910,7 +5910,7 @@ internal static class ExampleSources
 /* Example styles for the Rating family. The root publishes data-preview while
    the pointer hovers (absent otherwise) plus data-disabled and data-readonly;
    items publish data-filled and its alias data-highlighted on the filled
-   items — following the preview while hovering, the rating otherwise —
+   items (following the preview while hovering, the rating otherwise),
    data-half on a half-filled item, and data-checked on the item the rating
    checks. Items are generated by the component, so they are keyed by their
    data-slot rather than a caller class. */
@@ -7391,7 +7391,7 @@ internal static class ExampleSources
    bottom-right corner (consumer placement, as in Kobalte's docs); each toast
    is the <li data-slot="toast"> the list renders, publishing data-state
    "open"|"closing", data-swiping while a swipe follows the pointer and
-   data-swipe="end" after a dismissing release — the gesture's offsets ride
+   data-swipe="end" after a dismissing release; the gesture's offsets ride
    in as --nwui-toast-swipe-x/y (or --nwui-toast-swipe-end-x/y) custom
    properties the rules below translate by. The default rendering's parts are
    styled through their data-slot attributes, and the progress fill takes its

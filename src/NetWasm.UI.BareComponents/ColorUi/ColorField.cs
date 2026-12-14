@@ -11,7 +11,7 @@ namespace NetWasm.UI.BareComponents;
 /// <summary>
 /// What the parts of a <see cref="ColorField"/> share: the <see cref="FormControlState"/>
 /// every field part hangs off (input id, required/disabled flags, rendered
-/// description/error registrations, and the <em>effective</em> invalid flag — the
+/// description/error registrations, and the <em>effective</em> invalid flag: the
 /// caller's <see cref="ColorField.Invalid"/> prop OR-ed with the field's own
 /// invalid-text state, see <see cref="SyncInvalid"/>), the ownable color value (see
 /// <see cref="Internal.Controllable{T}"/>; null is the empty field), the display
@@ -201,12 +201,12 @@ internal sealed class ColorFieldState
     }
 
     /// <summary>
-    /// Commits the raw text: a parseable text (any accepted form — see
+    /// Commits the raw text: a parseable text (any accepted form; see
     /// <see cref="ColorValue.TryParse(string?, out ColorValue)"/>) is written through
     /// the user-change path, clears the invalid-text flag, and the display re-syncs to
     /// the value normalized into the chosen <see cref="Format"/> (so a controlled
-    /// commit the caller rejected shows the caller's value again). Unparseable text —
-    /// including empty text while a value exists — stays raw, marks the field invalid,
+    /// commit the caller rejected shows the caller's value again). Unparseable text
+    /// (including empty text while a value exists) stays raw, marks the field invalid,
     /// and changes nothing; there is no "clear the value" commit because the value is a
     /// <c>ColorValue</c>, not nullable. Blurring an untouched empty field is a no-op,
     /// not an error. Ignored (as a revert) while disabled or read-only.
@@ -319,8 +319,8 @@ internal static class ColorFieldData
 /// <summary>
 /// A text field that edits a color in any accepted text form (modeled on Kobalte's
 /// <c>ColorField.Root</c>): a <c>&lt;div role="group"&gt;</c> that provides the state its
-/// parts share — a <see cref="FormControlState"/> (input id, flags, description/error
-/// registration) plus the ownable color value — and renders
+/// parts share (a <see cref="FormControlState"/> with input id, flags and description/error
+/// registration, plus the ownable color value) and renders
 /// <see cref="ColorFieldLabel"/>, <see cref="ColorFieldInput"/>,
 /// <see cref="ColorFieldDescription"/> and <see cref="ColorFieldError"/> around it.
 /// While <see cref="Name"/> is set the root also renders the hidden form input itself
@@ -349,17 +349,17 @@ internal static class ColorFieldData
 /// <para>
 /// Deviations from Kobalte: the value is an ownable <see cref="ColorValue"/> triple
 /// (<see cref="Value"/>/<see cref="DefaultValue"/>/<see cref="OnValueChange"/>), not
-/// Kobalte's hex <c>string</c> value — so the field parses and formats every color form
+/// Kobalte's hex <c>string</c> value, so the field parses and formats every color form
 /// instead of restricting typed characters to hex digits, and a failed commit keeps the
 /// raw text (Kobalte reverts to the last valid hex on blur). <see cref="Format"/> picks
 /// the normalized display form only; parsing always accepts all forms. The
 /// value-change callback follows the library convention (<see cref="OnValueChange"/>,
 /// not Kobalte's <c>onChange</c>), there is no <c>as</c> polymorphism (library-wide v1
 /// decision); inside a <see cref="ColorPicker"/> with no own <see cref="Value"/> the
-/// field binds to the picker's shared color (see <see cref="ColorState"/> — while bound
+/// field binds to the picker's shared color (see <see cref="ColorState"/>; while bound
 /// it always shows a color, never the empty state), there is no <c>validationState</c> enum or
 /// <c>Form</c> error distribution yet (<see cref="Invalid"/> is a <see cref="Prop{T}"/>
-/// bool, so no <c>data-valid</c> is published — see <see cref="FormControlState"/>),
+/// bool, so no <c>data-valid</c> is published; see <see cref="FormControlState"/>),
 /// the error part is named <see cref="ColorFieldError"/> (Kobalte's
 /// <c>ErrorMessage</c>), the hidden input is rendered by the root when <see cref="Name"/>
 /// is set rather than the visible input carrying the name (as <see cref="NumberField"/>
@@ -383,7 +383,7 @@ public sealed class ColorField : Component
     /// <summary>The initial color when uncontrolled (<see cref="Value"/> is null). Defaults to none (null, the empty field). Ignored while bound to an ancestor color.</summary>
     public ColorValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the parsed color on user commits only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the parsed color on user commits only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).

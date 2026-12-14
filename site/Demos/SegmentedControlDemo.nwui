@@ -13,7 +13,7 @@
         <SegmentedControlItem Value="compact" class="bc-segmented-item">Compact</SegmentedControlItem>
         <SegmentedControlItem Value="spacious" Disabled="@true" class="bc-segmented-item">Spacious (unavailable)</SegmentedControlItem>
     </SegmentedControl>
-    <p class="bc-segmented-control-demo-note">A vertical control: up and down arrows move — and select — between the items.</p>
+    <p class="bc-segmented-control-demo-note">A vertical control: up and down arrows move between the items and select them.</p>
 </section>
 
 @code {

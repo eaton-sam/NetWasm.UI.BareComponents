@@ -1,4 +1,4 @@
-/* Example styles for the ContextMenu family — the same menu look as the
+/* Example styles for the ContextMenu family, with the same menu look as the
    dropdown menu, plus the dashed trigger area. The content (and each submenu
    panel) is a native popover="auto" element the primitive places at the
    anchor point (the pointer, or the trigger's top-left corner for a keyboard

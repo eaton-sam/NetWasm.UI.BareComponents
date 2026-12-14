@@ -271,7 +271,7 @@ internal sealed class DrawerState
     public double ActiveOffset() => ActiveSnapPoint.Peek().ResolveOffset(DrawerSizeSignal.Peek());
 
     /// <summary>
-    /// Settles the drawer for a fresh open: back to the default snap point (uncontrolled only —
+    /// Settles the drawer for a fresh open: back to the default snap point (uncontrolled only;
     /// a controlled signal is the caller's to move, silently either way: no callback) and the
     /// swipe phase cleared. Called from the root's open effect.
     /// </summary>
@@ -362,7 +362,7 @@ internal sealed class DrawerState
     /// Advances the swipe on a <c>pointermove</c>: the offset is the travel along the placement
     /// axis toward closed (right: +x, left: −x, bottom: +y, top: −y; any other placement follows
     /// right), hard-clamped between the most-open snap point's offset and the fully-closed
-    /// offset (no past-the-edge rubber band — a documented deviation from Kobalte's damping).
+    /// offset (no past-the-edge rubber band: a documented deviation from Kobalte's damping).
     /// The first move publishes <c>data-swipe="start"</c>, later moves <c>"move"</c>; the panel's
     /// translate rides in <c>--nwui-drawer-swipe</c> (see <see cref="StyleText"/>).
     /// </summary>
@@ -495,7 +495,7 @@ internal sealed class DrawerState
     }
 
     /// <summary>
-    /// The content's reactive swipe style (tracked): the snap/swipe CSS custom properties —
+    /// The content's reactive swipe style (tracked): the snap/swipe CSS custom properties:
     /// <c>--nwui-drawer-swipe</c> (the panel's current translate offset: the drag offset while
     /// swiping, the active snap point's offset otherwise), <c>--nwui-drawer-snap-offset</c> (the
     /// active snap point's offset) and <c>--nwui-drawer-snap-size</c> (the active snap point's
@@ -521,7 +521,7 @@ internal sealed class DrawerState
 
 /// <summary>
 /// The root of a drawer (modeled on Kobalte's <c>Drawer.Root</c>): a side sheet built on the
-/// dialog primitive — it wraps the <c>NwUi.Primitives.Dialog</c> root, provides the placement,
+/// dialog primitive; it wraps the <c>NwUi.Primitives.Dialog</c> root, provides the placement,
 /// open state and snap state its parts share through an internal context, and renders the trigger
 /// and content around it. While open, the content is a native <c>&lt;dialog&gt;</c> shown with
 /// <c>showModal()</c>: the browser puts it in the top layer, makes the rest of the page inert,
@@ -541,15 +541,15 @@ internal sealed class DrawerState
 /// signal, so <c>@bind-Open</c> tracks both directions. Because the content is a native
 /// <c>&lt;dialog&gt;</c>, consumer CSS that pins the sheet to an edge must also override the
 /// element's built-in centering styles: reset the opposite inset to <c>auto</c> (the UA sets
-/// all four insets to 0, and the start inset wins when the box is over-constrained — a right
+/// all four insets to 0, and the start inset wins when the box is over-constrained: a right
 /// sheet with only <c>right: 0</c> sticks to the left edge), give the sheet an explicit size
 /// along the inset axis (beating the UA <c>fit-content</c> width/height), and lift the UA
 /// <c>max-width</c>/<c>max-height</c> caps (just under 100%) when the sheet should reach the
-/// viewport edge — the demo's classes show the pattern per placement. The active snap point is ownable the
-/// same way (<see cref="ActiveSnapPoint"/>/<see cref="DefaultActiveSnapPoint"/>/
+/// viewport edge: the demo's classes show the pattern per placement. The active snap point is
+/// ownable the same way (<see cref="ActiveSnapPoint"/>/<see cref="DefaultActiveSnapPoint"/>/
 /// <see cref="OnActiveSnapPointChange"/>): a released swipe that settles elsewhere writes the
-/// caller's signal and fires the callback; a caller write never fires it; (re)opening settles an
-/// uncontrolled drawer at the default snap point without firing it.
+/// caller's signal and fires the callback; a caller write never fires it; (re)opening settles
+/// an uncontrolled drawer at the default snap point without firing it.
 /// </para>
 /// <para>
 /// Swipe-to-dismiss and snap points (Kobalte's <c>snapPoints</c>/<c>activeSnapPoint</c> machine,
@@ -560,7 +560,7 @@ internal sealed class DrawerState
 /// following the pointer, so consumer CSS can track the finger 1:1 (e.g.
 /// <c>[data-placement="right"] { transform: translateX(var(--nwui-drawer-swipe, 0px)); }</c>).
 /// Releasing settles at the nearest snap point; releasing at (or past the midpoint toward) the
-/// closed position dismisses — including when <see cref="SnapPoints"/> has no closed point.
+/// closed position dismisses, including when <see cref="SnapPoints"/> has no closed point.
 /// <see cref="Dismissible"/> false disables the gesture entirely. The published values appear
 /// once the drawer has been measured (a resize observation, or the first pointerdown read) and
 /// <c>data-snap-point</c> is published only while open.
@@ -569,24 +569,24 @@ internal sealed class DrawerState
 /// Deviations from Kobalte's <c>Drawer</c>: the panel is moved by consumer CSS from the published
 /// custom properties, not by an inline <c>transform</c> the component sets (the library is
 /// unstyled; Kobalte also publishes <c>data-side</c>/<c>data-opening</c>/<c>data-closing</c>/
-/// <c>data-snapping</c> transition states this port does not — there is no component-driven
+/// <c>data-snapping</c> transition states this port does not; there is no component-driven
 /// open/close transition to report, consumer CSS transitions on <c>data-state</c> instead); the
 /// placement prop is named <see cref="Placement"/> here (Kobalte's is <c>side</c>, defaulting to
 /// <c>"bottom"</c>; this one defaults to <c>"right"</c>, and any string is published verbatim as
-/// <c>data-placement</c> — an unrecognized placement swipes along the right axis); there are no
+/// <c>data-placement</c>: an unrecognized placement swipes along the right axis); there are no
 /// <c>Portal</c> or <c>Overlay</c> parts (the native <c>&lt;dialog&gt;</c>'s <c>::backdrop</c> is
 /// the overlay); the close part is named <see cref="DrawerClose"/> (Kobalte's <c>CloseButton</c>);
 /// the drawer is always modal (no <c>modal={false}</c> or <c>forceMount</c>); the content stays
-/// in the DOM while closed with <c>data-state="closed"</c> instead of unmounting; and there is
+/// in the DOM while closed with <c>data-state="closed"</c> instead of unmounting, and there is
 /// no <c>as</c> polymorphism (library-wide v1 decision). Swipe details that are not ported:
 /// velocity/breakpoint snap selection (release settles at the nearest snap point by distance,
 /// ties to the more-open point), the rubber-band damping past the most-open point (the drag is
 /// hard-clamped at both ends), scrollable-child handoff and text-selection detection, the
 /// <c>dampFunction</c>/<c>velocityFunction</c>/<c>breakPoints</c> props, and touch-specific
 /// handlers (<c>pointer</c> events cover touch in browsers). The interactive-element guard is
-/// partial: NwUi 0.21's <c>DomEvent</c> carries only the target's node id — there is no tag,
-/// attribute or ancestor query — so Kobalte's <c>locationIsDraggable</c> ancestor walk cannot be
-/// ported for arbitrary caller markup; the guard covers non-primary buttons, backdrop presses
+/// partial: NwUi 0.21's <c>DomEvent</c> carries only the target's node id; there is no tag,
+/// attribute or ancestor query, so Kobalte's <c>locationIsDraggable</c> ancestor walk cannot
+/// be ported for arbitrary caller markup; the guard covers non-primary buttons, backdrop presses
 /// and the library's own interactive part (<see cref="DrawerClose"/>), not arbitrary
 /// buttons/inputs/links or a <c>data-no-swipe</c> marker in caller markup. A drawer part used
 /// outside a <see cref="Drawer"/> throws the context error (<c>No value provided for context
@@ -601,13 +601,13 @@ public sealed class Drawer : Component
     /// <summary>The initial open state when <see cref="Open"/> is not set.</summary>
     public bool DefaultOpen { get; set; }
 
-    /// <summary>Called with the new state when the user opens or closes the drawer — never when the caller writes <see cref="Open"/>.</summary>
+    /// <summary>Called with the new state when the user opens or closes the drawer; never when the caller writes <see cref="Open"/>.</summary>
     public Action<bool>? OnOpenChange { get; set; }
 
     /// <summary>
     /// Whether the panel can be swiped away (and, with it, whether a swipe can start at all):
-    /// false ignores drags entirely — no <c>data-swipe</c> is published and the translate vars
-    /// never move — while Escape, backdrop and the close button still work. True (the default)
+    /// false ignores drags entirely; no <c>data-swipe</c> is published and the translate vars
+    /// never move; while Escape, backdrop and the close button still work. True (the default)
     /// allows swipe dismissal. Kobalte has no such prop (its drawer always dismisses at the
     /// closed snap point); this mirrors vaul's <c>dismissible</c>. Follows a signal reactively.
     /// </summary>
@@ -617,7 +617,7 @@ public sealed class Drawer : Component
     /// The snap points a released swipe can settle at, in any order (Kobalte's <c>snapPoints</c>):
     /// fractions (<see cref="DrawerSnapPoint.Fraction"/>) or pixel sizes
     /// (<see cref="DrawerSnapPoint.Pixels"/>). Null or empty (the default) is the pair
-    /// <c>[0, 1]</c> — closed or fully open. The list is copied when the drawer builds; later
+    /// <c>[0, 1]</c> (closed or fully open). The list is copied when the drawer builds; later
     /// mutation is not seen. With <see cref="Dismissible"/> true the closed position always
     /// competes on release, so a list without a closed point still dismisses when dragged past
     /// the midpoint below the first point.
@@ -630,13 +630,13 @@ public sealed class Drawer : Component
     /// <summary>The snap point an uncontrolled drawer starts at and re-settles at on each open. Null (the default) is fully open (<see cref="DrawerSnapPoint.Fraction"/>(1), Kobalte's <c>defaultSnapPoint</c> default). Ignored while <see cref="ActiveSnapPoint"/> is set.</summary>
     public DrawerSnapPoint? DefaultActiveSnapPoint { get; set; }
 
-    /// <summary>Called with the new snap point when a released swipe settles at a different one (including the closed point, just before <see cref="OnOpenChange"/> reports the close) — never when the caller writes <see cref="ActiveSnapPoint"/>, and not for the silent re-settle on open.</summary>
+    /// <summary>Called with the new snap point when a released swipe settles at a different one (including the closed point, just before <see cref="OnOpenChange"/> reports the close); never when the caller writes <see cref="ActiveSnapPoint"/>, and not for the silent re-settle on open.</summary>
     public Action<DrawerSnapPoint>? OnActiveSnapPointChange { get; set; }
 
     /// <summary>
     /// The edge the sheet sits at, published by <see cref="DrawerContent"/> as
     /// <c>data-placement</c>: <c>"right"</c> by default; <c>"top"</c>, <c>"bottom"</c> and
-    /// <c>"left"</c> are the other conventions. A styling hook only — the library ships no CSS
+    /// <c>"left"</c> are the other conventions. A styling hook only: the library ships no CSS
     /// and positions nothing; any string is published verbatim. Follows a signal reactively.
     /// </summary>
     public Prop<string> Placement { get; set; } = "right";
@@ -711,7 +711,7 @@ public sealed class DrawerTrigger : Component
 /// <c>data-swiping</c> present while following the pointer, and the
 /// <c>--nwui-drawer-swipe</c> / <c>--nwui-drawer-snap-offset</c> / <c>--nwui-drawer-snap-size</c>
 /// custom properties in <c>style</c> (joined with any caller style) so consumer CSS can
-/// translate and size the panel — see <see cref="Drawer"/>. A press on the panel starts a swipe
+/// translate and size the panel; see <see cref="Drawer"/>. A press on the panel starts a swipe
 /// (unless <see cref="Drawer.Dismissible"/> is false, the press is on the backdrop or the close
 /// button, or the button is not primary); the press must also have started there for the
 /// primitive's backdrop close to fire. Consumer CSS that wants touch drags to reach the swipe
@@ -785,7 +785,7 @@ public sealed class DrawerContent : Component
         }
 
         // Moves and ups are tracked on window rather than the panel (no pointer capture to be
-        // had in 0.21 — DomEvent carries no pointer id — and window sees every move past the
+        // had in 0.21: DomEvent carries no pointer id, and window sees every move past the
         // panel's edge too). Each handler no-ops unless this drawer is tracking a press.
         _ = OnWindow("pointermove", e => state.PointerMove(e));
         _ = OnWindow("pointerup", e => state.PointerUp(e, cancelled: false));

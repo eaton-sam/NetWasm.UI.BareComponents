@@ -41,14 +41,14 @@ internal sealed class RadioGroupEntry
 /// field part hangs off (the group's id and the required/disabled flags, plus the rendered
 /// description/error registrations), the ownable selected value (see
 /// <see cref="Internal.Controllable{T}"/>), the orientation, the input <c>name</c>, and the
-/// roving-tabindex registry — items in build order. Internal: callers talk to the parts only,
+/// roving-tabindex registry of items in build order. Internal: callers talk to the parts only,
 /// and a part used outside its root throws when it reads this context.
 /// </summary>
 /// <remarks>
 /// Modeled on Kobalte's <c>radio-group-context</c> merged with its form-control context, with
 /// the deviations documented on <see cref="RadioGroup"/>. The tab stop is derived, not
 /// remembered: the checked item while it is enabled, otherwise the first enabled item (the
-/// APG radio group pattern — arrow keys select, so focus and selection never diverge except
+/// APG radio group pattern: arrow keys select, so focus and selection never diverge except
 /// after a rejected controlled change, where the tab stop correctly returns to the checked
 /// item).
 /// </remarks>
@@ -224,9 +224,9 @@ internal sealed class RadioGroupState
     }
 
     /// <summary>
-    /// The roving-key path: moves focus from <paramref name="from"/> for <paramref name="key"/>
-    /// — ArrowUp/ArrowDown in a vertical group, ArrowLeft/ArrowRight in a horizontal one,
-    /// Home/End in both — wrapping around and skipping disabled items, and <em>selects</em>
+    /// The roving-key path: moves focus from <paramref name="from"/> for <paramref name="key"/>:
+    /// ArrowUp/ArrowDown in a vertical group, ArrowLeft/ArrowRight in a horizontal one,
+    /// Home/End in both, wrapping around and skipping disabled items, and <em>selects</em>
     /// the item it lands on (the APG radio group pattern, through
     /// <see cref="RovingFocus.Move(string?, int, int, bool, bool, Func{int, bool}?, bool)"/>).
     /// </summary>
@@ -353,9 +353,9 @@ internal static class RadioGroupData
 /// <summary>
 /// A set of checkable buttons of which one may be checked at a time (modeled on Kobalte's
 /// <c>RadioGroup.Root</c>, following the WAI-ARIA radio group pattern): a
-/// <c>&lt;div role="radiogroup"&gt;</c> that provides the state its parts share — a
+/// <c>&lt;div role="radiogroup"&gt;</c> that provides the state its parts share (a
 /// <see cref="FormControlState"/> plus the ownable selected value and the roving-tabindex
-/// registry — and renders <see cref="RadioGroupLabel"/>,
+/// registry) and renders <see cref="RadioGroupLabel"/>,
 /// <see cref="RadioGroupDescription"/>, <see cref="RadioGroupError"/> and any number of
 /// <see cref="RadioGroupItem"/>s around it.
 /// </summary>
@@ -375,8 +375,8 @@ internal static class RadioGroupData
 /// item, else the first enabled one. Arrow keys (up/down in a vertical group, left/right in a
 /// horizontal one), Home and End move focus <em>and select</em> the item they land on,
 /// wrapping around and skipping disabled items; Space selects the focused item (on the native
-/// input through its native <c>change</c> — the input deliberately has no Space keydown
-/// handler, so one keypress selects once — and on the control through its Space handler;
+/// input through its native <c>change</c>: the input deliberately has no Space keydown
+/// handler, so one keypress selects once, and on the control through its Space handler;
 /// both route through the same selection path).
 /// </para>
 /// <para>
@@ -384,13 +384,13 @@ internal static class RadioGroupData
 /// one; use <see cref="Disabled"/>) and no <c>validationState</c> enum (there is no
 /// <see cref="Invalid"/> prop, so no <c>data-invalid</c> is published by the group and every
 /// input is valid; each item still publishes the absent attribute for parity), no per-item
-/// description part (<see cref="RadioGroupItemDescription"/> in Kobalte — use the group's
+/// description part (<see cref="RadioGroupItemDescription"/> in Kobalte; use the group's
 /// <see cref="RadioGroupDescription"/>), no custom per-part <c>id</c> props (ids are the
 /// deterministic item-id suffixes, see <see cref="RadioGroupItem"/>), the group label is a
 /// native <c>&lt;label&gt;</c> (Kobalte renders a <c>&lt;span&gt;</c>) whose <c>for</c> points at
 /// the group element and is inert, the value-change callback follows the library convention
 /// (<see cref="OnValueChange"/>, not Kobalte's <c>onChange</c>), there is no <c>as</c>
-/// polymorphism (library-wide v1 decision) — the root is always a <c>&lt;div&gt;</c> —, the
+/// polymorphism (library-wide v1 decision): the root is always a <c>&lt;div&gt;</c>, and the
 /// native inputs are not visually hidden by the library (no CSS ships here; consumers hide
 /// them with their own CSS, as the demo does), and a form reset does not restore
 /// <see cref="DefaultValue"/>. A part used outside a <see cref="RadioGroup"/> throws the
@@ -413,7 +413,7 @@ public sealed class RadioGroup : Component
     /// <summary>The initial selected value when uncontrolled (<see cref="Value"/> is null). Defaults to none selected.</summary>
     public string? DefaultValue { get; set; }
 
-    /// <summary>Called with the new selected value on user selections only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new selected value on user selections only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -580,7 +580,7 @@ public sealed class RadioGroupError : Component
 /// </para>
 /// <para>
 /// Deviations: no per-item description part (see <see cref="RadioGroup"/>); there is no
-/// <c>data-valid</c> (there is no validation state); no <c>as</c> polymorphism — the item is
+/// <c>data-valid</c> (there is no validation state); no <c>as</c> polymorphism: the item is
 /// always a <c>&lt;div&gt;</c>.
 /// </para>
 /// </remarks>
@@ -635,17 +635,17 @@ public sealed class RadioGroupItem : Component
 /// Space activation of a focused radio) selects the item; the arrow keys, Home and End move
 /// <em>and select</em> (see <see cref="RadioGroupState.MoveAndSelect"/>). There is deliberately
 /// no Space keydown handler on this input: the native input already selects on Space (through
-/// the <c>change</c> above), so a keydown branch would fire the selection twice — a controlled
+/// the <c>change</c> above), so a keydown branch would fire the selection twice: a controlled
 /// caller who rejects the change would see <c>OnValueChange</c> twice for one keypress. Must
 /// be used inside a <see cref="RadioGroupItem"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
 /// The label association is the native <c>for</c> on <see cref="RadioGroupItemLabel"/>. Input
 /// visibility policy: this input <em>is</em> the widget, so the library does not visually hide
-/// it (no CSS ships here, and no hiding style is applied) — it stays visible by default;
+/// it (no CSS ships here, and no hiding style is applied); it stays visible by default;
 /// consumers hide it with their own CSS and style <see cref="RadioGroupItemControl"/> instead,
-/// as the demo does. (Carrier inputs that only submit a form value — <see cref="SwitchInput"/>,
-/// the OTP hidden input, the Rating and NumberField hidden inputs and <see cref="FileFieldInput"/> —
+/// as the demo does. (Carrier inputs that only submit a form value, such as <see cref="SwitchInput"/>,
+/// the OTP hidden input, the Rating and NumberField hidden inputs and <see cref="FileFieldInput"/>,
 /// are the opposite: functionally visually hidden by the library.) Extra input attributes go
 /// through the caller's attributes, splatted after the component's own, so a caller attribute
 /// wins.
@@ -679,7 +679,7 @@ public sealed class RadioGroupItemInput : Component
             }),
             // No Space handling here: the native radio input already selects on Space
             // (the browser fires change, routed through the handler above), so a Space
-            // keydown branch would select twice — a caller who rejects the change in
+            // keydown branch would select twice: a caller who rejects the change in
             // controlled mode would see OnValueChange fire twice for one keypress.
             // MoveAndSelect ignores non-navigation keys (Space included).
             OnKeyDown(e => group.MoveAndSelect(e.Key, entry)));
@@ -704,7 +704,7 @@ public sealed class RadioGroupItemInput : Component
 /// </summary>
 /// <remarks>
 /// The control itself is not tabbable (no <c>tabindex</c>): the native input is. A caller
-/// <c>tabindex</c> attribute would make the div focusable in addition — do not add one.
+/// <c>tabindex</c> attribute would make the div focusable in addition; do not add one.
 /// </remarks>
 public sealed class RadioGroupItemControl : Component
 {
@@ -745,13 +745,13 @@ public sealed class RadioGroupItemControl : Component
 /// <summary>
 /// The visual indicator rendered only while the item is selected (or while
 /// <see cref="ForceMount"/> is set): a <c>&lt;div&gt;</c> with id <c>&lt;id&gt;-indicator</c>
-/// publishing the item dataset, for a dot or icon — or as a wrapper around one. Must be used
+/// publishing the item dataset, for a dot or icon, or as a wrapper around one. Must be used
 /// inside a <see cref="RadioGroupItem"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
 /// A component builds exactly one root node, so the indicator sits in a bare wrapper
 /// <c>&lt;span&gt;</c> (no slot, no attributes of its own) that is always present; the
-/// indicator — the part consumers style — appears and leaves with the selection. The caller's
+/// indicator (the part consumers style) appears and leaves with the selection. The caller's
 /// attributes land on the indicator. Deviation from Kobalte: there is no exit-animation hold
 /// before the indicator leaves (Kobalte keeps it mounted for its exit transition); it leaves
 /// at once when the selection moves away.

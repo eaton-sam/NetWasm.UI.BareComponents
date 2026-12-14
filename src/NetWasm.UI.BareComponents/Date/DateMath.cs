@@ -12,7 +12,7 @@ namespace NetWasm.UI.Date;
 /// Deviations from Kobalte's date math: there is no locale parameter (first day of week is
 /// an <c>int</c>, <c>0</c> = Sunday, normalized modulo 7), no duration objects
 /// (arithmetic is <see cref="DateValue.AddDays(int)"/>/<see cref="DateValue.AddMonths(int)"/>/
-/// <see cref="DateValue.AddYears(int)"/> on the struct) and no time-zone concept at all —
+/// <see cref="DateValue.AddYears(int)"/> on the struct) and no time-zone concept at all;
 /// a <see cref="DateValue"/> is a plain calendar day.
 /// </remarks>
 public static class DateMath

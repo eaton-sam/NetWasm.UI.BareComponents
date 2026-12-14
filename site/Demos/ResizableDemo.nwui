@@ -3,7 +3,7 @@
 <section class="bc-resizable-demo">
     <div class="bc-resizable-demo-block">
         <h3 class="bc-resizable-demo-heading">Two panes, both sizes controlled</h3>
-        <p class="bc-resizable-demo-note">The page owns each panel's size signal with <code>@("@bind-Size")</code> and writes it back in <code>OnSizeChange</code> — a controlled panel is never written by the component. Drag the handle, or focus it and press the arrows (10% a press, Shift or Home/End to the extremes). Drag the left panel past its 20% minimum by the collapse threshold — or press Enter on the handle — and it snaps shut. Sizes now: @sizeText</p>
+        <p class="bc-resizable-demo-note">The page owns each panel's size signal with <code>@("@bind-Size")</code> and writes it back in <code>OnSizeChange</code>; a controlled panel is never written by the component. Drag the handle, or focus it and press the arrows (10% a press, Shift or Home/End to the extremes). Drag the left panel past its 20% minimum by the collapse threshold (or press Enter on the handle) and it snaps shut. Sizes now: @sizeText</p>
         <Resizable class="bc-resizable">
             <ResizablePanel @bind-Size="leftSize" OnSizeChange="@ApplyLeftSize" MinSize="@(20)" Collapsible="@true" CollapsedSize="@(0)" class="bc-resizable-panel bc-resizable-panel-start">
                 <div class="bc-resizable-panel-body">
@@ -23,7 +23,7 @@
 
     <div class="bc-resizable-demo-block">
         <h3 class="bc-resizable-demo-heading">Three panes with a nested vertical split</h3>
-        <p class="bc-resizable-demo-note">Each handle resizes only its two neighbouring panels. The middle pane is itself a vertical <code>Resizable</code> — its panels stack, and its handle drags on Y — so an editor layout can nest without the outer group knowing.</p>
+        <p class="bc-resizable-demo-note">Each handle resizes only its two neighbouring panels. The middle pane is itself a vertical <code>Resizable</code> (its panels stack, and its handle drags on Y), so an editor layout can nest without the outer group knowing.</p>
         <Resizable class="bc-resizable bc-resizable-tall">
             <ResizablePanel DefaultSize="@(25)" class="bc-resizable-panel bc-resizable-panel-start">
                 <div class="bc-resizable-panel-body">

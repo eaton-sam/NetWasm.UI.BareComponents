@@ -260,7 +260,7 @@ internal sealed class CheckboxGroupState
 /// <summary>
 /// A set of checkboxes sharing one value: the list of the checked checkboxes' values (modeled
 /// on Kobalte's <c>CheckboxGroup.Root</c>): a <c>&lt;div role="group"&gt;</c> that provides the
-/// state its parts share — a <see cref="FormControlState"/> plus the ownable value list — and
+/// state its parts share (a <see cref="FormControlState"/> plus the ownable value list) and
 /// renders <see cref="CheckboxGroupLabel"/>, <see cref="CheckboxGroupDescription"/>,
 /// <see cref="CheckboxGroupError"/>, <see cref="CheckboxGroupSelectAll"/> and any number of
 /// <see cref="Checkbox"/>es around it. A checkbox with a <see cref="Checkbox.Value"/> inside
@@ -278,7 +278,7 @@ internal sealed class CheckboxGroupState
 /// the root wins over it (and then no longer matches the derived ids).
 /// </para>
 /// <para>
-/// Deviations from Kobalte: there is no explicit <c>allValues</c> prop — the select-all
+/// Deviations from Kobalte: there is no explicit <c>allValues</c> prop: the select-all
 /// checkbox derives all/some-checked from the items registered in build order, and selects
 /// them in that order; there is no <c>readOnly</c> (use <see cref="Disabled"/>) and no
 /// <c>validationState</c> enum or <c>Form</c> error distribution (there is no <see cref="Invalid"/>
@@ -290,7 +290,7 @@ internal sealed class CheckboxGroupState
 /// group's, as in Kobalte). The value-change callback follows the library convention
 /// (<see cref="OnValueChange"/>, not Kobalte's <c>onChange</c>). The select-all part is
 /// <see cref="CheckboxGroupSelectAll"/> (Kobalte's <c>Checkbox</c> with a <c>parent</c> prop).
-/// There is no <c>as</c> polymorphism (library-wide v1 decision) — the root is always a
+/// There is no <c>as</c> polymorphism (library-wide v1 decision): the root is always a
 /// <c>&lt;div&gt;</c> and the label parts are native <c>&lt;label&gt;</c>s (Kobalte renders the
 /// group label as a <c>&lt;span&gt;</c>). A form reset does not restore <see cref="DefaultValue"/>
 /// (there is no form-reset listener in NetWasm.UI). A part used outside a
@@ -313,7 +313,7 @@ public sealed class CheckboxGroup : Component
     /// <summary>The initial checked values when uncontrolled (<see cref="Value"/> is null). Defaults to none checked; copied at build time, so later mutation of the caller's list does not leak in.</summary>
     public IReadOnlyList<string>? DefaultValue { get; set; }
 
-    /// <summary>Called with the new value list on user changes only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new value list on user changes only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -373,7 +373,7 @@ public sealed class CheckboxGroup : Component
 /// </summary>
 /// <remarks>
 /// Deviation from Kobalte: there is no <c>parent</c> prop on <see cref="Checkbox"/> and no
-/// <c>allValues</c> choice — the selection is every <see cref="Checkbox"/> with a
+/// <c>allValues</c> choice: the selection is every <see cref="Checkbox"/> with a
 /// <see cref="Checkbox.Value"/> registered in the group, in build order. Clearing keeps values
 /// in the group's list that no registered item owns, as in Kobalte.
 /// </remarks>

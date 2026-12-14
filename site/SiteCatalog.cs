@@ -81,8 +81,8 @@ public sealed class SiteCatalogEntry
 /// Overlays batch A (Dialog, AlertDialog, Drawer, Popover, Tooltip, HoverCard, Collapsible) and
 /// batch B (DropdownMenu, ContextMenu, Menubar, NavigationMenu, Toast) plus LiveAnnouncer, and the
 /// Pointer and Date &amp; time families (Slider, Resizable, Calendar, DateField, TimeField,
-/// DatePicker — each also listing the DateValue/TimeValue core struct it is built on, Calendar
-/// also listing DateMath), the Color families (ColorSwatch through ColorPicker — each also
+/// DatePicker, each also listing the DateValue/TimeValue core struct it is built on, Calendar
+/// also listing DateMath), the Color families (ColorSwatch through ColorPicker, each also
 /// listing the ColorValue/Hsv/Hsl core types, ColorField also listing ColorFormat and
 /// ColorChannelField also listing ColorChannel)
 /// and I18nProvider (listing I18n and I18nKeys beside it) are wired end to end (demo + every

@@ -47,7 +47,7 @@
             <StepsNext class="bc-steps-next">Next</StepsNext>
         </div>
     </Steps>
-    <p class="bc-steps-demo-note">Step @stepText of 3. Click a step to jump, or use Back and Next — the arrows only move focus between the triggers.</p>
+    <p class="bc-steps-demo-note">Step @stepText of 3. Click a step to jump, or use Back and Next; the arrows only move focus between the triggers.</p>
 
     <Steps Orientation="vertical" DefaultStep="@(2)" Count="@(3)" class="bc-steps bc-steps-vertical">
         <StepsList class="bc-steps-list">
@@ -74,7 +74,7 @@
             <p>First panel of the vertical, uncontrolled example.</p>
         </StepsContent>
         <StepsContent Value="@(2)" class="bc-steps-content">
-            <p>Second panel — and the one this example starts on.</p>
+            <p>Second panel, and the one this example starts on.</p>
         </StepsContent>
         <StepsContent Value="@(3)" class="bc-steps-content">
             <p>Third panel. Up and down arrows move focus between the triggers here.</p>

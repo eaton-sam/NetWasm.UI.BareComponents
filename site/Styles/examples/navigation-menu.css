@@ -2,7 +2,7 @@
    context: the viewport and the indicator publish the active trigger's
    measured geometry as CSS custom properties on their own style
    (--nwui-navigation-menu-viewport-* / --nwui-navigation-menu-indicator-*),
-   and the rules below place them from those variables — functional
+   and the rules below place them from those variables: functional
    positioning that tracks the trigger, not library styling. Without a
    viewport a panel renders inline inside its item and is placed beside it.
    Triggers, contents, viewport and indicator publish

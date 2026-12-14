@@ -129,7 +129,7 @@ public readonly struct ToastSwipeDelta
 /// One toast in a <see cref="ToastProvider"/>'s queue: its id, the text and action it was shown
 /// with, its resolved duration and politeness. Handed to a caller's
 /// <see cref="ToastList.ToastContent"/> slot and read by the toast parts. The closing state and
-/// the lifetime progress are live signals internally — read them through the parts'
+/// the lifetime progress are live signals internally; read them through the parts'
 /// <c>data-state</c> / progress fill rather than a snapshot: <see cref="IsClosing"/> is the value
 /// now, in an event handler.
 /// </summary>
@@ -264,7 +264,7 @@ internal sealed class ToastItemState
 /// dismissing moves the record into its closing phase (<c>data-state="closing"</c> for
 /// <see cref="ExitDurationMs"/> ms, so consumer CSS can animate it out) and then removes it.
 /// Pausing (pointer hover or focus inside the toast) cancels the timer; resuming restarts the
-/// full duration — a documented deviation from Kobalte, which tracks the remaining time, chosen
+/// full duration: a documented deviation from Kobalte, which tracks the remaining time, chosen
 /// because the framework's fake clock (and this library's tests) measure timers, not wall time.
 /// Internal: callers use <see cref="ToastProvider.Show(ToastOptions)"/> /
 /// <see cref="ToastProvider.Dismiss(string)"/> and the parts.
@@ -359,7 +359,7 @@ internal sealed class ToastState
     /// <summary>
     /// Replaces the toast with <paramref name="id"/>'s content in place: the record at its
     /// queue position is swapped for a new one built from <paramref name="options"/> under the
-    /// same id (the keyed list then rebuilds that one row where it stands — Kobalte's
+    /// same id (the keyed list then rebuilds that one row where it stands, like Kobalte's
     /// <c>toaster.update</c>, which likewise swaps the rendered component), its timers are
     /// disposed and restarted from the new resolved duration, and its progress resets. An
     /// unknown id, or one already closing, is a no-op.
@@ -709,7 +709,7 @@ internal sealed class ToastState
         record.Timer = After(record.Duration, () => BeginClose(record));
     }
 
-    /// <summary>One progress tick for <paramref name="record"/> (called by the interval <see cref="Toast"/> starts while building): advances the remaining percent unless paused or closing.</summary>
+    /// <summary>One progress tick for <paramref name="record"/> (called by the interval <see cref="Toast"/> starts while building). Advances the remaining percent unless paused or closing.</summary>
     /// <param name="record">The toast to advance.</param>
     internal void TickProgress(ToastRecord record)
     {
@@ -736,8 +736,8 @@ internal sealed class ToastState
 /// Provides the toast queue to its descendants and shows toasts into it (modeled on Kobalte's
 /// <c>Toast.Region</c> options plus its <c>toaster</c> API, merged into one component): a plain
 /// <c>&lt;div&gt;</c> wrapper carrying the context. Call <see cref="Show(ToastOptions)"/> and
-/// <see cref="Dismiss(string)"/> from inside the provider — while building a descendant, or in an
-/// event handler created while building, like <c>Use</c> — and render a <see cref="ToastRegion"/>
+/// <see cref="Dismiss(string)"/> from inside the provider (while building a descendant, or in an
+/// event handler created while building, like <c>Use</c>) and render a <see cref="ToastRegion"/>
 /// with a <see cref="ToastList"/> under it to display the queue.
 /// </summary>
 /// <remarks>
@@ -750,11 +750,11 @@ internal sealed class ToastState
 /// <see cref="Duration"/>; &lt;= 0 is persistent), pauses while the pointer hovers it or focus is
 /// inside it, and on resume restarts the full duration. Dismissing (close button, action, Escape
 /// in the toast, auto-dismiss, <see cref="Dismiss(string)"/>, or trimming) starts the closing
-/// phase: <c>data-state="closing"</c> for 150&nbsp;ms, then removal — the exit window consumer
+/// phase: <c>data-state="closing"</c> for 150&nbsp;ms, then removal: the exit window consumer
 /// CSS animates (Kobalte waits for the actual CSS animation via presence; here the window is
 /// fixed because the library ships no CSS to measure). Only the newest
 /// <see cref="MaxVisible"/> non-closing toasts stay open: showing beyond it begins closing the
-/// oldest (Kobalte instead shows the oldest N and queues the rest — deviation, as specified for
+/// oldest (Kobalte instead shows the oldest N and queues the rest, a deviation as specified for
 /// this port). A toast dismissed with focus inside it returns focus to the
 /// <see cref="ToastRegion"/>.
 /// </para>
@@ -764,7 +764,7 @@ internal sealed class ToastState
 /// publishes the clamped offset as the <c>--nwui-toast-swipe-x/y</c> custom properties (the
 /// <c>--nwui-toast-swipe-end-x/y</c> pair after a dismissing release) plus
 /// <c>data-swipe</c>/<c>data-swiping</c> state, pauses its timer for the gesture, and dismisses
-/// it past <see cref="SwipeThreshold"/> px — releasing short, or a <c>pointercancel</c>, snaps
+/// it past <see cref="SwipeThreshold"/> px; releasing short, or a <c>pointercancel</c>, snaps
 /// back and resumes (full duration, like every resume here). Drags starting on the toast's
 /// action/close buttons never start, so their clicks are not eaten. There is no velocity
 /// shortcut (Kobalte has none either) and no pointer capture (the 0.21 <c>DomEvent</c> carries
@@ -780,7 +780,7 @@ internal sealed class ToastState
 /// same id and queue position (Kobalte's <c>toaster.update</c>): the keyed list rebuilds that
 /// one row from a new record, so the toast's timers restart from the replacement's resolved
 /// duration and its progress resets, and any focus inside the old toast is lost with its
-/// element (Kobalte keeps the root mounted across an update — deviation). An unknown or
+/// element (Kobalte keeps the root mounted across an update, a deviation). An unknown or
 /// already-closing id is a no-op (<see cref="Update(string, ToastOptions)"/> returns false).
 /// <see cref="Promise{T}(Task{T}, ToastOptions, Func{T, ToastOptions}, Func{Exception, ToastOptions})"/>
 /// shows a loading toast and updates that same toast when the task settles; if the toast was
@@ -791,7 +791,7 @@ internal sealed class ToastState
 /// <para>
 /// Deviations from Kobalte: the imperative API lives here as static methods resolving the nearest
 /// provider context (there is no instance API: the state is internal, and a provider instance
-/// held by the caller has none before it builds — inside the subtree, the statics are the way;
+/// held by the caller has none before it builds; inside the subtree, the statics are the way;
 /// <see cref="TryShow"/>/<see cref="TryDismiss"/> mirror <c>LiveAnnouncer.TryAnnounce</c>).
 /// Duration/limit/hotkey/swipe direction and threshold live on this provider rather than on the
 /// region. The hotkey is one
@@ -799,9 +799,10 @@ internal sealed class ToastState
 /// <c>F6</c> region hotkey, or <c>"Alt+T"</c>), not Kobalte's array
 /// of <c>event.code</c> values plus modifier flags. There is no <c>Portal</c>/<c>topLayer</c>,
 /// no translations prop of its own (the close button's label and the region's
-/// <c>"Notifications"</c> base label resolve through the nearest <see cref="I18nProvider"/> —
-/// <c>"Close"</c> by default, with the region's hotkey folded into its name unless the caller
-/// overrides it), no pause-on-page-idle, and no <c>as</c> polymorphism (library-wide v1
+/// <c>"Notifications"</c> base label resolve through the nearest <see cref="I18nProvider"/>
+/// (<c>"Close"</c> by default for the close button), with the region's hotkey folded into
+/// its name unless the caller overrides it), no pause-on-page-idle, and no <c>as</c>
+/// polymorphism (library-wide v1
 /// decision). <see cref="Show(ToastOptions)"/> outside a provider throws (<c>No value provided
 /// for context 'NetWasm.UI.BareComponents.Toast'</c>); the Try forms return false instead.
 /// </para>
@@ -875,9 +876,10 @@ public sealed class ToastProvider : Component
     /// <summary>
     /// Shows <paramref name="loading"/> in the nearest enclosing <see cref="ToastProvider"/>,
     /// then updates that same toast (same id) to <paramref name="success"/> on
-    /// <paramref name="task"/>'s result, or to <paramref name="error"/> on its failure —
-    /// Kobalte's <c>toaster.promise</c>, adapted to <see cref="ToastOptions"/> factories instead
-    /// of a component switch. The completion runs as an <c>await</c> continuation batched through
+    /// <paramref name="task"/>'s result, or to <paramref name="error"/> on its failure,
+    /// following Kobalte's <c>toaster.promise</c>, adapted to <see cref="ToastOptions"/>
+    /// factories instead of a component switch. The completion runs as an <c>await</c>
+    /// continuation batched through
     /// <see cref="Scheduler.Batch(Action)"/>, like <c>Resource</c>'s settlement, so it is safe from
     /// wherever the task completes. A <see cref="ToastOptions"/> the factories return replaces
     /// the toast wholesale (duration included: there is no reset beyond it); a successful factory
@@ -893,7 +895,7 @@ public sealed class ToastProvider : Component
     /// <param name="loading">The toast shown while <paramref name="task"/> is pending (give it a zero or long duration).</param>
     /// <param name="success">Builds the settled toast's options from the result.</param>
     /// <param name="error">Builds the settled toast's options from the failure.</param>
-    /// <returns>The loading toast's id — the same id the settled toast keeps.</returns>
+    /// <returns>The loading toast's id, the same id the settled toast keeps.</returns>
     /// <exception cref="InvalidOperationException">No <see cref="ToastProvider"/> ancestor provides a context.</exception>
     public static string Promise<T>(Task<T> task, ToastOptions loading, Func<T, ToastOptions> success, Func<Exception, ToastOptions> error)
     {
@@ -915,7 +917,7 @@ public sealed class ToastProvider : Component
     /// <param name="loading">The toast shown while the operation is pending (give it a zero or long duration).</param>
     /// <param name="success">Builds the settled toast's options from the result.</param>
     /// <param name="error">Builds the settled toast's options from the failure.</param>
-    /// <returns>The loading toast's id — the same id the settled toast keeps.</returns>
+    /// <returns>The loading toast's id, the same id the settled toast keeps.</returns>
     /// <exception cref="InvalidOperationException">No <see cref="ToastProvider"/> ancestor provides a context.</exception>
     public static string Promise<T>(Func<Task<T>> taskFactory, ToastOptions loading, Func<T, ToastOptions> success, Func<Exception, ToastOptions> error)
     {
@@ -1016,8 +1018,8 @@ public sealed class ToastProvider : Component
 /// <c>&lt;section role="region" tabindex="-1"&gt;</c> that the provider's
 /// <see cref="ToastProvider.Hotkey"/> focuses (a document-level keydown registered while the
 /// region is built); render a <see cref="ToastList"/> inside it. Its default accessible name
-/// folds the hotkey in, as Kobalte's does — <c>"Notifications (F6)"</c> with the default
-/// hotkey, plain <c>"Notifications"</c> with none — so keyboard users can discover the key
+/// folds the hotkey in, as Kobalte's does: <c>"Notifications (F6)"</c> with the default
+/// hotkey, plain <c>"Notifications"</c> with none, so keyboard users can discover the key
 /// from the region's name. Give it a different accessible name with an <c>aria-label</c>
 /// caller attribute (splatted after the default, so it wins). Must be used inside a
 /// <see cref="ToastProvider"/> (using it outside throws the context error).
@@ -1060,8 +1062,8 @@ public sealed class ToastRegion : Component
 /// <summary>
 /// The list containing the visible toasts (Kobalte's <c>Toast.List</c>): an <c>&lt;ol&gt;</c>
 /// rendering the provider's queue in show order (oldest first; reverse with consumer CSS if
-/// newest-first is wanted). Each toast renders through <see cref="ToastContent"/> when given —
-/// receiving its <see cref="ToastRecord"/> — or through the default <see cref="Toast"/> part
+/// newest-first is wanted). Each toast renders through <see cref="ToastContent"/> when given
+/// (receiving its <see cref="ToastRecord"/>), or through the default <see cref="Toast"/> part
 /// otherwise; either way the per-toast context its parts read is provided around it. Must be
 /// used inside a <see cref="ToastProvider"/> (using it outside throws the context error).
 /// </summary>
@@ -1099,7 +1101,7 @@ public sealed class ToastList : Component
 
 /// <summary>
 /// One toast (Kobalte's <c>Toast.Root</c>): an <c>&lt;li role="status"&gt;</c> for a polite toast
-/// (<c>role="alert"</c>-live assertive region for an assertive one — the element keeps
+/// (<c>role="alert"</c>-live assertive region for an assertive one: the element keeps
 /// <c>role="status"</c> and switches <c>aria-live</c>, so the politeness is the only difference),
 /// <c>aria-atomic="true"</c>, labelled by its rendered title/description parts while they exist,
 /// publishing <c>data-state="open"|"closing"</c>. Without content it renders the default parts
@@ -1244,7 +1246,7 @@ public sealed class Toast : Component
     /// The toast's functional swipe style for the current gesture phase (tracked): the
     /// <c>--nwui-toast-swipe-x/y</c> custom properties while following the pointer, the
     /// <c>--nwui-toast-swipe-end-x/y</c> pair after a dismissing release (Kobalte removes the
-    /// move pair and sets the end pair), and empty otherwise — the splat's join then leaves
+    /// move pair and sets the end pair), and empty otherwise: the splat's join then leaves
     /// only the base <c>touch-action</c> and any caller style.
     /// </summary>
     /// <param name="record">The toast whose swipe offset to publish.</param>
@@ -1399,7 +1401,7 @@ public sealed class ToastClose : Component
 /// The toast's remaining-lifetime indicator (Kobalte's <c>ProgressTrack</c>/<c>ProgressFill</c>
 /// merged into one part): a decorative <c>&lt;div aria-hidden="true"&gt;</c> track holding a fill
 /// whose <c>--toast-progress-fill-width</c> CSS custom property (in its inline <c>style</c>, the
-/// functional state consumers size from — e.g. <c>width: var(--toast-progress-fill-width)</c> in
+/// functional state consumers size from, e.g. <c>width: var(--toast-progress-fill-width)</c> in
 /// their CSS) and <c>data-percentage</c> track the percent remaining, updated on a 100&nbsp;ms
 /// tick, frozen while the toast is paused and reset when its timer restarts. The default
 /// rendering includes it only for a non-persistent toast. Must be used inside a toast (using it

@@ -43,7 +43,7 @@ internal static class Part
     }
 
     /// <summary>
-    /// The part marker, one extra own attribute, then the caller's attributes — for a wrapper
+    /// The part marker, one extra own attribute, then the caller's attributes, for a wrapper
     /// part that publishes state of its own in front of the caller's (the drawer's
     /// <c>data-placement</c>).
     /// </summary>

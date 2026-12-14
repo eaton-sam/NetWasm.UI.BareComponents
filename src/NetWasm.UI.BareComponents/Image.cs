@@ -36,7 +36,7 @@ internal sealed class ImageState
 
     /// <summary>
     /// Moves to <paramref name="status"/>: writes the status signal, then invokes the
-    /// caller's <see cref="Image.OnLoadingStatusChange"/> — but only when the status actually
+    /// caller's <see cref="Image.OnLoadingStatusChange"/>, but only when the status actually
     /// changed, and never for <see cref="ImageLoadingStatus.Idle"/>. A write of the status the
     /// image already has (for example a repeated <c>load</c> event) is a no-op.
     /// </summary>
@@ -77,14 +77,14 @@ internal sealed class ImageState
 /// <para>
 /// Deviations from Kobalte: Kobalte preloads with a throwaway <c>new window.Image()</c> and
 /// renders the real <c>&lt;img&gt;</c> only once loaded; this library has no JS module for
-/// that, so <see cref="ImageImg"/> renders a real <c>&lt;img&gt;</c> from the start — hidden
+/// that, so <see cref="ImageImg"/> renders a real <c>&lt;img&gt;</c> from the start, hidden
 /// (the <c>hidden</c> attribute) until the status is loaded, so the fallback shows without
-/// any CSS — and learns the outcome from the element's own <c>load</c>/<c>error</c> DOM
+/// any CSS, and learns the outcome from the element's own <c>load</c>/<c>error</c> DOM
 /// events. There is therefore no preload <c>crossOrigin</c>/<c>referrerPolicy</c> handling:
 /// pass those through the caller's attributes on <see cref="ImageImg"/> and they land on the
 /// real element. <see cref="FallbackDelay"/> is a plain <see langword="int"/>? read once
 /// while the root builds (the callbacks carry the reactive state). No <c>as</c>
-/// polymorphism (library-wide v1 decision) — the root is always a <c>&lt;span&gt;</c>.
+/// polymorphism (library-wide v1 decision): the root is always a <c>&lt;span&gt;</c>.
 /// </para>
 /// </remarks>
 public sealed class Image : Component
@@ -129,7 +129,7 @@ public sealed class Image : Component
 /// Deviations from Kobalte: instead of Kobalte's JS <c>new window.Image()</c> preload (this
 /// library has no JS module), the shared status is driven by this element's <c>load</c> /
 /// <c>error</c> DOM events (see <see cref="Image"/>). The <c>&lt;img&gt;</c> therefore always
-/// renders — hidden until loaded — where Kobalte mounts it only after loading. While hidden
+/// renders, hidden until loaded, where Kobalte mounts it only after loading. While hidden
 /// the browser still downloads the image, as Kobalte's preload did. An empty
 /// <see cref="Src"/> is an error, matching Kobalte. <see cref="Src"/> and <see cref="Alt"/>
 /// are <see cref="Prop{T}"/>s so they can follow signals: changing <see cref="Src"/>
@@ -179,7 +179,7 @@ public sealed class ImageImg : Component
 }
 
 /// <summary>
-/// An element that renders while the image has not loaded — whilst it is loading, or if
+/// An element that renders while the image has not loaded, whether it is loading or if
 /// there was an error: a <c>&lt;span&gt;</c>. Modeled on Kobalte's <c>Image.Fallback</c>.
 /// Must be used inside an <see cref="Image"/> (using it outside throws the context error).
 /// </summary>
@@ -192,7 +192,7 @@ public sealed class ImageImg : Component
 /// </para>
 /// <para>
 /// Deviation from Kobalte: Kobalte unmounts the fallback span entirely while not shown. A
-/// NetWasm.UI component's root node is built once, so the span stays mounted here — hidden,
+/// NetWasm.UI component's root node is built once, so the span stays mounted here, hidden,
 /// with its content built only while shown (via <c>When</c>, not an exit-animated presence,
 /// so it leaves at once when the image loads, as in Kobalte). The <c>hidden</c> attribute
 /// keeps the empty span invisible and out of the accessibility tree without any CSS.

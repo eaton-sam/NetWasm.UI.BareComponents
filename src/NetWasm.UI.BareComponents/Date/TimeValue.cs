@@ -13,7 +13,7 @@ namespace NetWasm.UI.Date;
 /// <para>
 /// The constructor validates: hour <c>0..23</c>, minute and second <c>0..59</c>, otherwise
 /// it throws <see cref="ArgumentOutOfRangeException"/> (there is no clamping and no
-/// rollover — <c>24:00</c> is invalid). Unlike <see cref="DateValue"/>,
+/// rollover: <c>24:00</c> is invalid). Unlike <see cref="DateValue"/>,
 /// <c>default(TimeValue)</c> is the valid midnight <c>00:00</c>.
 /// </para>
 /// <para>
@@ -176,7 +176,7 @@ public readonly struct TimeValue : IEquatable<TimeValue>, IComparable<TimeValue>
     }
 
     /// <summary>
-    /// The 12-hour display form — an alias of <see cref="To12HourString()"/> (the
+    /// The 12-hour display form: an alias of <see cref="To12HourString()"/> (the
     /// <c>To12Hour</c>/<c>AmPm</c> helper pair kept as one string: <see cref="Hour12"/>
     /// and <see cref="AmPm"/> remain available separately for segment input).
     /// </summary>

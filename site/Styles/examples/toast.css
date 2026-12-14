@@ -2,7 +2,7 @@
    bottom-right corner (consumer placement, as in Kobalte's docs); each toast
    is the <li data-slot="toast"> the list renders, publishing data-state
    "open"|"closing", data-swiping while a swipe follows the pointer and
-   data-swipe="end" after a dismissing release — the gesture's offsets ride
+   data-swipe="end" after a dismissing release; the gesture's offsets ride
    in as --nwui-toast-swipe-x/y (or --nwui-toast-swipe-end-x/y) custom
    properties the rules below translate by. The default rendering's parts are
    styled through their data-slot attributes, and the progress fill takes its

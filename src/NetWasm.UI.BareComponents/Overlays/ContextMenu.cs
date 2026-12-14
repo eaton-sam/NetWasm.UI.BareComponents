@@ -11,7 +11,7 @@ namespace NetWasm.UI.BareComponents;
 /// The point (in viewport pixels) the menu content is anchored at: the pointer position of the
 /// right click or long press that opened it, or the visible trigger's top-left corner for a
 /// keyboard/click opening. <see cref="HasValue"/> is false before any gesture (and between a
-/// close and the next opening), when the anchor element sits at the viewport's top-left — the
+/// close and the next opening), when the anchor element sits at the viewport's top-left, the
 /// same initial anchor Kobalte's popper uses. Internal.
 /// </summary>
 internal readonly struct ContextMenuAnchor
@@ -92,8 +92,8 @@ internal sealed class ContextMenuState
 
     /// <summary>
     /// A user change from the trigger (right click, the ContextMenu key or Shift+F10, a long
-    /// press): sets the state and reports it, if it is a change. The primitive is not re-entered
-    /// — it shares the signal, so its views follow.
+    /// press): sets the state and reports it, if it is a change. The primitive is not
+    /// re-entered; it shares the signal, so its views follow.
     /// </summary>
     /// <param name="value">The new open state.</param>
     public void SetOpen(bool value)
@@ -123,7 +123,7 @@ internal sealed class ContextMenuState
     /// trigger's click toggle, Escape, Tab, a light dismiss, an item selection): the signal is
     /// already written, so this only cancels any pending long press, clears the click
     /// suppression and the anchor on close, returns any focus the primitive restored to the
-    /// invisible anchor to the visible trigger, and forwards the report to the caller — unless
+    /// invisible anchor to the visible trigger, and forwards the report to the caller, unless
     /// it matches the last value already reported (the swallowed click that follows a
     /// context-menu opening re-opens through the primitive; see <see cref="Clicked"/>).
     /// </summary>
@@ -278,7 +278,7 @@ internal sealed class ContextMenuState
     /// <summary>
     /// A click on the trigger. The click that follows a <c>contextmenu</c> or long-press opening
     /// must not toggle the menu shut again, so when suppression is armed this writes the signal
-    /// closed without reporting, letting the primitive's own click handler re-open the menu —
+    /// closed without reporting, letting the primitive's own click handler re-open the menu,
     /// whose report the last-reported dedupe in <see cref="PrimitiveChanged"/> then swallows. A
     /// plain left click keeps the primitive trigger's toggle behavior (see <see cref="ContextMenuTrigger"/>);
     /// its handler runs after this one, so an unsuppressed click that opens anchors at the
@@ -302,7 +302,7 @@ internal sealed class ContextMenuState
     /// <summary>
     /// A keydown on the trigger: the ContextMenu key and Shift+F10 anchor at the trigger's
     /// top-left corner and open the menu (when not disabled). ArrowDown/ArrowUp while closed
-    /// only anchor at the trigger's top-left — the primitive trigger's own handler, which runs
+    /// only anchor at the trigger's top-left: the primitive trigger's own handler, which runs
     /// after this one, opens on its first/last item from there. Other keys are the primitive
     /// trigger's (Enter/Space open through the click path in <see cref="Clicked"/>).
     /// </summary>
@@ -351,7 +351,7 @@ internal sealed class ContextMenuState
 /// <summary>
 /// The root of a compound context menu (modeled on Kobalte's <c>ContextMenu.Root</c>): a menu
 /// opened by right-clicking, long-pressing or using the keyboard on its trigger area, built on
-/// the <c>NwUi.Primitives.Menu</c> root — it wraps that root, wires the open state through it
+/// the <c>NwUi.Primitives.Menu</c> root; it wraps that root, wires the open state through it
 /// (the trigger writes the shared signal through <see cref="ContextMenuState"/>; changes the
 /// primitive makes are adopted and reported once) and renders the trigger and content around it.
 /// Once open it behaves exactly like a <see cref="DropdownMenu"/>: roving tabindex, typeahead,
@@ -369,7 +369,7 @@ internal sealed class ContextMenuState
 /// <para>
 /// Deviations from Kobalte: the menu is anchored at a point through an invisible zero-size
 /// anchor element (see <see cref="ContextMenuTrigger"/>) rather than Kobalte's virtual anchor
-/// rect — the placement, collision handling, dismissal and focus behavior are the primitive's,
+/// rect: the placement, collision handling, dismissal and focus behavior are the primitive's,
 /// unchanged; a programmatic opening (the caller writing <see cref="Open"/>, or
 /// <see cref="DefaultOpen"/>) sets no gesture, so it anchors at the viewport's top-left like
 /// Kobalte's initial anchor rect, and a second right-click while open updates the anchor (and
@@ -378,12 +378,12 @@ internal sealed class ContextMenuState
 /// <c>&lt;button&gt;</c> (see <see cref="ContextMenuTrigger"/>), so a plain left click or
 /// Enter/Space on it also toggles the menu, unlike Kobalte's <c>&lt;div&gt;</c> trigger; the
 /// long press waits <see cref="ContextMenuState.LongPressMs"/> (500&nbsp;ms) and is cancelled
-/// by pointerup/pointercancel/pointerleave only — Kobalte also cancels on pointer movement;
+/// by pointerup/pointercancel/pointerleave only; Kobalte also cancels on pointer movement;
 /// the right-click handler always prevents the browser menu (there is no consumer handler to
 /// opt out through <c>preventDefault</c>); submenu placement and the missing pointer grace
 /// area are as on <see cref="DropdownMenu"/>; <c>Portal</c>, <c>Arrow</c>, item
 /// label/description/icon parts, <c>modal</c> and indeterminate checkbox items are deferred as
-/// on <see cref="DropdownMenu"/>; and there is no <c>as</c> polymorphism (library-wide v1
+/// on <see cref="DropdownMenu"/>, and there is no <c>as</c> polymorphism (library-wide v1
 /// decision). A part used outside a <see cref="ContextMenu"/> throws this context's error
 /// (<c>No value provided for context 'NetWasm.UI.BareComponents.ContextMenu'</c>).
 /// </para>
@@ -396,7 +396,7 @@ public sealed class ContextMenu : Component
     /// <summary>The initial open state when <see cref="Open"/> is not set.</summary>
     public bool DefaultOpen { get; set; }
 
-    /// <summary>Called with the new state when the user opens or closes the menu — never when the caller writes <see cref="Open"/>.</summary>
+    /// <summary>Called with the new state when the user opens or closes the menu; never when the caller writes <see cref="Open"/>.</summary>
     public Action<bool>? OnOpenChange { get; set; }
 
     /// <summary>The menu's parts: a <see cref="ContextMenuTrigger"/> and a <see cref="ContextMenuContent"/>.</summary>
@@ -421,7 +421,7 @@ public sealed class ContextMenu : Component
 
 /// <summary>
 /// The area that opens the <see cref="ContextMenu"/>: the menu primitive's trigger button with
-/// the context-menu gestures added through its forwarded attributes — <c>contextmenu</c> (right
+/// the context-menu gestures added through its forwarded attributes: <c>contextmenu</c> (right
 /// click) anchors the menu at the event's <c>clientX</c>/<c>clientY</c>, opens it and prevents
 /// the browser menu where possible; the ContextMenu key and Shift+F10 anchor it at this area's
 /// top-left corner and open it; a touch or pen press anchors it at the press point and opens it
@@ -546,7 +546,7 @@ public sealed class ContextMenuTrigger : Component
 /// <summary>
 /// The menu (<c>role="menu"</c>), labelled by the <see cref="ContextMenuTrigger"/>: a native
 /// <c>popover="auto"</c> element placed at the anchor point (the pointer, or the trigger's
-/// top-left corner for a keyboard opening — see <see cref="ContextMenuTrigger"/>) according to
+/// top-left corner for a keyboard opening; see <see cref="ContextMenuTrigger"/>) according to
 /// the placement props below, publishing <c>data-state="open"|"closed"</c>,
 /// <c>data-side</c>/<c>data-align</c> (where the primitive's collision handling put it) and
 /// <c>data-anchor-x</c>/<c>data-anchor-y</c> (the anchor point in viewport pixels; absent until
@@ -559,7 +559,7 @@ public sealed class ContextMenuTrigger : Component
 /// (the primitive's) instead of Kobalte's <c>placement</c> string, with the same defaults
 /// Kobalte merges in (<c>right-start</c>, <c>gutter</c> 2 as <see cref="SideOffset"/> and
 /// <c>shift</c> 2 as <see cref="AlignOffset"/>); its <c>id</c> is generated by the primitive so
-/// the trigger can point at it; and there are no
+/// the trigger can point at it, and there are no
 /// <c>onOpenAutoFocus</c>/<c>onCloseAutoFocus</c>/<c>onInteractOutside</c>/<c>onEscapeKeyDown</c>
 /// handler props.
 /// </remarks>
@@ -647,7 +647,7 @@ public sealed class ContextMenuSub : Component
     /// <summary>The initial open state when <see cref="Open"/> is not set.</summary>
     public bool DefaultOpen { get; set; }
 
-    /// <summary>Called with the new state when the user opens or closes the submenu — never when the caller writes <see cref="Open"/>.</summary>
+    /// <summary>Called with the new state when the user opens or closes the submenu; never when the caller writes <see cref="Open"/>.</summary>
     public Action<bool>? OnOpenChange { get; set; }
 
     /// <summary>The submenu's parts: a <see cref="ContextMenuSubTrigger"/> and a <see cref="ContextMenuSubContent"/>.</summary>
@@ -719,7 +719,7 @@ public sealed class ContextMenuSubTrigger : Component
 /// inside a <see cref="ContextMenuSub"/> (using it outside throws).
 /// </summary>
 /// <remarks>
-/// Deviations from Kobalte: as on <see cref="DropdownMenuSubContent"/> — placement is
+/// Deviations from Kobalte: as on <see cref="DropdownMenuSubContent"/>: placement is
 /// computed locally next to the trigger row (the 0.21 primitive cannot anchor to a row),
 /// the props are separate <c>Side</c>/<c>Align</c> strings, and the primitive-generated
 /// content <c>id</c> means the trigger's <c>aria-controls</c> does not resolve in 0.21.
@@ -762,7 +762,7 @@ public sealed class ContextMenuSubContent : Component
 /// arrow keys and typeahead. Must be used inside a <see cref="ContextMenu"/> (using it outside
 /// throws the context error).
 /// </summary>
-/// <remarks>Deviation from Kobalte: the <c>closeOnSelect</c> prop is not exposed — the primitive always closes on selection unless <c>KeepOpen</c> is set.</remarks>
+/// <remarks>Deviation from Kobalte: the <c>closeOnSelect</c> prop is not exposed: the primitive always closes on selection unless <c>KeepOpen</c> is set.</remarks>
 public sealed class ContextMenuItem : Component
 {
     /// <summary>Called when the user selects the item. Set <c>KeepOpen</c> on the argument to keep the menu open after this selection.</summary>
@@ -807,9 +807,9 @@ public sealed class ContextMenuItem : Component
 /// <see cref="ContextMenu"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviations from Kobalte: Kobalte's checkbox item stays open on selection by default — here
+/// Deviations from Kobalte: Kobalte's checkbox item stays open on selection by default; here
 /// the primitive closes it, so set <c>KeepOpen</c> in <see cref="OnSelect"/> to keep the menu
-/// open; and there is no indeterminate state.
+/// open, and there is no indeterminate state.
 /// </remarks>
 public sealed class ContextMenuCheckboxItem : Component
 {
@@ -819,7 +819,7 @@ public sealed class ContextMenuCheckboxItem : Component
     /// <summary>The initial checked state when <see cref="Checked"/> is not set.</summary>
     public bool DefaultChecked { get; set; }
 
-    /// <summary>Called with the new state when the user toggles the item — never when the caller writes <see cref="Checked"/>.</summary>
+    /// <summary>Called with the new state when the user toggles the item; never when the caller writes <see cref="Checked"/>.</summary>
     public Action<bool>? OnCheckedChange { get; set; }
 
     /// <summary>Called when the user selects the item, before it toggles. Set <c>KeepOpen</c> on the argument to keep the menu open after this selection.</summary>
@@ -865,7 +865,7 @@ public sealed class ContextMenuCheckboxItem : Component
 /// more than one group. Must be used inside a <see cref="ContextMenu"/> (using it outside throws
 /// the context error).
 /// </summary>
-/// <remarks>Deviation from Kobalte: the group's <c>disabled</c> prop is not exposed — disable individual items instead.</remarks>
+/// <remarks>Deviation from Kobalte: the group's <c>disabled</c> prop is not exposed; disable individual items instead.</remarks>
 public sealed class ContextMenuRadioGroup : Component
 {
     /// <summary>The checked item's value, owned by the caller. Leave it null (the default) to let the group keep its own.</summary>
@@ -874,7 +874,7 @@ public sealed class ContextMenuRadioGroup : Component
     /// <summary>The initially checked value when <see cref="Value"/> is not set. Empty for none.</summary>
     public string DefaultValue { get; set; } = "";
 
-    /// <summary>Called with the new value when the user checks another item — never when the caller writes <see cref="Value"/>, and not when the already-checked item is selected again.</summary>
+    /// <summary>Called with the new value when the user checks another item; never when the caller writes <see cref="Value"/>, and not when the already-checked item is selected again.</summary>
     public Action<string>? OnValueChange { get; set; }
 
     /// <summary>The group's radio items.</summary>
@@ -901,7 +901,7 @@ public sealed class ContextMenuRadioGroup : Component
 /// a <see cref="ContextMenuRadioGroup"/> (using it outside one throws the primitive's context
 /// error).
 /// </summary>
-/// <remarks>Deviation from Kobalte: Kobalte's radio item stays open on selection by default — here the primitive closes it, so set <c>KeepOpen</c> in <see cref="OnSelect"/>.</remarks>
+/// <remarks>Deviation from Kobalte: Kobalte's radio item stays open on selection by default; here the primitive closes it, so set <c>KeepOpen</c> in <see cref="OnSelect"/>.</remarks>
 public sealed class ContextMenuRadioItem : Component
 {
     /// <summary>The value the group gets when this item is checked.</summary>
@@ -1024,7 +1024,7 @@ public sealed class ContextMenuSeparator : Component
 
 /// <summary>
 /// A keyboard-shortcut hint inside an item: a plain <c>span</c> with
-/// <c>aria-hidden="true"</c> — the hint is visual only, and the item's own label is what
+/// <c>aria-hidden="true"</c>: the hint is visual only, and the item's own label is what
 /// assistive technology reads. The primitive has no shortcut part, so this is markup only, with
 /// no behavior. Must be used inside a <see cref="ContextMenu"/> (using it outside throws the
 /// context error).

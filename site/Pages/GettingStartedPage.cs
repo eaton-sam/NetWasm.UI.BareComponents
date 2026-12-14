@@ -138,7 +138,7 @@ public sealed class GettingStartedPage : Component
                             Html.Code("net10.0-netwasm"),
                             " with the NetWasm SDK and references ",
                             Html.Code("NwUi.Browser"),
-                            " — the browser host and the ",
+                            ": the browser host and the ",
                             Html.Code(".nwui"),
                             " source generator. The app supplies its own ",
                             Html.Code("index.html"),
@@ -157,8 +157,8 @@ public sealed class GettingStartedPage : Component
                             " (with xunit in this repo). It renders components into an in-memory DOM so markup, ARIA, keyboard, focus and controlled or disabled states can be asserted without a browser."))),
                 Div(
                     Class("space-y-2"),
-                    new CodeBlock { Source = BrowserCsproj, Lang = "xml", Caption = "MyApp.csproj — browser app" },
-                    new CodeBlock { Source = TestCsproj, Lang = "xml", Caption = "MyApp.Tests.csproj — tests" })),
+                    new CodeBlock { Source = BrowserCsproj, Lang = "xml", Caption = "MyApp.csproj: browser app" },
+                    new CodeBlock { Source = TestCsproj, Lang = "xml", Caption = "MyApp.Tests.csproj: tests" })),
 
             Section(
                 Class("space-y-3"),
@@ -200,9 +200,9 @@ public sealed class GettingStartedPage : Component
                     Html.Code("index.html"),
                     ", and target the classes you pass plus the state attributes and CSS variables the components publish. If you use Tailwind, point its entry stylesheet at your components and build it into ",
                     Html.Code("wwwroot/app.css"),
-                    " — this repository does that with the ",
+                    " (this repository does that with the ",
                     Html.Code("tailwindcss.cli"),
-                    " .NET tool, no npm."),
+                    " .NET tool, with no npm)."),
                 new CodeBlock { Source = CssSnippet, Lang = "css", Caption = "wwwroot/app.css" },
                 P(
                     Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),

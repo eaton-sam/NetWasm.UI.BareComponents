@@ -102,7 +102,7 @@ internal sealed class CalendarDayState
 /// <see cref="I18nKeys.CalendarWeekday0"/>..<see cref="I18nKeys.CalendarWeekday6"/> and
 /// the <c>calendar.weekdayLong.*</c>/<c>calendar.monthYear</c>/<c>calendar.dayLabel</c>
 /// template keys, with the ASCII English arrays below as fallbacks. Internal and
-/// deliberately tiny: no ICU, no culture tables — a dictionary override replaces these
+/// deliberately tiny: no ICU, no culture tables: a dictionary override replaces these
 /// strings without touching the date math. See <see cref="CalendarTitle"/>.
 /// </summary>
 internal static class CalendarText
@@ -210,14 +210,14 @@ internal static class CalendarText
 /// the min/max bounds and the unavailable-date predicate, the layout knobs
 /// (months per page, first day of week), the form input <c>name</c>, today's date, the
 /// visible-month window, the focused (roving-tabstop) date and the registry of built day
-/// buttons — in build order. Internal: callers talk to the parts only, and a part used
+/// buttons, in build order. Internal: callers talk to the parts only, and a part used
 /// outside its root throws when it reads this context. Modeled on Kobalte's
 /// <c>createCalendarState</c>, reduced to single selection.
 /// </summary>
 /// <remarks>
 /// <para>
 /// Focus model (the APG grid pattern Kobalte implements): exactly one day button is the
-/// tab stop — the focused date while it is rendered and enabled, otherwise the first
+/// tab stop: the focused date while it is rendered and enabled, otherwise the first
 /// enabled rendered day. Arrow keys move the focused date by days/weeks and PageUp/
 /// PageDown/Home/End by month, year and week bounds, skipping disabled dates and moving
 /// the visible window when the target leaves it; the DOM focus follows the focused date.
@@ -256,7 +256,7 @@ internal sealed class CalendarState
     // gone and the new button for the target date does not exist yet when the handler
     // runs, so only an effect in the rebuilt button can land the focus there. Cleared
     // when consumed, and by any other focus/value path (click, paging, tabbing in), so
-    // it can never steal focus later. Paging never sets it — the prev/next button
+    // it can never steal focus later. Paging never sets it: the prev/next button
     // keeps focus, as in Kobalte.
     private readonly Signal<DateValue?> focusRequest = new(null);
 
@@ -372,7 +372,7 @@ internal sealed class CalendarState
     public bool IsSelectable(DateValue date) => !ReadOnly.Value && !IsDisabledDate(date);
 
     /// <summary>
-    /// Whether <paramref name="date"/> is unavailable beyond the bounds — the
+    /// Whether <paramref name="date"/> is unavailable beyond the bounds: the
     /// <see cref="IsDateDisabled"/> predicate rejects it (Kobalte's
     /// <c>data-unavailable</c>, kept distinct from <c>data-disabled</c> even though this
     /// port renders both as a native disabled button). Tracked through the predicate's
@@ -383,7 +383,7 @@ internal sealed class CalendarState
 
     /// <summary>
     /// Whether <paramref name="date"/> lies outside the visible window (before the first
-    /// visible month or after the last one) — Kobalte's <c>data-outside-visible-range</c>.
+    /// visible month or after the last one), Kobalte's <c>data-outside-visible-range</c>.
     /// Unlike upstream, such filler days stay focusable and selectable here (see the
     /// deviations on <see cref="Calendar"/>). Tracked.
     /// </summary>
@@ -466,8 +466,8 @@ internal sealed class CalendarState
     /// <summary>
     /// Turns the visible window by one page (<see cref="NumberOfMonths"/> months) in
     /// <paramref name="direction"/>, clamping at the bounds, and shifts the focused date
-    /// by the same amount (clamped, stepping past disabled dates). DOM focus is not moved
-    /// — the paging button keeps it, as in Kobalte.
+    /// by the same amount (clamped, stepping past disabled dates). DOM focus is not
+    /// moved; the paging button keeps it, as in Kobalte.
     /// </summary>
     /// <param name="direction">−1 for the previous page, +1 for the next.</param>
     public void Page(int direction)
@@ -523,7 +523,7 @@ internal sealed class CalendarState
     /// the start/end of the week containing the pressed day (per
     /// <see cref="FirstDayOfWeek"/>), Enter/Space select. Moves skip disabled dates and
     /// page the visible window when the target leaves it. Left/right are not flipped for
-    /// RTL (there is no direction context yet — a documented deviation).
+    /// RTL (there is no direction context yet: a documented deviation).
     /// </summary>
     /// <param name="date">The day the key was pressed on.</param>
     /// <param name="e">The keydown event.</param>
@@ -779,10 +779,10 @@ internal sealed class CalendarState
 
 /// <summary>
 /// A single-date calendar (modeled on Kobalte's <c>Calendar.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> providing the state its parts share — typically a
+/// <c>&lt;div role="group"&gt;</c> providing the state its parts share (typically a
 /// <see cref="CalendarHeader"/> with <see cref="CalendarPrev"/>, <see cref="CalendarTitle"/>
 /// and <see cref="CalendarNext"/>, and one <see cref="CalendarGrid"/> per visible month
-/// (<see cref="NumberOfMonths"/>) — publishing the visible range as its
+/// (<see cref="NumberOfMonths"/>)) publishing the visible range as its
 /// <c>aria-label</c> and <c>data-disabled</c>/<c>data-readonly</c> on the root. When
 /// <see cref="Name"/> is set it also renders a hidden ISO input carrying the selection
 /// for native form submission.
@@ -794,15 +794,15 @@ internal sealed class CalendarState
 /// keeps its own state seeded from <see cref="DefaultValue"/>; <see cref="OnValueChange"/>
 /// reports only user selections (click, Enter/Space), never a write the caller made to
 /// the signal. Days outside the visible months are rendered as real (focusable,
-/// selectable) filler days marked <c>data-outside-month</c> — selecting one pages the
-/// window to its month — but they are never the tab stop while an in-month copy of the
+/// selectable) filler days marked <c>data-outside-month</c>: selecting one pages the
+/// window to its month, but they are never the tab stop while an in-month copy of the
 /// same date is rendered (multi-month views).
 /// </para>
 /// <para>
 /// Deviations from Kobalte: single selection only (upstream also offers
-/// <c>multiple</c> and <c>range</c> modes with anchor/highlight state — not ported);
+/// <c>multiple</c> and <c>range</c> modes with anchor/highlight state, not ported);
 /// <see cref="NumberOfMonths"/> replaces its <c>visibleDuration { months }</c> and
-/// <see cref="FirstDayOfWeek"/> its locale-derived week start (there is no ICU —
+/// <see cref="FirstDayOfWeek"/> its locale-derived week start (there is no ICU:
 /// month and weekday names resolve through <see cref="I18nProvider"/> with English
 /// fallbacks, see <see cref="CalendarTitle"/>);
 /// <see cref="IsDateDisabled"/> is this library's name for its
@@ -810,7 +810,7 @@ internal sealed class CalendarState
 /// there are no <c>focusedValue</c>/<c>defaultFocusedValue</c>/<c>onFocusChange</c>,
 /// <c>selectionAlignment</c>, <c>validationState</c> or <c>autoFocus</c> props (focus
 /// starts on the selected/today date), no live-announcer announcements of the visible
-/// range or selection, and no <c>as</c> polymorphism (library-wide v1 decision) — the
+/// range or selection, and no <c>as</c> polymorphism (library-wide v1 decision): the
 /// root is always a <c>&lt;div&gt;</c>. Home/End go to the start/end of the week
 /// containing the focused day (the APG grid pattern), where upstream's section
 /// navigation for a month duration goes to the start/end of the month. Outside-month
@@ -829,7 +829,7 @@ public sealed class Calendar : Component
     /// <summary>The initial selected date when uncontrolled (<see cref="Value"/> is null). Defaults to none selected; the calendar then opens on today's month with today focused.</summary>
     public DateValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the newly selected date on user selections only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the newly selected date on user selections only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -861,7 +861,7 @@ public sealed class Calendar : Component
     /// The hidden form input's <c>name</c>. When set, the root renders a
     /// <c>&lt;input type="hidden"&gt;</c> (slot <c>calendar-hidden-input</c>) carrying the
     /// selected date in ISO form (empty when nothing is selected), so a native form
-    /// submission includes it — an addition beyond Kobalte, which has no carrier input.
+    /// submission includes it: an addition beyond Kobalte, which has no carrier input.
     /// Null (the default) renders no carrier.
     /// </summary>
     public string? Name { get; set; }
@@ -1004,7 +1004,7 @@ public sealed class CalendarNext : Component
 /// (<see cref="I18nKeys.CalendarMonth1"/>..<see cref="I18nKeys.CalendarMonth12"/> and the
 /// <c>calendar.monthYear</c>/<c>calendar.dateRange</c> templates, see
 /// <see cref="CalendarText"/>), falling back to the small ASCII English table with no
-/// provider. Deviation from Kobalte: there is still no ICU/locale machinery — the
+/// provider. Deviation from Kobalte: there is still no ICU/locale machinery: the
 /// heading format is the dictionary templates above, not a locale date formatter.
 /// </remarks>
 public sealed class CalendarTitle : Component
@@ -1032,7 +1032,7 @@ public sealed class CalendarTitle : Component
 /// <c>aria-label</c> (the month name), <c>aria-multiselectable="false"</c> and the
 /// disabled/read-only state. Without content it renders the whole month itself: a
 /// weekday header row (<see cref="CalendarWeekday"/>s, short English names) and one
-/// <see cref="CalendarWeek"/> per week row of <see cref="CalendarDay"/>s — the deviation
+/// <see cref="CalendarWeek"/> per week row of <see cref="CalendarDay"/>s. The deviation
 /// from Kobalte's render-prop composition (<c>GridBody</c>/<c>GridBodyRow</c> callbacks)
 /// is documented on <see cref="Calendar"/>. With <see cref="ChildContent"/> the caller
 /// supplies the header/body structure instead (inside the table), using
@@ -1246,7 +1246,7 @@ public sealed class CalendarDay : Component
 /// native disabled buttons. Click selects (and focuses) the day; the keyboard contract
 /// (arrows, PageUp/PageDown, Home/End, Enter/Space) is documented on
 /// <see cref="CalendarState.HandleDayKeyDown(DateValue, DomEvent)"/>. Without content it
-/// shows the day of the month. Must be used inside a <see cref="CalendarDay"/> — or with
+/// shows the day of the month. Must be used inside a <see cref="CalendarDay"/>, or with
 /// <see cref="Date"/> set, inside a <see cref="Calendar"/> (using it outside throws the
 /// context error).
 /// </summary>
@@ -1326,7 +1326,7 @@ public sealed class CalendarDayButton : Component
         // when a key move asked for this date, focus lands on the preferred copy of
         // that date (the in-month one in multi-month views) and the request is
         // consumed. This is what lands focus on the right day after a move rebuilds
-        // the grid around a new month — the handler's direct focus call can only reach
+        // the grid around a new month: the handler's direct focus call can only reach
         // buttons that were already built. Requests are only ever set by a keydown on
         // a day button, so paging buttons and tabbing in are never overridden. The
         // focus itself is deferred with OnMount (the NavigationMenu pattern): a
@@ -1346,7 +1346,7 @@ public sealed class CalendarDayButton : Component
 
 /// <summary>
 /// The alias name for <see cref="CalendarDayButton"/> (the task's
-/// <c>CalendarCell</c>/<c>CalendarDayButton</c> pair): the same native day button under
+/// <c>CalendarCell</c>/<c>CalendarDayButton</c> pair), the same native day button under
 /// <c>data-slot="calendar-cell"</c>. Prefer <see cref="CalendarDayButton"/>; this name
 /// exists for callers who think of the button as the cell. Must be used inside a
 /// <see cref="Calendar"/> (using it outside throws the context error, through the button).

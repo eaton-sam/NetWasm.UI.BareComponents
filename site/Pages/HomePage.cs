@@ -26,7 +26,7 @@ public sealed class HomePage : Component
             H1(Class("text-4xl font-semibold tracking-tight"), "BareComponents"),
             P(
                 Class("max-w-2xl text-lg leading-relaxed text-zinc-600"),
-                "Accessible, Kobalte-style components for NetWasm.UI with behavior, state and ARIA built in — and no CSS at all."),
+                "Accessible, Kobalte-style components for NetWasm.UI with behavior, state and ARIA built in, and no CSS at all."),
             Div(
                 Class("max-w-xl"),
                 new CodeBlock { Source = "dotnet add package NetWasm.UI.BareComponents", Lang = "sh", Caption = "Install" }),
@@ -44,7 +44,7 @@ public sealed class HomePage : Component
                 Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
                 "BareComponents is a headless component library for NetWasm.UI. It mirrors Kobalte's component families, part names and prop semantics in C# and ",
                 Html.Code(".nwui"),
-                ", and builds on the primitives NwUi.Primitives already ships — Dialog, Popover, Menu, Select, Combobox, Tabs, Accordion, Tooltip, FocusScope, RovingFocus, Typeahead and the rest — instead of re-implementing their behavior."),
+                ", and builds on the primitives NwUi.Primitives already ships (Dialog, Popover, Menu, Select, Combobox, Tabs, Accordion, Tooltip, FocusScope, RovingFocus, Typeahead and the rest) instead of re-implementing their behavior."),
             Div(
                 Class("grid gap-3 md:grid-cols-3"),
                 FeatureCard(
@@ -77,7 +77,7 @@ public sealed class HomePage : Component
                     "Build() and template markup run exactly once. Controlled props take a Signal and reactive lambdas update the DOM in place; there is no re-render model to fight."),
                 FeatureCard(
                     "Culture-free date and color cores",
-                    "DateValue/DateMath and ColorValue/Hsv/Hsl do their own ASCII-only parsing, arithmetic and formatting, without culture tables or Intl — keeping the Wasm small and the behavior deterministic."),
+                    "DateValue/DateMath and ColorValue/Hsv/Hsl do their own ASCII-only parsing, arithmetic and formatting, without culture tables or Intl, which keeps the Wasm small and the behavior deterministic."),
                 FeatureCard(
                     "Caller attributes on the root",
                     "Attributes from the caller are splatted onto the component root: class and style are joined and any other attribute wins, so standard HTML attributes, ARIA and listeners compose cleanly.")));

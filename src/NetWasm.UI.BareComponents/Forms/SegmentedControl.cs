@@ -39,7 +39,7 @@ internal sealed class SegmentedControlEntry
 /// <summary>
 /// What the items of a <see cref="SegmentedControl"/> share: the ownable selected value (see
 /// <see cref="Internal.Controllable{T}"/>), the group's disabled flag and orientation, and the
-/// roving-tabindex registry — items in build order and the remembered tab stop — with focus
+/// roving-tabindex registry of items in build order and the remembered tab stop, with focus
 /// moves and selection through <see cref="RovingFocus.Move(string?, int, int, bool, bool, Func{int, bool}?, bool)"/>
 /// (the same helper <c>NwUi.Primitives.Tabs</c> and <see cref="ToggleGroup"/> use). Internal:
 /// callers talk to the parts only, and a <see cref="SegmentedControlItem"/> used outside its
@@ -188,7 +188,7 @@ internal sealed class SegmentedControlState
     /// The user-selection path: writes the uncontrolled signal and fires
     /// <see cref="OnValueChange"/> through <see cref="Internal.Controllable{T}.Set(T, Action{T})"/>
     /// (selecting the already-selected value fires nothing, and a selected item cannot be
-    /// cleared by re-clicking it — a segmented control always holds at most one value, and
+    /// cleared by re-clicking it: a segmented control always holds at most one value, and
     /// once set it stays set until another item is chosen). Disabled checks are the item's job
     /// (the button is disabled and its click handler guards).
     /// </summary>
@@ -205,8 +205,8 @@ internal sealed class SegmentedControlState
 
     /// <summary>
     /// The roving-key path: moves focus (and the tab stop) from <paramref name="from"/> for
-    /// <paramref name="key"/> — ArrowLeft/ArrowRight in a horizontal control,
-    /// ArrowUp/ArrowDown in a vertical one, Home/End in both — wrapping around and skipping
+    /// <paramref name="key"/>: ArrowLeft/ArrowRight in a horizontal control,
+    /// ArrowUp/ArrowDown in a vertical one, Home/End in both, wrapping around and skipping
     /// disabled items, and <em>selects</em> the item it lands on. Unlike <see cref="ToggleGroup"/>,
     /// whose arrows only move focus, a segmented control follows the radio pattern it inherits
     /// from Kobalte (which builds it on its radio group): moving selects.
@@ -229,7 +229,7 @@ internal sealed class SegmentedControlState
 /// A segmented control: a single-selection group of segments (modeled on Kobalte's
 /// <c>SegmentedControl.Root</c>, which is a radio group): a <c>&lt;div role="radiogroup"&gt;</c>
 /// (Kobalte's role for its segmented root, inherited from the radio group it wraps) providing
-/// the state its items share — the ownable selected value and the roving-tabindex registry —
+/// the state its items share (the ownable selected value and the roving-tabindex registry)
 /// and rendering its <see cref="SegmentedControlItem"/>s around it.
 /// </summary>
 /// <remarks>
@@ -249,14 +249,14 @@ internal sealed class SegmentedControlState
 /// </para>
 /// <para>
 /// Deviations from Kobalte (deliberate, matching this project's simplified single-button item):
-/// Kobalte's segmented control is a full radio-group compound — each <c>Item</c> is a
+/// Kobalte's segmented control is a full radio-group compound; each <c>Item</c> is a
 /// <c>&lt;div role="group"&gt;</c> wrapping a visually hidden native radio input with separate
 /// control/indicator/label parts, a sliding <c>Indicator</c> part tracks the selected item, the
 /// root takes the radio group's name/required/label/description/error form props, and the
 /// selected value submits with a form. Here each <see cref="SegmentedControlItem"/> is a single
 /// native <c>&lt;button role="radio"&gt;</c> (so Space/Enter activation and disabled focus
 /// behavior are the platform's), there is no indicator part and no separate item sub-parts, and
-/// nothing submits with a form — the button <em>is</em> the widget, described by its content
+/// nothing submits with a form: the button <em>is</em> the widget, described by its content
 /// (wrap a visually hidden text in the item for an accessible name beyond its visible content
 /// if needed). The selected value is <c>string | null</c> as in Kobalte's radio group (the
 /// task's API), not <see cref="ToggleGroup"/>'s list. Arrow keys select as they move (Kobalte's
@@ -277,7 +277,7 @@ public sealed class SegmentedControl : Component
     /// <summary>The initial selected value when uncontrolled (<see cref="Value"/> is null). Defaults to none selected.</summary>
     public string? DefaultValue { get; set; }
 
-    /// <summary>Called with the new selected value on user selections only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new selected value on user selections only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).

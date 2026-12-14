@@ -131,7 +131,7 @@ internal sealed class FormControlState
     /// time): the field label's id followed by the segment name element's id
     /// (<paramref name="nameId"/>, the visually hidden span carrying the segment's own name,
     /// such as <c>"Month"</c> or <c>"Digit 1 of 6"</c>) while a label part is rendered, else
-    /// the segment-name id alone — so the accessible name reads "field label, segment name"
+    /// the segment-name id alone, so the accessible name reads "field label, segment name"
     /// instead of the segment name silently replacing the visible field label. Tracked:
     /// read inside a reactive lambda so a label part that appears or leaves after the
     /// segment was built updates the composition.

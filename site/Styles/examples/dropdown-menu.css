@@ -1,6 +1,6 @@
 /* Example styles for the DropdownMenu family. The content (and each submenu
    panel) is a native popover="auto" element the primitive places next to its
-   trigger — the submenu panel is placed next to its row by the library — so
+   trigger (the submenu panel is placed next to its row by the library), so
    no display or position is set here; the browser hides a closed popover and
    :popover-open marks the open moment. Parts publish data-state
    ("open"/"closed" on root, trigger, content and sub trigger;

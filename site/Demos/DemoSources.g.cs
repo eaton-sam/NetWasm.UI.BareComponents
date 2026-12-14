@@ -35,7 +35,7 @@ internal static class DemoSources
     <div class="bc-accordion-demo-row">
         <button type="button" class="bc-accordion-demo-button" @onclick="OpenBoth">Open both</button>
         <button type="button" class="bc-accordion-demo-button" @onclick="CloseAll">Close all</button>
-        <p class="bc-accordion-demo-note">Multiple mode — open now: @openText. Arrow keys move focus between triggers without opening them.</p>
+        <p class="bc-accordion-demo-note">Multiple mode. Open now: @openText. Arrow keys move focus between triggers without opening them.</p>
     </div>
     <Accordion Multiple="@true" @bind-Values="openItems" OnValuesChange="@ApplyOpenItems" class="bc-accordion">
         <AccordionItem Value="one" class="bc-accordion-item">
@@ -120,7 +120,7 @@ internal static class DemoSources
                 <div class="bc-alert-dialog-body">
                     <div class="bc-alert-dialog-heading">
                         <AlertDialogTitle class="bc-alert-dialog-title">Delete this project?</AlertDialogTitle>
-                        <AlertDialogDescription class="bc-alert-dialog-description">This cannot be undone. Clicking outside will not dismiss it — choose an action, or press Escape to cancel.</AlertDialogDescription>
+                        <AlertDialogDescription class="bc-alert-dialog-description">This cannot be undone. Clicking outside will not dismiss it: choose an action, or press Escape to cancel.</AlertDialogDescription>
                     </div>
                     <div class="bc-alert-dialog-actions">
                         <AlertDialogCancel class="bc-alert-dialog-button-secondary" @onclick="() => Choose(false)">Keep project</AlertDialogCancel>
@@ -290,7 +290,7 @@ internal static class DemoSources
 
     <div class="bc-calendar-demo-block">
         <h3 class="bc-calendar-demo-heading">Two months, controlled, clamped to January–June 2024</h3>
-        <p class="bc-calendar-demo-note">The page owns the value signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. <code>MinValue</code>/<code>MaxValue</code> clamp the paging window and <code>IsDateDisabled</code> makes Saturdays and Sundays unavailable — disabled days render muted and the arrow keys skip them. Last change: @controlledStatus</p>
+        <p class="bc-calendar-demo-note">The page owns the value signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. <code>MinValue</code>/<code>MaxValue</code> clamp the paging window and <code>IsDateDisabled</code> makes Saturdays and Sundays unavailable; disabled days render muted and the arrow keys skip them. Last change: @controlledStatus</p>
         <Calendar @bind-Value="controlledDate" NumberOfMonths="@(2)" MinValue="@minDate" MaxValue="@maxDate" IsDateDisabled="@IsWeekend" Name="appointment-date" OnValueChange="@OnControlledChange" class="bc-calendar">
             <CalendarHeader class="bc-calendar-header">
                 <CalendarPrev class="bc-calendar-nav">‹</CalendarPrev>
@@ -443,7 +443,7 @@ internal static class DemoSources
             </CheckboxControl>
             <CheckboxLabel class="bc-checkbox-group-item-label">Cherry</CheckboxLabel>
         </Checkbox>
-        <CheckboxGroupDescription class="bc-checkbox-group-description">Pick any combination — or use select all.</CheckboxGroupDescription>
+        <CheckboxGroupDescription class="bc-checkbox-group-description">Pick any combination, or use select all.</CheckboxGroupDescription>
     </CheckboxGroup>
     <p class="bc-checkbox-group-demo-note">Selected: @fruitsText. Select all shows a dash while some are selected and a check when all are.</p>
 
@@ -485,7 +485,7 @@ internal static class DemoSources
 <section class="bc-collapsible-demo">
     <div class="bc-collapsible-demo-block">
         <h3 class="bc-collapsible-demo-heading">Controlled details</h3>
-        <p class="bc-collapsible-demo-note">The trigger's content goes in the named <code>Trigger</code> slot and the panel's content is the default content — there are no separate trigger/content parts, so the button and panel are styled from the root. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed.</p>
+        <p class="bc-collapsible-demo-note">The trigger's content goes in the named <code>Trigger</code> slot and the panel's content is the default content. There are no separate trigger/content parts, so the button and panel are styled from the root. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed.</p>
         <Collapsible @bind-Open="detailsOpen" OnOpenChange="@ApplyDetailsOpen" class="bc-collapsible">
             <template slot="Trigger"><span>Shipping details</span></template>
             <div>
@@ -539,7 +539,7 @@ internal static class DemoSources
 <section class="bc-color-area-demo">
     <div class="bc-color-area-demo-block">
         <h3 class="bc-color-area-demo-heading">Drag saturation and lightness, controlled</h3>
-        <p class="bc-color-area-demo-note">A two-dimensional picker over HSL saturation (x, left to right) and lightness (y, bottom to top) with the hue fixed: drag the thumb or press the area, or focus the thumb and step with the arrow keys (1% per step, 10% with Shift, PageUp/PageDown on lightness, Home/End to both bounds). The page owns the value signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. The thumb publishes its position as <code>--nwui-color-area-x</code>/<code>--nwui-color-area-y</code> and the hue as <code>--nwui-color-area-hue</code> — this page's CSS paints the gradient and places the thumb from those variables.</p>
+        <p class="bc-color-area-demo-note">A two-dimensional picker over HSL saturation (x, left to right) and lightness (y, bottom to top) with the hue fixed: drag the thumb or press the area, or focus the thumb and step with the arrow keys (1% per step, 10% with Shift, PageUp/PageDown on lightness, Home/End to both bounds). The page owns the value signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. The thumb publishes its position as <code>--nwui-color-area-x</code>/<code>--nwui-color-area-y</code> and the hue as <code>--nwui-color-area-hue</code>; this page's CSS paints the gradient and places the thumb from those variables.</p>
         <div class="bc-color-area-demo-current">
             <ColorSwatch Color="@swatchColor" class="bc-color-area-preview-swatch" />
             <span>Current: @colorText</span>
@@ -586,7 +586,7 @@ internal static class DemoSources
 <section class="bc-color-channel-field-demo">
     <div class="bc-color-channel-field-demo-block">
         <h3 class="bc-color-channel-field-demo-heading">Every channel, one shared color</h3>
-        <p class="bc-color-channel-field-demo-note">One channel of a color as a spinbutton: type a number and commit with Enter or blur — it clamps to the channel range (bytes 0..255, hue 0..360, saturation/lightness/alpha percents) — or step with the arrow keys (PageUp/PageDown by ten, Home/End to the bounds). All seven fields are bound to the same value signal with <code>@("@bind-Value")</code> and write it back in <code>OnValueChange</code>, so committing a channel updates the others and the swatch.</p>
+        <p class="bc-color-channel-field-demo-note">One channel of a color as a spinbutton: type a number and commit with Enter or blur, which clamps to the channel range (bytes 0..255, hue 0..360, saturation/lightness/alpha percents), or step with the arrow keys (PageUp/PageDown by ten, Home/End to the bounds). All seven fields are bound to the same value signal with <code>@("@bind-Value")</code> and write it back in <code>OnValueChange</code>, so committing a channel updates the others and the swatch.</p>
         <div class="bc-color-channel-field-demo-current">
             <ColorSwatch Color="@colorSwatch" Checkerboard="@true" class="bc-color-channel-field-preview-swatch" />
             <span>Current: @colorText</span>
@@ -653,15 +653,15 @@ internal static class DemoSources
 
 <section class="bc-color-field-demo">
     <div class="bc-color-field-demo-block">
-        <h3 class="bc-color-field-demo-heading">Controlled, hex display — try invalid text</h3>
-        <p class="bc-color-field-demo-note">A text field for a <code>ColorValue</code>: typing keeps the raw text, and Enter or blur commits it — every accepted form parses (<code>#rrggbb</code>, <code>rgb(...)</code>, <code>rgba(...)</code>, <code>hsl(...)</code>) and the display normalizes into the chosen <code>Format</code>. Unparseable text stays raw and publishes <code>data-invalid</code> without changing the value; Escape reverts. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; <code>Name</code> adds a hidden input carrying the CSS string.</p>
+        <h3 class="bc-color-field-demo-heading">Controlled, hex display: try invalid text</h3>
+        <p class="bc-color-field-demo-note">A text field for a <code>ColorValue</code>: typing keeps the raw text, and Enter or blur commits it: every accepted form parses (<code>#rrggbb</code>, <code>rgb(...)</code>, <code>rgba(...)</code>, <code>hsl(...)</code>) and the display normalizes into the chosen <code>Format</code>. Unparseable text stays raw and publishes <code>data-invalid</code> without changing the value; Escape reverts. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; <code>Name</code> adds a hidden input carrying the CSS string.</p>
         <ColorField Id="bc-color-brand" @bind-Value="brand" OnValueChange="@ApplyBrand" Name="brand-color" class="bc-color-field">
             <ColorFieldLabel class="bc-color-field-label">Brand color</ColorFieldLabel>
             <div class="bc-color-field-row">
                 <ColorFieldInput placeholder="#FF0000" class="bc-color-field-input" />
                 <ColorSwatch Color="@brand" class="bc-color-field-swatch" />
             </div>
-            <ColorFieldDescription class="bc-color-field-description">Type any color form and blur — or type “not-a-color” and blur: the text stays, the field turns invalid, and the value does not change. Last commit: @brandText</ColorFieldDescription>
+            <ColorFieldDescription class="bc-color-field-description">Type any color form and blur, or type “not-a-color” and blur: the text stays, the field turns invalid, and the value does not change. Last commit: @brandText</ColorFieldDescription>
         </ColorField>
     </div>
 
@@ -714,7 +714,7 @@ internal static class DemoSources
 <section class="bc-color-picker-demo">
     <div class="bc-color-picker-demo-block">
         <h3 class="bc-color-picker-demo-heading">Area, sliders, fields and presets in one popover</h3>
-        <p class="bc-color-picker-demo-note">A trigger button opening a popover panel that composes the color widgets — area, sliders, hex and channel fields, and a swatch picker — around one shared color: edit any of them and the others follow. Widgets placed inside the picker with no value of their own bind to the picker's color. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the root publishes the current color as <code>data-color</code> and <code>--nwui-color-picker-value</code>, Escape and an outside click dismiss the panel, and <code>Name</code> adds a hidden input carrying the CSS string. Current: @colorText</p>
+        <p class="bc-color-picker-demo-note">A trigger button opening a popover panel that composes the color widgets (area, sliders, hex and channel fields, and a swatch picker) around one shared color: edit any of them and the others follow. Widgets placed inside the picker with no value of their own bind to the picker's color. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the root publishes the current color as <code>data-color</code> and <code>--nwui-color-picker-value</code>, Escape and an outside click dismiss the panel, and <code>Name</code> adds a hidden input carrying the CSS string. Current: @colorText</p>
         <ColorPicker @bind-Value="color" OnValueChange="@ApplyColor" Name="fill" class="bc-color-picker">
             <ColorPickerTrigger class="bc-color-picker-trigger">
                 <ColorPickerValueSwatch Checkerboard="@true" class="bc-color-picker-value-swatch" />
@@ -882,7 +882,7 @@ internal static class DemoSources
 <section class="bc-color-swatch-demo">
     <div class="bc-color-swatch-demo-block">
         <h3 class="bc-color-swatch-demo-heading">Opaque colors, and no color</h3>
-        <p class="bc-color-swatch-demo-note">A span presenting one color from the culture-free <code>ColorValue</code> core. It publishes <code>data-color</code> (hex), <code>data-alpha</code> while translucent, and the <code>--nwui-color</code> / <code>--nwui-color-alpha</code> custom properties — this page's CSS paints the swatches from those variables. With no color it publishes no data attributes and the variables read transparent.</p>
+        <p class="bc-color-swatch-demo-note">A span presenting one color from the culture-free <code>ColorValue</code> core. It publishes <code>data-color</code> (hex), <code>data-alpha</code> while translucent, and the <code>--nwui-color</code> / <code>--nwui-color-alpha</code> custom properties; this page's CSS paints the swatches from those variables. With no color it publishes no data attributes and the variables read transparent.</p>
         <div class="bc-color-swatch-demo-row">
             <div class="bc-color-swatch-demo-item">
                 <ColorSwatch Color="@red" class="bc-color-swatch" />
@@ -1008,7 +1008,7 @@ internal static class DemoSources
 <section class="bc-color-wheel-demo">
     <div class="bc-color-wheel-demo-block">
         <h3 class="bc-color-wheel-demo-heading">Hue ring, controlled</h3>
-        <p class="bc-color-wheel-demo-note">A circular hue picker: press or drag anywhere on the ring to set the hue from the pointer's angle around the center (east 0°, south 90°, west 180°, north 270°), or focus the thumb and step with the arrow keys — one degree, ten with Shift — wrapping around 360°/0°, with Home/End at the bounds. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; saturation, lightness and alpha are preserved. The thumb publishes <code>--nwui-color-wheel-angle</code> and <code>--nwui-color-wheel-radius</code>, plus the derived <code>--nwui-color-wheel-x</code>/<code>--nwui-color-wheel-y</code> percents this page places it with.</p>
+        <p class="bc-color-wheel-demo-note">A circular hue picker: press or drag anywhere on the ring to set the hue from the pointer's angle around the center (east 0°, south 90°, west 180°, north 270°), or focus the thumb and step with the arrow keys (one degree, ten with Shift), wrapping around 360°/0°, with Home/End at the bounds. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; saturation, lightness and alpha are preserved. The thumb publishes <code>--nwui-color-wheel-angle</code> and <code>--nwui-color-wheel-radius</code>, plus the derived <code>--nwui-color-wheel-x</code>/<code>--nwui-color-wheel-y</code> percents this page places it with.</p>
         <div class="bc-color-wheel-demo-current">
             <ColorSwatch Color="@swatchColor" class="bc-color-wheel-preview-swatch" />
             <span>Current: @colorText</span>
@@ -1066,7 +1066,7 @@ internal static class DemoSources
             <ComboboxEmpty class="bc-combobox-empty">No language matches your search</ComboboxEmpty>
         </ComboboxContent>
     </Combobox>
-    <p class="bc-combobox-demo-note">Value: @languageText. Type to filter — this demo renders only the options matching the query. Arrow keys move, Enter picks, and F# is disabled.</p>
+    <p class="bc-combobox-demo-note">Value: @languageText. Type to filter: this demo renders only the options matching the query. Arrow keys move, Enter picks, and F# is disabled.</p>
 </section>
 
 @code {
@@ -1175,7 +1175,7 @@ internal static class DemoSources
         <h3 class="bc-context-menu-demo-heading">Controlled area</h3>
         <p class="bc-context-menu-demo-note">The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>, so a right-click (or Shift+F10) on this area reports through the handler below.</p>
         <ContextMenu @bind-Open="menuOpen" OnOpenChange="@ApplyMenuOpen">
-            <ContextMenuTrigger class="bc-context-menu-trigger">Controlled area — right-click here</ContextMenuTrigger>
+            <ContextMenuTrigger class="bc-context-menu-trigger">Controlled area: right-click here</ContextMenuTrigger>
             <ContextMenuContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-context-menu-content">
                 <ContextMenuItem TextValue="Refresh" OnSelect="@OnRefresh" class="bc-context-menu-item">Refresh</ContextMenuItem>
                 <ContextMenuItem TextValue="Settings" OnSelect="@OnSettings" class="bc-context-menu-item">Settings</ContextMenuItem>
@@ -1235,7 +1235,7 @@ internal static class DemoSources
 <section class="bc-date-field-demo">
     <div class="bc-date-field-demo-block">
         <h3 class="bc-date-field-demo-heading">Birth date, controlled and clamped to 2024</h3>
-        <p class="bc-date-field-demo-note">Three spinbutton segments (month, day, year) with a roving tab stop: type to fill and advance, ArrowLeft/ArrowRight move between segments, ArrowUp/ArrowDown step (the day clamps to its month), Backspace retreats. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the value composes only when every segment is a real date inside the 2024 bounds — anything else commits null and publishes <code>data-invalid</code>. Last change: @birthStatus</p>
+        <p class="bc-date-field-demo-note">Three spinbutton segments (month, day, year) with a roving tab stop: type to fill and advance, ArrowLeft/ArrowRight move between segments, ArrowUp/ArrowDown step (the day clamps to its month), Backspace retreats. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the value composes only when every segment is a real date inside the 2024 bounds; anything else commits null and publishes <code>data-invalid</code>. Last change: @birthStatus</p>
         <DateField Id="bc-date-birth" @bind-Value="birth" OnValueChange="@ApplyBirth" MinValue="@minDate" MaxValue="@maxDate" Name="birthdate" class="bc-date-field">
             <DateFieldLabel class="bc-date-field-label">Birth date</DateFieldLabel>
             <DateFieldInput class="bc-date-field-input" />
@@ -1293,7 +1293,7 @@ internal static class DemoSources
 <section class="bc-date-picker-demo">
     <div class="bc-date-picker-demo-block">
         <h3 class="bc-date-picker-demo-heading">Segments plus a calendar popover, one value</h3>
-        <p class="bc-date-picker-demo-note">A segmented date input and a calendar popover anchored to its trigger button, sharing one value: type a date, or open the calendar and pick a day — picking commits the value, closes the panel and returns focus to the trigger. Escape and a click outside dismiss it. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. Last change: @pickedStatus</p>
+        <p class="bc-date-picker-demo-note">A segmented date input and a calendar popover anchored to its trigger button, sharing one value: type a date, or open the calendar and pick a day; picking commits the value, closes the panel and returns focus to the trigger. Escape and a click outside dismiss it. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. Last change: @pickedStatus</p>
         <DatePicker Id="bc-picker-appointment" @bind-Value="picked" OnValueChange="@ApplyPicked" MinValue="@minDate" MaxValue="@maxDate" Name="date" class="bc-date-picker">
             <DatePickerLabel class="bc-date-picker-label">Appointment date</DatePickerLabel>
             <div class="bc-date-picker-row">
@@ -1309,7 +1309,7 @@ internal static class DemoSources
 
     <div class="bc-date-picker-demo-block">
         <h3 class="bc-date-picker-demo-heading">Trigger only, open state controlled by the page</h3>
-        <p class="bc-date-picker-demo-note">The popover open state is its own triple: the page owns it with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>. The buttons below write the signal directly — no callback fires for those — while the trigger, Escape and a calendar pick report through the handler. Last open change: @openStatus</p>
+        <p class="bc-date-picker-demo-note">The popover open state is its own triple: the page owns it with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>. The buttons below write the signal directly (no callback fires for those), while the trigger, Escape and a calendar pick report through the handler. Last open change: @openStatus</p>
         <div class="bc-date-picker-demo-row">
             <button type="button" class="bc-date-picker-demo-button" @onclick="OpenFromPage">Open from the page</button>
             <button type="button" class="bc-date-picker-demo-button" @onclick="CloseFromPage">Close from the page</button>
@@ -1463,7 +1463,7 @@ internal static class DemoSources
 <section class="bc-drawer-demo">
     <div class="bc-drawer-demo-block">
         <h3 class="bc-drawer-demo-heading">Placement, controlled</h3>
-        <p class="bc-drawer-demo-note">Placement is a styling hook only: the content publishes it as <code>data-placement</code> and the stylesheet below pins the sheet to that edge — resetting the opposite inset of the native <code>&lt;dialog&gt;</code> to <code>auto</code>, which its built-in centering (all four insets at 0) otherwise wins. Pick an edge, then open.</p>
+        <p class="bc-drawer-demo-note">Placement is a styling hook only: the content publishes it as <code>data-placement</code> and the stylesheet below pins the sheet to that edge, resetting the opposite inset of the native <code>&lt;dialog&gt;</code> to <code>auto</code>, which its built-in centering (all four insets at 0) otherwise wins. Pick an edge, then open.</p>
         <div class="bc-drawer-demo-row">
             <button type="button" class="bc-drawer-demo-button" @onclick="() => SetPlacement(0)">Right</button>
             <button type="button" class="bc-drawer-demo-button" @onclick="() => SetPlacement(1)">Left</button>
@@ -1477,7 +1477,7 @@ internal static class DemoSources
                 <div class="bc-drawer-body">
                     <div class="bc-drawer-heading">
                         <DrawerTitle class="bc-drawer-title">Settings</DrawerTitle>
-                        <DrawerDescription class="bc-drawer-description">Shown from the @placement edge. Escape, a backdrop click, the close button — or swiping the panel away — all dismiss it.</DrawerDescription>
+                        <DrawerDescription class="bc-drawer-description">Shown from the @placement edge. Escape, a backdrop click, the close button, or swiping the panel away, all dismiss it.</DrawerDescription>
                     </div>
                     <div class="bc-drawer-actions">
                         <DrawerClose class="bc-drawer-button-secondary">Close</DrawerClose>
@@ -1781,7 +1781,7 @@ internal static class DemoSources
 <section class="bc-hover-card-demo">
     <div class="bc-hover-card-demo-block">
         <h3 class="bc-hover-card-demo-heading">Preview behind a name</h3>
-        <p class="bc-hover-card-demo-note">Rest the pointer on the name below, or tab to it — focus opens at once, no delay. Moving into the card keeps it open and the link inside stays reachable; leaving both parts closes it after the close delay. The card never steals focus on hover.</p>
+        <p class="bc-hover-card-demo-note">Rest the pointer on the name below, or tab to it; focus opens at once, no delay. Moving into the card keeps it open and the link inside stays reachable; leaving both parts closes it after the close delay. The card never steals focus on hover.</p>
         <p class="bc-hover-card-text">
             Written by
             <HoverCard>
@@ -1798,7 +1798,7 @@ internal static class DemoSources
                     <a href="/components/popover" class="bc-hover-card-link">Read the Popover docs</a>
                 </HoverCardContent>
             </HoverCard>
-            — hover or focus the name to preview the card.
+            (hover or focus the name to preview the card).
         </p>
     </div>
 
@@ -1823,7 +1823,7 @@ internal static class DemoSources
 <section class="bc-i18n-provider-demo">
     <div class="bc-i18n-provider-demo-block">
         <h3 class="bc-i18n-provider-demo-heading">English defaults, or a pseudo-locale dictionary</h3>
-        <p class="bc-i18n-provider-demo-note">A plain string dictionary — no culture tables, no ICU. Components resolve their built-in default labels through the nearest <code>I18nProvider</code> under <code>I18nKeys</code> keys, falling back to built-in English per key, so the same composition works with no provider at all. A provider's dictionary is read once while building, so switching rebuilds the example below under the chosen provider (the conditional branches). The Steps buttons carry no content, so their visible Previous/Next text switches here; the rating, password toggle and breadcrumbs labels are accessible names — inspect them in devtools or with a screen reader. Current mode: @modeText</p>
+        <p class="bc-i18n-provider-demo-note">A plain string dictionary: no culture tables, no ICU. Components resolve their built-in default labels through the nearest <code>I18nProvider</code> under <code>I18nKeys</code> keys, falling back to built-in English per key, so the same composition works with no provider at all. A provider's dictionary is read once while building, so switching rebuilds the example below under the chosen provider (the conditional branches). The Steps buttons carry no content, so their visible Previous/Next text switches here; the rating, password toggle and breadcrumbs labels are accessible names; inspect them in devtools or with a screen reader. Current mode: @modeText</p>
         <div class="bc-i18n-provider-demo-row">
             <button type="button" class="bc-i18n-provider-demo-button" @onclick="UseEnglish">English</button>
             <button type="button" class="bc-i18n-provider-demo-button" @onclick="UsePseudo">Pseudo-locale (~x)</button>
@@ -2003,7 +2003,7 @@ internal static class DemoSources
     <LiveAnnouncer>
         <div class="bc-live-announcer-demo-block">
             <h3 class="bc-live-announcer-demo-heading">Announce something</h3>
-            <p class="bc-live-announcer-demo-note">Two visually hidden live regions — polite (<code>role="status"</code>) and assertive (<code>role="alert"</code>) — that descendants announce into with <code>LiveAnnouncer.Announce(message, politeness)</code>. The regions are clipped to 1px, so screen readers pick the messages up and sighted users do not; the boxed line below is only this demo's own status text mirroring the last call. With a screen reader running, the polite message waits for a pause in speech, while the assertive one interrupts.</p>
+            <p class="bc-live-announcer-demo-note">Two visually hidden live regions (polite <code>role="status"</code> and assertive <code>role="alert"</code>) that descendants announce into with <code>LiveAnnouncer.Announce(message, politeness)</code>. The regions are clipped to 1px, so screen readers pick the messages up and sighted users do not; the boxed line below is only this demo's own status text mirroring the last call. With a screen reader running, the polite message waits for a pause in speech, while the assertive one interrupts.</p>
             <div class="bc-live-announcer-demo-row">
                 <button type="button" class="bc-live-announcer-demo-button" @onclick="AnnouncePolite">Announce politely</button>
                 <button type="button" class="bc-live-announcer-demo-button" @onclick="AnnounceAssertive">Announce assertively</button>
@@ -2037,7 +2037,7 @@ internal static class DemoSources
 <section class="bc-menubar-demo">
     <div class="bc-menubar-demo-block">
         <h3 class="bc-menubar-demo-heading">File, Edit and View</h3>
-        <p class="bc-menubar-demo-note">A persistent row of menus: only one is open at a time and one trigger at a time is in the tab order. Tab to the menubar once, then ArrowLeft/ArrowRight, Home and End move between triggers — switching the open menu while one is open, including from inside it, where focus lands on the next menu's first item. Enter, Space or ArrowDown opens the focused menu. While a menu is open, resting the pointer on another trigger for 100&nbsp;ms switches to its menu; hovering while nothing is open opens nothing. File also carries a submenu (Open recent).</p>
+        <p class="bc-menubar-demo-note">A persistent row of menus: only one is open at a time and one trigger at a time is in the tab order. Tab to the menubar once, then ArrowLeft/ArrowRight, Home and End move between triggers, switching the open menu while one is open, including from inside it, where focus lands on the next menu's first item. Enter, Space or ArrowDown opens the focused menu. While a menu is open, resting the pointer on another trigger for 100&nbsp;ms switches to its menu; hovering while nothing is open opens nothing. File also carries a submenu (Open recent).</p>
         <Menubar class="bc-menubar">
             <MenubarMenu Value="file">
                 <MenubarTrigger class="bc-menubar-trigger">File</MenubarTrigger>
@@ -2093,7 +2093,7 @@ internal static class DemoSources
 
     <div class="bc-menubar-demo-block">
         <h3 class="bc-menubar-demo-heading">Controlled open value</h3>
-        <p class="bc-menubar-demo-note">Each menu has a <code>Value</code>; the root's <code>@("@bind-Value")</code> names the open one and <code>OnValueChange</code> writes it back. The page buttons write the signal directly — the menus switch silently, with no <code>OnValueChange</code> — while clicking, hovering or arrowing reports the new value through the callback.</p>
+        <p class="bc-menubar-demo-note">Each menu has a <code>Value</code>; the root's <code>@("@bind-Value")</code> names the open one and <code>OnValueChange</code> writes it back. The page buttons write the signal directly (the menus switch silently, with no <code>OnValueChange</code>), while clicking, hovering or arrowing reports the new value through the callback.</p>
         <Menubar @bind-Value="controlledValue" OnValueChange="@ApplyControlledValue" class="bc-menubar">
             <MenubarMenu Value="controlled-file">
                 <MenubarTrigger class="bc-menubar-trigger">File</MenubarTrigger>
@@ -2745,7 +2745,7 @@ internal static class DemoSources
 <section class="bc-resizable-demo">
     <div class="bc-resizable-demo-block">
         <h3 class="bc-resizable-demo-heading">Two panes, both sizes controlled</h3>
-        <p class="bc-resizable-demo-note">The page owns each panel's size signal with <code>@("@bind-Size")</code> and writes it back in <code>OnSizeChange</code> — a controlled panel is never written by the component. Drag the handle, or focus it and press the arrows (10% a press, Shift or Home/End to the extremes). Drag the left panel past its 20% minimum by the collapse threshold — or press Enter on the handle — and it snaps shut. Sizes now: @sizeText</p>
+        <p class="bc-resizable-demo-note">The page owns each panel's size signal with <code>@("@bind-Size")</code> and writes it back in <code>OnSizeChange</code>; a controlled panel is never written by the component. Drag the handle, or focus it and press the arrows (10% a press, Shift or Home/End to the extremes). Drag the left panel past its 20% minimum by the collapse threshold (or press Enter on the handle) and it snaps shut. Sizes now: @sizeText</p>
         <Resizable class="bc-resizable">
             <ResizablePanel @bind-Size="leftSize" OnSizeChange="@ApplyLeftSize" MinSize="@(20)" Collapsible="@true" CollapsedSize="@(0)" class="bc-resizable-panel bc-resizable-panel-start">
                 <div class="bc-resizable-panel-body">
@@ -2765,7 +2765,7 @@ internal static class DemoSources
 
     <div class="bc-resizable-demo-block">
         <h3 class="bc-resizable-demo-heading">Three panes with a nested vertical split</h3>
-        <p class="bc-resizable-demo-note">Each handle resizes only its two neighbouring panels. The middle pane is itself a vertical <code>Resizable</code> — its panels stack, and its handle drags on Y — so an editor layout can nest without the outer group knowing.</p>
+        <p class="bc-resizable-demo-note">Each handle resizes only its two neighbouring panels. The middle pane is itself a vertical <code>Resizable</code> (its panels stack, and its handle drags on Y), so an editor layout can nest without the outer group knowing.</p>
         <Resizable class="bc-resizable bc-resizable-tall">
             <ResizablePanel DefaultSize="@(25)" class="bc-resizable-panel bc-resizable-panel-start">
                 <div class="bc-resizable-panel-body">
@@ -2863,7 +2863,7 @@ internal static class DemoSources
         <SegmentedControlItem Value="compact" class="bc-segmented-item">Compact</SegmentedControlItem>
         <SegmentedControlItem Value="spacious" Disabled="@true" class="bc-segmented-item">Spacious (unavailable)</SegmentedControlItem>
     </SegmentedControl>
-    <p class="bc-segmented-control-demo-note">A vertical control: up and down arrows move — and select — between the items.</p>
+    <p class="bc-segmented-control-demo-note">A vertical control: up and down arrows move between the items and select them.</p>
 </section>
 
 @code {
@@ -2998,7 +2998,7 @@ internal static class DemoSources
 <section class="bc-slider-demo">
     <div class="bc-slider-demo-block">
         <h3 class="bc-slider-demo-heading">Volume, one thumb</h3>
-        <p class="bc-slider-demo-note">A controlled slider: the page owns the values signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code> — the component never writes a controlled signal itself. Drag the thumb or the track, or focus a thumb and use the arrows (PageUp/PageDown and Shift+arrows step by a tenth of the range, Home/End jump). Try the readout below: @volumeText</p>
+        <p class="bc-slider-demo-note">A controlled slider: the page owns the values signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the component never writes a controlled signal itself. Drag the thumb or the track, or focus a thumb and use the arrows (PageUp/PageDown and Shift+arrows step by a tenth of the range, Home/End jump). Try the readout below: @volumeText</p>
         <Slider @bind-Value="volume" OnValueChange="@ApplyVolume" Name="volume" class="bc-slider">
             <div class="bc-slider-label-row">
                 <SliderLabel class="bc-slider-label">Volume</SliderLabel>
@@ -3152,7 +3152,7 @@ internal static class DemoSources
             <StepsNext class="bc-steps-next">Next</StepsNext>
         </div>
     </Steps>
-    <p class="bc-steps-demo-note">Step @stepText of 3. Click a step to jump, or use Back and Next — the arrows only move focus between the triggers.</p>
+    <p class="bc-steps-demo-note">Step @stepText of 3. Click a step to jump, or use Back and Next; the arrows only move focus between the triggers.</p>
 
     <Steps Orientation="vertical" DefaultStep="@(2)" Count="@(3)" class="bc-steps bc-steps-vertical">
         <StepsList class="bc-steps-list">
@@ -3179,7 +3179,7 @@ internal static class DemoSources
             <p>First panel of the vertical, uncontrolled example.</p>
         </StepsContent>
         <StepsContent Value="@(2)" class="bc-steps-content">
-            <p>Second panel — and the one this example starts on.</p>
+            <p>Second panel, and the one this example starts on.</p>
         </StepsContent>
         <StepsContent Value="@(3)" class="bc-steps-content">
             <p>Third panel. Up and down arrows move focus between the triggers here.</p>
@@ -3264,7 +3264,7 @@ internal static class DemoSources
             <Tab Value="settings" Disabled="@true" class="bc-tabs-trigger">Settings (soon)</Tab>
         </TabList>
         <TabPanel Value="overview" class="bc-tabs-panel">
-            <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab — the settings tab is disabled, so the arrows skip it.</p>
+            <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab; the settings tab is disabled, so the arrows skip it.</p>
         </TabPanel>
         <TabPanel Value="activity" class="bc-tabs-panel">
             <p>Only the selected panel is shown; the others stay mounted but hidden.</p>
@@ -3389,7 +3389,7 @@ internal static class DemoSources
 
     <div class="bc-time-field-demo-block">
         <h3 class="bc-time-field-demo-heading">Starts at, 12-hour and controlled</h3>
-        <p class="bc-time-field-demo-note">With <code>Hour12</code> the hour runs 1–12 and an AM/PM segment appears — type <code>a</code> or <code>p</code> on it, or toggle it with the arrows. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; on a 12-hour clock the value composes only once the period is set. Last change: @startStatus</p>
+        <p class="bc-time-field-demo-note">With <code>Hour12</code> the hour runs 1–12 and an AM/PM segment appears: type <code>a</code> or <code>p</code> on it, or toggle it with the arrows. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; on a 12-hour clock the value composes only once the period is set. Last change: @startStatus</p>
         <TimeField Id="bc-time-start" @bind-Value="start" OnValueChange="@ApplyStart" Hour12="@true" Name="starts" class="bc-time-field">
             <TimeFieldLabel class="bc-time-field-label">Starts at</TimeFieldLabel>
             <TimeFieldInput class="bc-time-field-input" />
@@ -3431,7 +3431,7 @@ internal static class DemoSources
     <ToastProvider>
         <div class="bc-toast-demo-block">
             <h3 class="bc-toast-demo-heading">Show some toasts</h3>
-            <p class="bc-toast-demo-note"><code>ToastProvider.Show(options)</code> adds a toast to the provider queue; it auto-dismisses after its duration. Hovering it or moving focus into it pauses the timer, and leaving restarts the full duration. Only the newest 3 stay open — showing more begins closing the oldest. Press <code>F6</code> to move focus to the toast region (its accessible name is “Notifications (F6)”), tab to a toast's buttons, or press Escape inside a toast to dismiss it. Drag a toast right, past 50px, to swipe it away: the gesture publishes <code>--nwui-toast-swipe-x/y</code> for the CSS to follow the pointer. <code>Promise</code> shows a pending toast and updates that same toast when the fake save settles, and <code>Update(id, options)</code> replaces any toast's content in place.</p>
+            <p class="bc-toast-demo-note"><code>ToastProvider.Show(options)</code> adds a toast to the provider queue; it auto-dismisses after its duration. Hovering it or moving focus into it pauses the timer, and leaving restarts the full duration. Only the newest 3 stay open; showing more begins closing the oldest. Press <code>F6</code> to move focus to the toast region (its accessible name is “Notifications (F6)”), tab to a toast's buttons, or press Escape inside a toast to dismiss it. Drag a toast right, past 50px, to swipe it away: the gesture publishes <code>--nwui-toast-swipe-x/y</code> for the CSS to follow the pointer. <code>Promise</code> shows a pending toast and updates that same toast when the fake save settles, and <code>Update(id, options)</code> replaces any toast's content in place.</p>
             <div class="bc-toast-demo-row">
                 <button type="button" class="bc-toast-demo-button-primary" @onclick="ShowSaved">Saved</button>
                 <button type="button" class="bc-toast-demo-button" @onclick="ShowUndo">Saved, with Undo</button>
@@ -3603,7 +3603,7 @@ internal static class DemoSources
 <section class="bc-tooltip-demo">
     <div class="bc-tooltip-demo-block">
         <h3 class="bc-tooltip-demo-heading">A provider toolbar</h3>
-        <p class="bc-tooltip-demo-note">Rest the pointer on a button, or tab to it — keyboard focus opens at once. The <code>TooltipProvider</code> shares its 300&nbsp;ms delay with every tooltip inside it, and after one has been open the next opens without delay for a short skip window, so moving along the toolbar does not wait on every button.</p>
+        <p class="bc-tooltip-demo-note">Rest the pointer on a button, or tab to it; keyboard focus opens at once. The <code>TooltipProvider</code> shares its 300&nbsp;ms delay with every tooltip inside it, and after one has been open the next opens without delay for a short skip window, so moving along the toolbar does not wait on every button.</p>
         <TooltipProvider DelayMs="@(300)" SkipDelayMs="@(300)">
             <div class="bc-tooltip-toolbar">
                 <Tooltip>
@@ -3624,7 +3624,7 @@ internal static class DemoSources
 
     <div class="bc-tooltip-demo-block">
         <h3 class="bc-tooltip-demo-heading">One quick tooltip, no provider</h3>
-        <p class="bc-tooltip-demo-note">Without a provider a tooltip uses the defaults (700&nbsp;ms), unless its own <code>DelayMs</code> says otherwise — this one opens after 150&nbsp;ms. The pointer can move into the text to keep reading it, and Escape dismisses it. Touch never opens a tooltip.</p>
+        <p class="bc-tooltip-demo-note">Without a provider a tooltip uses the defaults (700&nbsp;ms), unless its own <code>DelayMs</code> says otherwise; this one opens after 150&nbsp;ms. The pointer can move into the text to keep reading it, and Escape dismisses it. Touch never opens a tooltip.</p>
         <Tooltip DelayMs="@(150)">
             <TooltipTrigger class="bc-tooltip-trigger">Hover or tab to me</TooltipTrigger>
             <TooltipContent Side="right" SideOffset="@(8.0)" class="bc-tooltip-content">A quick tooltip to the right</TooltipContent>

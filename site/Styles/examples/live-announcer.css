@@ -2,7 +2,7 @@
    (data-slot="live-announcer-polite" and -assertive) carry the library's
    functional visually-hidden inline style and are deliberately not styled
    here: they stay at 1px, clipped, for assistive technology only. What is
-   styled is the demo around them — the buttons that announce and a boxed
+   styled is the demo around them: the buttons that announce and a boxed
    status line mirroring the last call for sighted readers. */
 
 .bc-live-announcer-demo-block {

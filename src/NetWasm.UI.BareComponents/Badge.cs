@@ -9,7 +9,7 @@ namespace NetWasm.UI.BareComponents;
 /// politely. Modeled on Kobalte's <c>Badge.Root</c>.
 /// </summary>
 /// <remarks>
-/// Deviation from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the badge
+/// Deviation from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the badge
 /// always renders a <c>&lt;span&gt;</c>. There is no <c>Status</c> or variant prop: color and
 /// layout are the consumer's CSS, targeted through <c>data-slot="badge"</c> and the caller's
 /// own attributes.

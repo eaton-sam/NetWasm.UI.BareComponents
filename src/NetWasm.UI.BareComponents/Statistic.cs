@@ -116,7 +116,7 @@ internal sealed class StatisticState
     /// <summary>
     /// Formats the magnitude of a fraction as a percent with up to one decimal place,
     /// trailing zero trimmed and no grouping: <c>0.025</c> renders as <c>"2.5%"</c> and
-    /// <c>0.02</c> as <c>"2%"</c>. The sign is ignored — the caller passes the absolute
+    /// <c>0.02</c> as <c>"2%"</c>. The sign is ignored: the caller passes the absolute
     /// value (see <see cref="StatisticTrend"/>). Digits are produced by an ASCII loop, never
     /// by culture-aware formatting.
     /// </summary>
@@ -167,13 +167,13 @@ internal sealed class StatisticState
 /// parts as they leave and return.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — each part
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): each part
 /// renders its fixed element. Unlike Kobalte, where only the label and description read the
 /// context (value and trend do not), <em>every</em> part requires a <see cref="Statistic"/>
 /// ancestor and throws the context error outside one
 /// (<c>No value provided for context 'NetWasm.UI.BareComponents.Statistic'</c>): a value,
 /// unit or trend rendered outside a statistic is a wiring mistake, not a standalone widget.
-/// There are also no per-part custom <c>id</c> props — the label and description ids are the
+/// There are also no per-part custom <c>id</c> props: the label and description ids are the
 /// deterministic suffixes <c>&lt;id&gt;-label</c> and <c>&lt;id&gt;-description</c> (a caller
 /// <c>id</c> attribute on a part still wins through the splat, but the root's <c>aria-*</c>
 /// keeps pointing at the generated id, so prefer <see cref="Id"/> on the root). Kobalte
@@ -267,7 +267,7 @@ public sealed class StatisticValue : Component
     /// <summary>
     /// Formats <see cref="Value"/> for display, receiving the raw (unrounded) number. Null
     /// (the default) uses the culture-free default format (up to three fraction digits, no
-    /// grouping — see the class remarks). Ignored while <see cref="ChildContent"/> is given.
+    /// grouping; see the class remarks). Ignored while <see cref="ChildContent"/> is given.
     /// </summary>
     public Func<double, string>? Format { get; set; }
 
@@ -304,7 +304,7 @@ public sealed class StatisticValue : Component
 /// </summary>
 /// <remarks>
 /// Extension beyond Kobalte, which ships no unit part (callers fold a unit into the value's
-/// children or format options). The unit is plain content — pair it with
+/// children or format options). The unit is plain content; pair it with
 /// <see cref="StatisticValue"/> and style it with your own CSS. Unlike
 /// <see cref="StatisticTrend"/>'s decorative children, the unit is <em>not</em>
 /// <c>aria-hidden</c>: it is part of what the value means.
@@ -361,7 +361,7 @@ public sealed class StatisticDescription : Component
 /// </summary>
 /// <remarks>
 /// <para>
-/// Ships no icon or color — pass your own arrow/colored text as <see cref="ChildContent"/>,
+/// Ships no icon or color; pass your own arrow/colored text as <see cref="ChildContent"/>,
 /// which is treated as decorative (rendered inside a <c>aria-hidden="true"</c> span). An
 /// accessible sentence is generated from <see cref="Change"/> and rendered as visually-hidden
 /// text, so the accessible name does not depend on color or icon shape alone.
@@ -371,8 +371,8 @@ public sealed class StatisticDescription : Component
 /// not decorative: the sentence must be invisible to sighted users but present for assistive
 /// technology, and this library ships no CSS to do it with (the same documented exception as
 /// <see cref="LiveAnnouncer"/>). Removing it makes the sentence visible text. The default
-/// sentences are English — <c>"increased by 2.5%"</c>, <c>"decreased by 2.5%"</c> and
-/// <c>"no change"</c> — with the magnitude formatted by a culture-free ASCII percent
+/// sentences are English: <c>"increased by 2.5%"</c>, <c>"decreased by 2.5%"</c> and
+/// <c>"no change"</c>, with the magnitude formatted by a culture-free ASCII percent
 /// formatter (up to one decimal, see <see cref="StatisticState.FormatPercent"/>). The
 /// sentence template resolves through the nearest <see cref="I18nProvider"/>
 /// (<see cref="I18nKeys.StatisticIncreasedBy"/> / <see cref="I18nKeys.StatisticDecreasedBy"/> /
@@ -385,7 +385,7 @@ public sealed class StatisticDescription : Component
 /// Deviations from Kobalte: the signed change is <see cref="Change"/> (Kobalte's
 /// <c>value</c> prop) and a <see cref="Prop{T}"/>, so it can follow a signal; Kobalte's
 /// <c>Intl.NumberFormat</c> percent options become the single <see cref="Format"/> delegate
-/// (no ICU data ships here); there is no <c>translations</c> prop — localized strings come
+/// (no ICU data ships here); there is no <c>translations</c> prop; localized strings come
 /// from the <see cref="I18nProvider"/> dictionary, and callers can still override the whole
 /// sentence with <see cref="AccessibleText"/>. Kobalte's built-in <c>noChange</c> text is
 /// <c>"unchanged"</c>; the default here is <c>"no change"</c>.
@@ -412,7 +412,7 @@ public sealed class StatisticTrend : Component
     /// the absolute value (for example <c>0.025</c>). Null (the default) uses the culture-free
     /// percent format with up to one decimal (for example <c>"2.5%"</c>). Ignored while
     /// <see cref="AccessibleText"/> is given. This overrides only the generated sentence's
-    /// magnitude — the decorative <see cref="ChildContent"/> always renders as given.
+    /// magnitude: the decorative <see cref="ChildContent"/> always renders as given.
     /// </summary>
     public Func<double, string>? Format { get; set; }
 

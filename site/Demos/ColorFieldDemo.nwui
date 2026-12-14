@@ -3,15 +3,15 @@
 
 <section class="bc-color-field-demo">
     <div class="bc-color-field-demo-block">
-        <h3 class="bc-color-field-demo-heading">Controlled, hex display — try invalid text</h3>
-        <p class="bc-color-field-demo-note">A text field for a <code>ColorValue</code>: typing keeps the raw text, and Enter or blur commits it — every accepted form parses (<code>#rrggbb</code>, <code>rgb(...)</code>, <code>rgba(...)</code>, <code>hsl(...)</code>) and the display normalizes into the chosen <code>Format</code>. Unparseable text stays raw and publishes <code>data-invalid</code> without changing the value; Escape reverts. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; <code>Name</code> adds a hidden input carrying the CSS string.</p>
+        <h3 class="bc-color-field-demo-heading">Controlled, hex display: try invalid text</h3>
+        <p class="bc-color-field-demo-note">A text field for a <code>ColorValue</code>: typing keeps the raw text, and Enter or blur commits it: every accepted form parses (<code>#rrggbb</code>, <code>rgb(...)</code>, <code>rgba(...)</code>, <code>hsl(...)</code>) and the display normalizes into the chosen <code>Format</code>. Unparseable text stays raw and publishes <code>data-invalid</code> without changing the value; Escape reverts. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; <code>Name</code> adds a hidden input carrying the CSS string.</p>
         <ColorField Id="bc-color-brand" @bind-Value="brand" OnValueChange="@ApplyBrand" Name="brand-color" class="bc-color-field">
             <ColorFieldLabel class="bc-color-field-label">Brand color</ColorFieldLabel>
             <div class="bc-color-field-row">
                 <ColorFieldInput placeholder="#FF0000" class="bc-color-field-input" />
                 <ColorSwatch Color="@brand" class="bc-color-field-swatch" />
             </div>
-            <ColorFieldDescription class="bc-color-field-description">Type any color form and blur — or type “not-a-color” and blur: the text stays, the field turns invalid, and the value does not change. Last commit: @brandText</ColorFieldDescription>
+            <ColorFieldDescription class="bc-color-field-description">Type any color form and blur, or type “not-a-color” and blur: the text stays, the field turns invalid, and the value does not change. Last commit: @brandText</ColorFieldDescription>
         </ColorField>
     </div>
 

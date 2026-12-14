@@ -8,7 +8,7 @@ namespace NetWasm.UI.BareComponents;
 /// The two live regions screen readers announce through: a polite region
 /// (<c>aria-live="polite"</c>, <c>role="status"</c>) and an assertive one
 /// (<c>aria-live="assertive"</c>, <c>role="alert"</c>, <c>aria-atomic="true"</c>). Descendants
-/// announce into them through the shared context — library components internally, app code
+/// announce into them through the shared context: library components internally, app code
 /// through <see cref="Announce(string, LivePoliteness)"/> and
 /// <see cref="TryAnnounce(string, LivePoliteness)"/> from inside a descendant (while building,
 /// or in an event handler created while building, as with <c>Use</c>).

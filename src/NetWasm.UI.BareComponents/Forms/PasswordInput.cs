@@ -29,7 +29,7 @@ namespace NetWasm.UI.BareComponents.Forms;
 /// toggle's two labels are plain string props on <see cref="PasswordInputToggle"/> whose
 /// unset (<see langword="null"/>) defaults resolve through the nearest
 /// <see cref="I18nProvider"/> (<c>"Show password"</c> / <c>"Hide password"</c> by
-/// default) — and there is no separate
+/// default), and there is no separate
 /// indicator part (put the eye icon in the toggle's content and switch it on
 /// <c>data-visible</c> with consumer CSS, or render one of two spans with <c>@if</c> on the
 /// visibility signal). The value triple follows the library convention (<see cref="OnValueChange"/>,
@@ -51,7 +51,7 @@ public sealed class PasswordInput : Component
     /// <summary>The initial text when uncontrolled (<see cref="Value"/> is null). Defaults to empty.</summary>
     public string DefaultValue { get; set; } = "";
 
-    /// <summary>Called with the new text on user edits only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new text on user edits only; never when the caller writes <see cref="Value"/>.</summary>
     public Action<string>? OnValueChange { get; set; }
 
     /// <summary>Whether the field is disabled. Publishes <c>data-disabled</c> on the root and every part and disables the input and the toggle.</summary>
@@ -75,7 +75,7 @@ public sealed class PasswordInput : Component
     /// <summary>Whether the password starts shown as plain text when uncontrolled (<see cref="Visible"/> is null). Defaults to hidden.</summary>
     public bool DefaultVisible { get; set; }
 
-    /// <summary>Called with the new visibility on user toggles only — never when the caller writes <see cref="Visible"/>.</summary>
+    /// <summary>Called with the new visibility on user toggles only; never when the caller writes <see cref="Visible"/>.</summary>
     public Action<bool>? OnVisibleChange { get; set; }
 
     /// <summary>The field's parts: label, input, toggle, description and error, in any order.</summary>
@@ -121,7 +121,7 @@ public sealed class PasswordInput : Component
 /// <para>
 /// Caps-lock hint (deviation from Kobalte, forced by the platform): browsers expose caps lock on
 /// keyboard events (<c>getModifierState("CapsLock")</c>), but NetWasm.UI's <see cref="DomEvent"/>
-/// carries only Ctrl/Shift/Alt/Meta — no caps-lock modifier. The input therefore guesses on
+/// carries only Ctrl/Shift/Alt/Meta; no caps-lock modifier. The input therefore guesses on
 /// <c>keydown</c>: a single ASCII letter whose case disagrees with Shift (uppercase without
 /// Shift, or lowercase with Shift) means caps lock is on, and a letter whose case agrees with
 /// Shift clears the guess. The verdict publishes as <c>data-caps-lock=""</c> on the root and this
@@ -131,7 +131,7 @@ public sealed class PasswordInput : Component
 /// Limits of the heuristic: it only learns anything from a typed ASCII letter (digits, symbols,
 /// Backspace and friends leave the previous verdict untouched); it cannot tell caps lock from an
 /// on-screen keyboard, a dead-key/IME composition, or a layout where Shift produces the other
-/// case by design; and it is cleared on blur even if caps lock stays on, re-deriving on the next
+/// case by design, and it is cleared on blur even if caps lock stays on, re-deriving on the next
 /// letter. It is a hint for consumer CSS, never announced state.
 /// </para>
 /// </remarks>
@@ -181,7 +181,7 @@ public sealed class PasswordInputInput : Component
 /// <c>&lt;button type="button"&gt;</c> with <c>aria-pressed</c> from <see cref="PasswordInput.Visible"/>,
 /// <c>aria-controls</c> at the input, <c>data-visible</c> and the field dataset; clicking toggles
 /// the visibility (callback on user clicks only) and does nothing while disabled. The content is
-/// the caller's icon/text — switch it on <c>data-visible</c> with consumer CSS. Must be used
+/// the caller's icon/text; switch it on <c>data-visible</c> with consumer CSS. Must be used
 /// inside a <see cref="PasswordInput"/>.
 /// </summary>
 /// <remarks>

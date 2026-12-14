@@ -14,7 +14,7 @@ namespace NetWasm.UI.BareComponents;
 /// Internal: callers talk to the parts only, and a part used outside its root throws when
 /// it reads this context. Modeled on Kobalte's <c>color-picker-context</c>, reduced to the
 /// value/open pair this library carries (there is no display-format, color-space,
-/// translation or eye-dropper state — see <see cref="ColorPicker"/>).
+/// translation or eye-dropper state; see <see cref="ColorPicker"/>).
 /// </summary>
 internal sealed class ColorPickerState
 {
@@ -69,9 +69,9 @@ internal sealed class ColorPickerState
 
     /// <summary>
     /// Forwards a primitive-popover open change to the caller's callback. The primitive has
-    /// already written the (possibly caller's) signal — the <see cref="Popover"/> convention —
+    /// already written the (possibly caller's) signal, as is the <see cref="Popover"/> convention,
     /// so this only reports. One exception: an <em>opening</em> requested while the picker is
-    /// disabled is reverted without reporting — the trigger carries the native
+    /// disabled is reverted without reporting; the trigger carries the native
     /// <c>disabled</c> attribute (which blocks the click in a browser), and the primitive's
     /// toggle handler itself is unconditional, so the revert keeps the guarantee anywhere a
     /// click can still be dispatched.
@@ -94,7 +94,7 @@ internal sealed class ColorPickerState
     /// deferral matters mid-selection: picking a swatch refocuses the picked item right
     /// after this callback returns (the panel's focus restore only runs for a browser
     /// dismissal, not for this programmatic close), so the trigger focus must land after
-    /// it — the <c>After(0, …)</c> pattern <see cref="DatePicker"/> uses. The focus is
+    /// it: the <c>After(0, …)</c> pattern <see cref="DatePicker"/> uses. The focus is
     /// skipped when the popover was reopened in the meantime.
     /// </summary>
     public void ClosePopover()
@@ -129,13 +129,13 @@ internal sealed class ColorPickerState
 
 /// <summary>
 /// A color picker (modeled on Kobalte's <c>ColorPicker.Root</c>): a popover anchored to a
-/// trigger button, composed from the <see cref="Popover"/> primitive, providing the
-/// <see cref="ColorState"/> its bound widgets share — a <see cref="ColorArea"/>,
+/// trigger button, composed from the <see cref="Popover"/> primitive. It provides the
+/// <see cref="ColorState"/> its bound widgets share (a <see cref="ColorArea"/>,
 /// <see cref="ColorSlider"/>, <see cref="ColorWheel"/>, <see cref="ColorField"/>,
 /// <see cref="ColorChannelField"/> and <see cref="ColorSwatchPicker"/> placed inside it
-/// with no <see cref="Value"/> of their own all read and write the picker's one color
-/// (see <see cref="ColorState"/> for the binding rule; giving a widget its own
-/// <see cref="ColorArea.Value"/>-style signal opts it out) — and rendering
+/// with no <see cref="Value"/> of their own all read and write the picker's one color;
+/// see <see cref="ColorState"/> for the binding rule. Giving a widget its own
+/// <see cref="ColorArea.Value"/>-style signal opts it out) and renders
 /// <see cref="ColorPickerTrigger"/>, <see cref="ColorPickerContent"/> and the value
 /// display parts around it. The root is a <c>&lt;div role="group"&gt;</c> publishing
 /// <c>data-state="open"|"closed"</c> for the popover, <c>data-color</c> (hex) and the
@@ -149,21 +149,21 @@ internal sealed class ColorPickerState
 /// <see cref="OnValueChange"/>; without either it starts from red
 /// (<c>hsl(0, 100%, 50%)</c>), the color widgets' default) and the popover its own ownable
 /// triple (<see cref="Open"/>/<see cref="DefaultOpen"/>/<see cref="OnOpenChange"/>): the
-/// trigger toggles it, Escape and an outside click dismiss it, and — with
-/// <see cref="CloseOnSelect"/> — picking a swatch in a bound swatch picker closes it.
+/// trigger toggles it, Escape and an outside click dismiss it, and, with
+/// <see cref="CloseOnSelect"/>, picking a swatch in a bound swatch picker closes it.
 /// Disabled (<see cref="Disabled"/>) disables the trigger, the hidden input and every
 /// bound widget, and blocks opening. Callbacks fire only for user changes.
 /// </para>
 /// <para>
 /// Deviations from Kobalte: there are no <c>Portal</c>/<c>Anchor</c>/<c>Arrow</c>/
 /// <c>CloseButton</c> parts (the native popover is already in the top layer, the trigger is
-/// the anchor, and the trigger/Escape/outside click close it — a bare
+/// the anchor, and the trigger/Escape/outside click close it: a bare
 /// <see cref="PopoverClose"/> may be placed in the content); the placement props live on
 /// <see cref="ColorPickerContent"/> as separate <c>Side</c>/<c>Align</c> strings rather than
 /// one composite <c>placement</c> (with <c>gutter</c>/<c>shift</c>/<c>flip</c>/<c>modal</c>
 /// options) on the root; there is no display-<c>format</c> state, <c>FormatSelect</c>/
 /// <c>FormatTrigger</c> parts, <c>EyeDropperTrigger</c>, <c>translations</c>, or
-/// <c>onChangeEnd</c> aggregation (bound widgets keep their own change-end callbacks —
+/// <c>onChangeEnd</c> aggregation (bound widgets keep their own change-end callbacks;
 /// <see cref="ColorPickerValueText.Format"/> picks its display form per part instead); there
 /// are no <c>Label</c>/<c>Description</c>/<c>ErrorMessage</c> parts and no
 /// <c>required</c>/<c>readOnly</c>/<c>validationState</c> (name the trigger, content and
@@ -174,7 +174,7 @@ internal sealed class ColorPickerState
 /// (<c>data-state="closed"</c>, hidden by the browser as a closed popover) instead of
 /// unmounting; the value/open callbacks follow the library convention
 /// (<see cref="OnValueChange"/>/<see cref="OnOpenChange"/>); there is no <c>as</c>
-/// polymorphism (library-wide v1 decision); and a form reset does not restore
+/// polymorphism (library-wide v1 decision), and a form reset does not restore
 /// <see cref="DefaultValue"/>. A part used outside a <see cref="ColorPicker"/> throws the
 /// context error (<c>No value provided for context
 /// 'NetWasm.UI.BareComponents.ColorPicker'</c>).
@@ -195,7 +195,7 @@ public sealed class ColorPicker : Component
     /// <summary>The initial color when uncontrolled (<see cref="Value"/> is null). Null (the default) starts from red (<c>hsl(0, 100%, 50%)</c>), the color widgets' default.</summary>
     public ColorValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the new color on user changes only (area/slider/wheel/field edits, swatch picks) — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new color on user changes only (area/slider/wheel/field edits, swatch picks); never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -208,7 +208,7 @@ public sealed class ColorPicker : Component
     /// <summary>The initial popover open state when <see cref="Open"/> is not set.</summary>
     public bool DefaultOpen { get; set; }
 
-    /// <summary>Called with the new state when the user opens or closes the popover (trigger toggle, swatch pick with <see cref="CloseOnSelect"/>, Escape, light dismiss) — never when the caller writes <see cref="Open"/>.</summary>
+    /// <summary>Called with the new state when the user opens or closes the popover (trigger toggle, swatch pick with <see cref="CloseOnSelect"/>, Escape, light dismiss); never when the caller writes <see cref="Open"/>.</summary>
     public Action<bool>? OnOpenChange { get; set; }
 
     /// <summary>Whether picking a swatch in a bound <see cref="ColorSwatchPicker"/> inside this picker closes the popover (Kobalte's <c>closeOnSelect</c>). Off by default.</summary>
@@ -286,7 +286,7 @@ public sealed class ColorPicker : Component
 
 /// <summary>
 /// The button that opens and closes the picker's popover (Kobalte's
-/// <c>ColorPicker.Trigger</c> — the popover's trigger, which is also its anchor): a native
+/// <c>ColorPicker.Trigger</c>: the popover's trigger, which is also its anchor): a native
 /// <c>&lt;button&gt;</c> with <c>aria-haspopup="dialog"</c>, a reactive
 /// <c>aria-expanded</c>/<c>aria-controls</c> and <c>data-state</c> from the popover,
 /// disabled (with <c>data-disabled</c>) while the picker is disabled. Its accessible name
@@ -298,7 +298,7 @@ public sealed class ColorPicker : Component
 /// </summary>
 /// <remarks>
 /// Deviation from Kobalte: there is no Intl color name in the accessible name (no
-/// <c>"Select color, vibrant Red"</c> here) and no label part to prefix one — use a caller
+/// <c>"Select color, vibrant Red"</c> here) and no label part to prefix one; use a caller
 /// <c>aria-label</c> (or <c>aria-labelledby</c> at a caller-rendered label) when the plain
 /// <c>"Choose color"</c> is not enough.
 /// </remarks>
@@ -349,8 +349,8 @@ public sealed class ColorPickerTrigger : Component
 /// the popover content part): the primitive popover panel (<c>role="dialog"</c>, placement
 /// props below) re-marked as <c>data-slot="color-picker-content"</c>, publishing
 /// <c>data-state="open"|"closed"</c> plus <c>data-side</c>/<c>data-align</c> telling where
-/// it actually ended up after collision handling. It contains the caller's widgets — a
-/// <see cref="ColorArea"/>, sliders, fields and a <see cref="ColorSwatchPicker"/> — which
+/// it actually ended up after collision handling. It contains the caller's widgets (a
+/// <see cref="ColorArea"/>, sliders, fields and a <see cref="ColorSwatchPicker"/>) which
 /// bind to the picker's shared color. Give it an accessible name with <c>aria-label</c> or
 /// <c>aria-labelledby</c> attributes. Must be used inside a <see cref="ColorPicker"/>
 /// (using it outside throws the context error).
@@ -360,7 +360,7 @@ public sealed class ColorPickerTrigger : Component
 /// strings (the primitive's) instead of one composite <c>placement</c> plus
 /// <c>gutter</c>/<c>shift</c>/<c>flip</c> options on the root; there is no <c>Portal</c>
 /// part (the native popover is already in the top layer) and no label-derived
-/// <c>aria-labelledby</c>/<c>aria-label</c> fallback (there is no label part — see
+/// <c>aria-labelledby</c>/<c>aria-label</c> fallback (there is no label part; see
 /// <see cref="ColorPicker"/>); the panel stays in the DOM while closed (hidden by the
 /// browser as a closed popover) with <c>data-state="closed"</c> instead of unmounting.
 /// </remarks>
@@ -411,8 +411,8 @@ public sealed class ColorPickerContent : Component
 /// <summary>
 /// The picker's color as text (Kobalte's <c>ColorPicker.ValueText</c>): a
 /// <c>&lt;span&gt;</c> publishing <c>data-color</c>/<c>data-disabled</c> and rendering the
-/// current color formatted in <see cref="Format"/> (hex by default — Kobalte's default
-/// display format — with its alpha byte while translucent). Typically placed inside
+/// current color formatted in <see cref="Format"/> (hex by default, Kobalte's default
+/// display format, with its alpha byte while translucent). Typically placed inside
 /// <see cref="ColorPickerTrigger"/> or beside the widgets. Must be used inside a
 /// <see cref="ColorPicker"/> (using it outside throws the context error).
 /// </summary>

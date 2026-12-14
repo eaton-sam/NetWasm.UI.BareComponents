@@ -17,8 +17,8 @@ namespace NetWasm.UI.BareComponents.Forms;
 /// <remarks>
 /// Modeled on Kobalte's <c>date-picker-context</c>: the calendar inside the popover is wired
 /// to the picker's value, and a selection commits through the field (re-seeding its segments
-/// and reporting <see cref="DateField.OnValueChange"/>) and — in this library's single
-/// selection, Kobalte's default <c>closeOnSelect</c> for <c>"single"</c> mode — closes the
+/// and reporting <see cref="DateField.OnValueChange"/>) and, in this library's single
+/// selection, Kobalte's default <c>closeOnSelect</c> for <c>"single"</c> mode, closes the
 /// popover through the user-change path. The open state is handed to the primitive popover
 /// as its owned signal, so trigger toggles, Escape and light dismiss report exactly like
 /// <see cref="Popover"/>'s.
@@ -112,9 +112,9 @@ internal sealed class DatePickerState
 
     /// <summary>
     /// Forwards a primitive-popover open change to the caller's callback. The primitive has
-    /// already written the (possibly caller's) signal — the <see cref="Popover"/> convention —
+    /// already written the (possibly caller's) signal, as is the <see cref="Popover"/> convention,
     /// so this only reports. One exception: an <em>opening</em> requested while the picker is
-    /// disabled or read-only is reverted without reporting — the trigger carries the native
+    /// disabled or read-only is reverted without reporting; the trigger carries the native
     /// <c>disabled</c> attribute (which blocks the click in a browser), and the primitive's
     /// toggle handler itself is unconditional, so the revert keeps the guarantee anywhere a
     /// click can still be dispatched.
@@ -134,7 +134,7 @@ internal sealed class DatePickerState
     /// <summary>
     /// The calendar's commit path (its <c>OnValueChange</c>): re-seeds the field's segments
     /// from the picked date, writes it through the field's controllable (the calendar treats
-    /// the shared signal as caller-owned and never writes it, so the field must — in
+    /// the shared signal as caller-owned and never writes it, so the field must, in
     /// uncontrolled mode that writes the signal, in controlled mode it only reports through
     /// <see cref="DateField.OnValueChange"/>), then closes the popover when
     /// <see cref="CloseOnSelect"/> is set.
@@ -154,7 +154,7 @@ internal sealed class DatePickerState
     /// deferral matters mid-selection: the calendar's click/key path refocuses the picked day
     /// button right after this callback returns (the panel's focus restore only runs for a
     /// browser dismissal, not for this programmatic close), so the trigger focus must land
-    /// after it — the <c>After(0, …)</c> pattern <see cref="MenuSubmenu"/> uses. The focus is
+    /// after it: the <c>After(0, …)</c> pattern <see cref="MenuSubmenu"/> uses. The focus is
     /// skipped when the popover was reopened in the meantime.
     /// </summary>
     public void ClosePopover()
@@ -177,9 +177,9 @@ internal sealed class DatePickerState
 /// A date picker (modeled on Kobalte's <c>DatePicker.Root</c>): a calendar popover anchored
 /// to a trigger button, composed from <see cref="DateField"/> (the segmented input and its
 /// state), the <see cref="Popover"/> primitive and <see cref="Calendar"/>. The root is a
-/// <c>&lt;div role="group"&gt;</c> providing the state its parts share — a
-/// <see cref="FormControlState"/>, the <see cref="DateFieldState"/> (so the date-field parts
-/// work inside it) and the picker state — publishing <c>data-state="open"|"closed"</c> for
+/// <c>&lt;div role="group"&gt;</c> providing the state its parts share (a
+/// <see cref="FormControlState"/>, the <see cref="DateFieldState"/> so the date-field parts
+/// work inside it, and the picker state), publishing <c>data-state="open"|"closed"</c> for
 /// the popover plus the field dataset. Its parts are <see cref="DatePickerLabel"/>,
 /// <see cref="DatePickerTrigger"/> (usually wrapping a <see cref="DatePickerValue"/> or the
 /// default glyph), optionally the date-field segments, <see cref="DatePickerContent"/>
@@ -196,23 +196,24 @@ internal sealed class DatePickerState
 /// (callbacks fire only for user changes). The popover is its own ownable triple
 /// (<see cref="Open"/>/<see cref="DefaultOpen"/>/<see cref="OnOpenChange"/>): the trigger
 /// toggles it, Escape and an outside click dismiss it, and selecting a date closes it
-/// (<see cref="CloseOnSelect"/>, on by default — Kobalte's single-selection behavior).
+/// (<see cref="CloseOnSelect"/>, on by default and matching Kobalte's single-selection
+/// behavior).
 /// <see cref="Id"/> is the first segment input's id, as on <see cref="DateField"/> (null
 /// generates one with <c>UseId("date-picker")</c>).
 /// </para>
 /// <para>
 /// Deviations from Kobalte: single selection only (upstream also offers <c>multiple</c> and
-/// <c>range</c> modes, which stay open/on second-pick — not ported); there is no ICU/locale —
+/// <c>range</c> modes, which stay open/on second-pick, not ported); there is no ICU/locale;
 /// <see cref="DatePickerValue"/> shows the ISO date, month/weekday names are the calendar's
 /// fixed English, and <see cref="NumberOfMonths"/>/<see cref="FirstDayOfWeek"/> replace its
 /// <c>visibleDuration { months }</c>/locale week start. There are no <c>Portal</c>/<c>Anchor</c>/
 /// <c>Arrow</c> parts (the native popover is already in the top layer, and the trigger is the
-/// anchor — see <see cref="Popover"/>); the segmented input reuses the
+/// anchor; see <see cref="Popover"/>); the segmented input reuses the
 /// <see cref="DateFieldInput"/> parts inside the picker rather than picker-specific input
 /// parts, since upstream's picker has no segmented input at all (its trigger shows the
 /// value). There is no <c>validationState</c> enum or <c>Form</c> error distribution yet
 /// (<see cref="Invalid"/> is a <see cref="Prop{T}"/> bool, so no <c>data-valid</c> is
-/// published — see <see cref="FormControlState"/>), the error part is named
+/// published; see <see cref="FormControlState"/>), the error part is named
 /// <see cref="DatePickerError"/> (Kobalte's <c>ErrorMessage</c>), the value/open callbacks
 /// follow the library convention (<see cref="OnValueChange"/>/<see cref="OnOpenChange"/>, not
 /// Kobalte's <c>onChange</c>/<c>onOpenChange</c> props on the calendar/popover options), the
@@ -238,7 +239,7 @@ public sealed class DatePicker : Component
     /// <summary>The initial date when uncontrolled (<see cref="Value"/> is null). Defaults to none.</summary>
     public DateValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the new date on user edits and calendar selections only — never when the caller writes <see cref="Value"/>. An incomplete segmented edit reports <see langword="null"/>.</summary>
+    /// <summary>Called with the new date on user edits and calendar selections only; never when the caller writes <see cref="Value"/>. An incomplete segmented edit reports <see langword="null"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -251,7 +252,7 @@ public sealed class DatePicker : Component
     /// <summary>The initial popover open state when <see cref="Open"/> is not set.</summary>
     public bool DefaultOpen { get; set; }
 
-    /// <summary>Called with the new state when the user opens or closes the popover (trigger toggle, calendar selection, Escape, light dismiss) — never when the caller writes <see cref="Open"/>.</summary>
+    /// <summary>Called with the new state when the user opens or closes the popover (trigger toggle, calendar selection, Escape, light dismiss); never when the caller writes <see cref="Open"/>.</summary>
     public Action<bool>? OnOpenChange { get; set; }
 
     /// <summary>The minimum selectable date (inclusive), for both the segments and the calendar. Read once at build time.</summary>
@@ -452,7 +453,7 @@ public sealed class DatePickerError : Component
 
 /// <summary>
 /// The button that opens and closes the picker's calendar popover (Kobalte's
-/// <c>DatePicker.Trigger</c> — the popover's trigger, which is also its anchor): a native
+/// <c>DatePicker.Trigger</c>: the popover's trigger, which is also its anchor): a native
 /// <c>&lt;button&gt;</c> with <c>aria-haspopup="dialog"</c>, a reactive
 /// <c>aria-expanded</c>/<c>aria-controls</c> and <c>data-state</c> from the popover, disabled
 /// (with <c>data-disabled</c>) while the picker is disabled or read-only. Its accessible name
@@ -537,8 +538,8 @@ public sealed class DatePickerValue : Component
 /// popover content part): the primitive popover panel (`role="dialog"`, placement props
 /// below) re-marked as <c>data-slot="date-picker-content"</c>. Without content it contains
 /// the wired <see cref="DatePickerCalendar"/> (header and one grid per
-/// <see cref="DatePicker.NumberOfMonths"/> month); with content it contains the caller's —
-/// typically a <see cref="DatePickerCalendar"/> with custom parts. Selecting a date there
+/// <see cref="DatePicker.NumberOfMonths"/> month); with content it contains the caller's
+/// content, typically a <see cref="DatePickerCalendar"/> with custom parts. Selecting a date there
 /// commits the value and closes the panel (<see cref="DatePicker.CloseOnSelect"/>). Must be
 /// used inside a <see cref="DatePicker"/> (using it outside throws the context error, through
 /// the popover).

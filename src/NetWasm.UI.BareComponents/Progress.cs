@@ -194,7 +194,7 @@ internal sealed class ProgressState
 
     /// <summary>
     /// Formats a 0..1 fraction as a whole percent (<c>"0%"</c>, <c>"30%"</c>,
-    /// <c>"100%"</c>), rounded to the nearest percent (half away from zero) — the same
+    /// <c>"100%"</c>), rounded to the nearest percent (half away from zero), the same
     /// result as Kobalte's default <c>Intl</c> percent formatter, without shipping ICU
     /// number formatting.
     /// </summary>
@@ -262,8 +262,8 @@ internal static class ProgressData
 /// no fill-width CSS variable is published (Kobalte publishes
 /// <c>--kb-progress-fill-width</c> on the fill; this library ships no styles, so consumers
 /// size the fill themselves from <c>data-value</c>/<c>data-percentage</c> or their own
-/// value — see <see cref="ProgressFill"/>); no <c>as</c> polymorphism (library-wide v1
-/// decision) — every part is a fixed element (the label a <c>&lt;span&gt;</c>, the rest
+/// value; see <see cref="ProgressFill"/>); no <c>as</c> polymorphism (library-wide v1
+/// decision): every part is a fixed element (the label a <c>&lt;span&gt;</c>, the rest
 /// <c>&lt;div&gt;</c>).
 /// </para>
 /// </remarks>
@@ -357,7 +357,7 @@ public sealed class ProgressLabel : Component
 /// The accessible label text representing the current value in a human-readable format:
 /// a <c>&lt;div&gt;</c> (Kobalte's default element for this part) rendering the root's
 /// value label (the custom <see cref="Progress.GetValueLabel"/> result, else the
-/// percent) by default — empty while indeterminate. Must be used inside a
+/// percent) by default, empty while indeterminate. Must be used inside a
 /// <see cref="Progress"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
@@ -411,7 +411,7 @@ public sealed class ProgressTrack : Component
 /// The component that visually represents the progress value, used to show the fill of
 /// <see cref="ProgressTrack"/>: a <c>&lt;div&gt;</c> publishing <c>data-value</c> (the
 /// clamped value) and <c>data-percentage</c> (the exact percent, for example
-/// <c>"33.333333%"</c> for a third, formatted invariantly — not the whole-percent rounding
+/// <c>"33.333333%"</c> for a third, formatted invariantly, not the whole-percent rounding
 /// used for <c>aria-valuetext</c>). While indeterminate both are absent, like Kobalte's
 /// undefined fill width. Must be used inside a <see cref="Progress"/> (using it outside
 /// throws the context error).
@@ -420,7 +420,7 @@ public sealed class ProgressTrack : Component
 /// Deviation from Kobalte: Kobalte publishes the fill width as the
 /// <c>--kb-progress-fill-width</c> CSS custom property through the fill's <c>style</c>
 /// attribute. This library ships no styles and publishes no inline style on the fill, so
-/// consumers size the fill themselves — from <c>data-value</c>/<c>data-percentage</c> in
+/// consumers size the fill themselves, from <c>data-value</c>/<c>data-percentage</c> in
 /// their CSS, or from their own value (for example a <c>style</c> attribute carrying
 /// <c>width: …%</c>, splatted onto the fill like any caller attribute).
 /// </remarks>

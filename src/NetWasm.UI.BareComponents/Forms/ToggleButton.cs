@@ -20,7 +20,7 @@ namespace NetWasm.UI.BareComponents.Forms;
 /// whether <see cref="Value"/> is in the group's values, reports toggles through the group's
 /// <c>OnValueChange</c>, joins the roving tabindex (arrow keys/Home/End move focus and the
 /// tab stop), publishes <c>data-orientation</c>, and is disabled by the group's
-/// <see cref="ToggleGroup.Disabled"/> as well as its own — its own pressed props are then
+/// <see cref="ToggleGroup.Disabled"/> as well as its own; its own pressed props are then
 /// ignored. <see cref="ToggleGroupItem"/> is the same button under the item's slot name;
 /// see its remarks for why both part names exist.
 /// </para>
@@ -28,7 +28,7 @@ namespace NetWasm.UI.BareComponents.Forms;
 /// Deviations from Kobalte: the value-toggle path is the native button click (Kobalte's
 /// group items toggle on pointerdown through its selectable collection; here arrows move
 /// focus only and never select), there is no <c>as</c> polymorphism (library-wide v1
-/// decision) — the element is always a <c>&lt;button&gt;</c> — and the pressed callback
+/// decision): the element is always a <c>&lt;button&gt;</c>, and the pressed callback
 /// follows the library convention (<see cref="OnPressedChange"/>, not Kobalte's
 /// <c>onChange</c>). A <see cref="Value"/> is published as <c>data-slot-value</c> whenever it
 /// is set, in and out of a group.
@@ -42,7 +42,7 @@ public sealed class ToggleButton : Component
     /// <summary>The initial pressed state when uncontrolled (<see cref="Pressed"/> is null) outside a group. Defaults to not pressed.</summary>
     public bool DefaultPressed { get; set; }
 
-    /// <summary>Called with the new pressed state on user activation only — never when the caller writes <see cref="Pressed"/>. Inside a <see cref="ToggleGroup"/> this is not called; the group's <c>OnValueChange</c> is.</summary>
+    /// <summary>Called with the new pressed state on user activation only; never when the caller writes <see cref="Pressed"/>. Inside a <see cref="ToggleGroup"/> this is not called; the group's <c>OnValueChange</c> is.</summary>
     public Action<bool>? OnPressedChange { get; set; }
 
     /// <summary>Whether the button is disabled. Publishes <c>data-disabled</c> and disables the button; activation is ignored while disabled. Inside a group the group's disabled state disables it too.</summary>

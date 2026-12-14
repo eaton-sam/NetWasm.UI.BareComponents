@@ -41,7 +41,7 @@ internal sealed class StepsTriggerEntry
 /// <see cref="Internal.Controllable{T}"/>), the total count, the orientation, the linear-mode
 /// gating (<see cref="Linear"/>, <see cref="IsStepValid"/>, <see cref="IsStepSkippable"/> and
 /// the invalid-navigation callback), the root id part ids derive from, and the roving-tabindex
-/// registry of triggers — in build order. Internal: callers talk to the parts only, and a
+/// registry of triggers, in build order. Internal: callers talk to the parts only, and a
 /// part used outside its root throws when it reads this context. Modeled on Kobalte's
 /// <c>steps-context</c>.
 /// </summary>
@@ -65,7 +65,7 @@ internal sealed class StepsState
 
     // The remembered tab stop: an index into entries, -1 for "none yet" (the current
     // step's trigger is the tab stop then). Set when a trigger is focused, clicked or
-    // moved to — manual activation keeps the tab stop with the focus, as in Kobalte's
+    // moved to; manual activation keeps the tab stop with the focus, as in Kobalte's
     // Tabs-based steps.
     private readonly Signal<int> activeIndex = new(-1);
 
@@ -298,8 +298,8 @@ internal sealed class StepsState
 
     /// <summary>
     /// Whether <paramref name="element"/> is the one tab stop (tracked): the remembered
-    /// (focused or arrowed-to) trigger while it is enabled — manual activation keeps the
-    /// tab stop with the focus — otherwise the current step's trigger while it is enabled,
+    /// (focused or arrowed-to) trigger while it is enabled (manual activation keeps the
+    /// tab stop with the focus), otherwise the current step's trigger while it is enabled,
     /// otherwise the first enabled trigger, otherwise none. Read inside the trigger's
     /// reactive <c>tabindex</c> binding.
     /// </summary>
@@ -352,8 +352,8 @@ internal sealed class StepsState
 
     /// <summary>
     /// The roving-key path: moves focus (and the tab stop) from <paramref name="from"/> for
-    /// <paramref name="key"/> — ArrowLeft/ArrowRight in a horizontal steps widget,
-    /// ArrowUp/ArrowDown in a vertical one, Home/End in both — wrapping around and skipping
+    /// <paramref name="key"/>: ArrowLeft/ArrowRight in a horizontal steps widget,
+    /// ArrowUp/ArrowDown in a vertical one, Home/End in both, wrapping around and skipping
     /// disabled triggers, <em>without</em> changing the step (activation is click, Enter or
     /// Space on the native button), as in Kobalte's manual-activation steps.
     /// </summary>
@@ -406,7 +406,7 @@ internal sealed class StepsItemState
 /// The <c>data-*</c> state every step item part publishes: <c>data-state="complete"|"current"|"upcoming"</c>
 /// (the item's step against the current step) and <c>data-orientation</c>, plus Kobalte's
 /// boolean trio <c>data-complete</c>/<c>data-current</c>/<c>data-incomplete</c> (the last
-/// naming Kobalte's "incomplete" for steps after the current one — here "upcoming") and
+/// naming Kobalte's "incomplete" for steps after the current one, here "upcoming") and
 /// <c>data-disabled</c> while the item is disabled. Placed before the caller's splat, so a
 /// caller attribute of the same name wins.
 /// </summary>
@@ -442,22 +442,22 @@ internal static class StepsData
 /// navigation is clamped the same way. The triggers keep one tab stop (roving tabindex):
 /// the current step's trigger, else the last focused one, else the first enabled; arrow
 /// keys (left/right, or up/down when <see cref="Orientation"/> is vertical), Home and End
-/// move focus only — activation is click, Enter or Space — matching Kobalte's
+/// move focus only (activation is click, Enter or Space), matching Kobalte's
 /// manual-activation steps.
 /// </para>
 /// <para>
 /// Deviations from Kobalte: the step value is 1-indexed (<see cref="Step"/> here against
 /// Kobalte's 0-indexed <c>value</c>) and there is no completed overflow state
 /// (<c>value == count</c> in Kobalte, with its <c>CompletedContent</c>,
-/// <c>onStepComplete</c> and the root <c>--percent</c> variable) — reaching the last step is
-/// the end, and <see cref="StepsNext"/> disables there — so there is no
+/// <c>onStepComplete</c> and the root <c>--percent</c> variable); reaching the last step is
+/// the end, and <see cref="StepsNext"/> disables there, so there is no
 /// <c>Steps.CompletedContent</c> or <c>Steps.Progress</c> part. <see cref="OnStepInvalid"/>
 /// receives the current step number instead of Kobalte's <c>{ step }</c> details object (the
 /// library's callbacks carry values), and <see cref="IsStepValid"/>/<see cref="IsStepSkippable"/>
 /// receive 1-indexed step numbers. The trigger/content ids derive from <see cref="Id"/> (or a
 /// generated id) as <c>&lt;id&gt;-trigger-&lt;step&gt;</c> / <c>&lt;id&gt;-content-&lt;step&gt;</c>;
 /// a caller <c>id</c> attribute splatted on the root wins over <see cref="Id"/> (and then no
-/// longer matches the derived ids). The list is a native <c>&lt;ol&gt;</c> of plain buttons —
+/// longer matches the derived ids). The list is a native <c>&lt;ol&gt;</c> of plain buttons;
 /// Kobalte composes its <c>Tabs</c> (<c>role="tablist"</c>/<c>"tab"</c>, manual activation)
 /// for the roving focus, which is implemented here directly instead, since this library's
 /// tabs wrapper has no manual activation mode. <see cref="StepsTitle"/> and
@@ -488,14 +488,14 @@ public sealed class Steps : Component
     /// <summary>The initial step when uncontrolled (<see cref="Step"/> is null). Defaults to step 1; clamped to <c>[1, <see cref="Count"/>]</c> for display.</summary>
     public int DefaultStep { get; set; } = 1;
 
-    /// <summary>Called with the new step (1-indexed, clamped) on user navigation only — never when the caller writes <see cref="Step"/>, and never for a navigation to the current step.</summary>
+    /// <summary>Called with the new step (1-indexed, clamped) on user navigation only; never when the caller writes <see cref="Step"/>, and never for a navigation to the current step.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnStepChange</c> (see <c>AGENTS.md</c>).
     /// </remarks>
     public Action<int>? OnStepChange { get; set; }
 
-    /// <summary>The total number of steps (the step values run <c>1..Count</c>). Read once at build time (like Kobalte's prop, but not reactive — rebuild the steps to change it).</summary>
+    /// <summary>The total number of steps (the step values run <c>1..Count</c>). Read once at build time (like Kobalte's prop, but not reactive, so rebuild the steps to change it).</summary>
     public int Count { get; set; }
 
     /// <summary>The axis the steps align with: <c>"horizontal"</c> (the default) or <c>"vertical"</c>, published as <c>data-orientation</c> on the root, list, items and triggers and selecting the arrow keys. Any value other than <c>"vertical"</c> counts as horizontal.</summary>
@@ -516,7 +516,7 @@ public sealed class Steps : Component
     /// <summary>Returns whether the step at the given 1-indexed position should be skipped over by <see cref="StepsNext"/>/<see cref="StepsPrev"/> navigation. Null (the default) means no step is skipped.</summary>
     public Func<int, bool>? IsStepSkippable { get; set; }
 
-    /// <summary>Called with the current step (1-indexed) when navigation is blocked by an invalid step in <see cref="Linear"/> mode — Kobalte passes a <c>{ step }</c> details object; this library's callbacks carry the value itself.</summary>
+    /// <summary>Called with the current step (1-indexed) when navigation is blocked by an invalid step in <see cref="Linear"/> mode; Kobalte passes a <c>{ step }</c> details object, while this library's callbacks carry the value itself.</summary>
     public Action<int>? OnStepInvalid { get; set; }
 
     /// <summary>The steps' parts: a <see cref="StepsList"/> of items, the <see cref="StepsContent"/> panels and the prev/next buttons, in any order.</summary>
@@ -556,7 +556,7 @@ public sealed class Steps : Component
 /// Deviation from Kobalte: upstream's list wraps <c>Tabs.List</c> (a
 /// <c>role="tablist"</c> element with <c>aria-orientation</c>); here it is a plain
 /// <c>&lt;ol&gt;</c> and the triggers are plain buttons (see <see cref="Steps"/>), so no
-/// tablist role is published — the roving focus the tabs plumbing provided is implemented by
+/// tablist role is published: the roving focus the tabs plumbing provided is implemented by
 /// the triggers directly.
 /// </remarks>
 public sealed class StepsList : Component
@@ -617,10 +617,10 @@ public sealed class StepsItem : Component
 /// The button that navigates directly to its step (Kobalte's <c>Steps.Trigger</c>): a native
 /// <c>&lt;button type="button"&gt;</c> with the roving <c>tabindex</c> (the current step's
 /// trigger is the tab stop), <c>aria-current="step"</c> while current, and
-/// <c>aria-controls</c> at its <see cref="StepsContent"/> only while current — the only
+/// <c>aria-controls</c> at its <see cref="StepsContent"/> only while current: the only
 /// step whose panel is mounted by default, so a non-current trigger never references an id
 /// that is not in the DOM (a force-mounted non-current panel is likewise not referenced
-/// until its step becomes current) — plus the item's state dataset, and click navigation
+/// until its step becomes current), plus the item's state dataset, and click navigation
 /// through the root's gated change path (linear mode applies). Arrow keys, Home and End move
 /// focus only; Enter/Space activate natively. Must be used inside a <see cref="StepsItem"/>
 /// (using it outside throws that context's error).
@@ -740,7 +740,7 @@ public sealed class StepsDescription : Component
 /// </summary>
 public sealed class StepsSeparator : Component
 {
-    /// <summary>The separator's content (typically empty — consumer CSS draws the line).</summary>
+    /// <summary>The separator's content (typically empty; consumer CSS draws the line).</summary>
     public Slot? ChildContent { get; set; }
 
     protected override Node Build()
@@ -769,7 +769,7 @@ public sealed class StepsSeparator : Component
 /// a bare wrapper <c>&lt;span&gt;</span> (no slot, no attributes of its own) that is always
 /// present; the panel appears and leaves with the step, and the caller's attributes land on
 /// the panel while it is mounted. Like upstream, the swap is synchronous (no exit hold), and
-/// no <c>role="tabpanel"</c> is published (upstream's content has none either — the triggers
+/// no <c>role="tabpanel"</c> is published (upstream's content has none either: the triggers
 /// are plain buttons here, not tabs).
 /// </para>
 /// </remarks>
@@ -807,7 +807,7 @@ public sealed class StepsContent : Component
 /// <c>&lt;button type="button"&gt;</c>, disabled (with <c>data-disabled</c>) at the first
 /// step. Without content it shows "Previous". Must be used inside a <see cref="Steps"/>
 /// (using it outside throws the context error). Kobalte's <c>Steps.PrevTrigger</c> under
-/// this library's shorter part name — <see cref="StepsPrevTrigger"/> is the same part under
+/// this library's shorter part name: <see cref="StepsPrevTrigger"/> is the same part under
 /// Kobalte's spelling.
 /// </summary>
 public sealed class StepsPrev : Component
@@ -835,7 +835,7 @@ public sealed class StepsPrev : Component
 /// step; in linear mode a click while the current step is invalid is blocked and fires
 /// <see cref="Steps.OnStepInvalid"/>. Without content it shows "Next". Must be used inside
 /// a <see cref="Steps"/> (using it outside throws the context error). Kobalte's
-/// <c>Steps.NextTrigger</c> under this library's shorter part name —
+/// <c>Steps.NextTrigger</c> under this library's shorter part name:
 /// <see cref="StepsNextTrigger"/> is the same part under Kobalte's spelling.
 /// </summary>
 public sealed class StepsNext : Component

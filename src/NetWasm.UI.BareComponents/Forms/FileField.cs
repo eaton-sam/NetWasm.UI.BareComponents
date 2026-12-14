@@ -111,8 +111,8 @@ internal sealed class FileFieldState
 
     /// <summary>
     /// Merges newly picked/dropped files into the held list. Single mode replaces the list
-    /// with the first incoming file (an empty incoming list — a cancelled picker — keeps the
-    /// current list). Multiple mode appends, skipping files whose dedupe key
+    /// with the first incoming file (an empty incoming list, as when the picker is
+    /// cancelled, keeps the current list). Multiple mode appends, skipping files whose dedupe key
     /// (<see cref="KeyFor"/>) is already held; when every incoming file is a duplicate it
     /// returns <paramref name="existing"/> itself, so the user-change path sees an unchanged
     /// list and fires no files-change callback.
@@ -182,7 +182,7 @@ internal sealed class FileFieldState
     /// Reads the files an event carries. On the pinned NwUi 0.21.0 there is no
     /// <c>DomEvent.Files</c> (upstream carries it unreleased, with <see cref="BrowserFile"/>),
     /// so this returns empty and the input/drop handlers are inert until the framework ships
-    /// it — the one-line wiring point is here:
+    /// it: the one-line wiring point is here:
     /// <c>return e.Files;</c> once available. Files still flow through
     /// <see cref="HandleFiles"/> in tests and through the root's default/controlled list.
     /// </summary>
@@ -221,8 +221,8 @@ internal static class FileFieldData
 /// <summary>
 /// A file picker with drag-and-drop and a file list (modeled on Kobalte's
 /// <c>FileField.Root</c>): a <c>&lt;div role="group"&gt;</c> that provides the state its
-/// parts share — a <see cref="FormControlState"/> (input id, required/disabled flags,
-/// description/error registration) plus the ownable file list — and renders
+/// parts share (a <see cref="FormControlState"/> with input id, required/disabled flags
+/// and description/error registration, plus the ownable file list) and renders
 /// <see cref="FileFieldLabel"/>, <see cref="FileFieldInput"/>, <see cref="FileFieldTrigger"/>,
 /// <see cref="FileFieldDropZone"/>, <see cref="FileFieldList"/>/
 /// <see cref="FileFieldItem"/>, <see cref="FileFieldClear"/>,
@@ -254,7 +254,7 @@ internal static class FileFieldData
 /// still wins through the splat, as usual.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the root is
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the root is
 /// always a <c>&lt;div&gt;</c> and the input always a native <c>&lt;input type="file"&gt;</c>.
 /// There is no accept/size validation and no rejected-file list (validation is the caller's;
 /// <see cref="Accept"/> is passed to the picker as a hint), no per-item preview/delete parts
@@ -266,7 +266,7 @@ internal static class FileFieldData
 /// follows the library convention (<see cref="OnFilesChange"/>). Most importantly, on the
 /// pinned NwUi 0.21.0 events carry no files (<c>DomEvent.Files</c> and the framework's
 /// <see cref="BrowserFile"/> are upstream-unreleased; this library ships a mirroring
-/// <see cref="BrowserFile"/> shim — see its remarks), so the input/drop handlers cannot yet
+/// <see cref="BrowserFile"/> shim; see its remarks), so the input/drop handlers cannot yet
 /// read a browser pick: they call the same state path with what the event carries (empty on
 /// 0.21) and the documented one-line wiring point is
 /// <see cref="FileFieldState.ReadEventFiles"/>. A part used outside a <see cref="FileField"/>
@@ -294,7 +294,7 @@ public sealed class FileField : Component
     /// <summary>The initial file list when uncontrolled (<see cref="Files"/> is null). Defaults to empty.</summary>
     public IReadOnlyList<BrowserFile>? DefaultFiles { get; set; }
 
-    /// <summary>Called with the new file list on user picks, drops and clears only — never when the caller writes <see cref="Files"/>.</summary>
+    /// <summary>Called with the new file list on user picks, drops and clears only; never when the caller writes <see cref="Files"/>.</summary>
     public Action<IReadOnlyList<BrowserFile>>? OnFilesChange { get; set; }
 
     /// <summary>Whether the field is disabled. Publishes <c>data-disabled</c> on the root and every part, disables the input, trigger and clear button, and blocks picks, drops and clears.</summary>
@@ -306,7 +306,7 @@ public sealed class FileField : Component
     /// <summary>Whether several files may be held at once (the input's <c>multiple</c>). False (the default) keeps only the first picked/dropped file. Read once at build (a plain prop).</summary>
     public bool Multiple { get; set; }
 
-    /// <summary>The input's <c>accept</c> hint for the picker (for example <c>"image/*"</c> or <c>".pdf,.png"</c>). Null publishes no <c>accept</c>. This is a hint only — files are not validated against it.</summary>
+    /// <summary>The input's <c>accept</c> hint for the picker (for example <c>"image/*"</c> or <c>".pdf,.png"</c>). Null publishes no <c>accept</c>. This is a hint only; files are not validated against it.</summary>
     public string? Accept { get; set; }
 
     /// <summary>The input's <c>name</c>, used when submitting an HTML form; published only while files are held (see the class remarks on clearing). Null publishes no <c>name</c>.</summary>
@@ -426,7 +426,7 @@ public sealed class FileFieldError : Component
 /// files through the user-change path. The input is visually hidden with the functional
 /// inline style (see <see cref="SwitchState.VisuallyHiddenStyle"/>), out of the tab order
 /// (<c>tabindex="-1"</c>) and hidden from assistive technology (<c>aria-hidden="true"</c>),
-/// so AT users meet only the trigger or the drop zone as the intended controls — keyboard
+/// so AT users meet only the trigger or the drop zone as the intended controls; keyboard
 /// users reach the picker through those parts too, so keep at least one of them in the
 /// normal tab order when composing a field.
 /// (Kobalte's hidden file input stays tabbable; taking it out of the tab order here is a
@@ -442,7 +442,7 @@ public sealed class FileFieldError : Component
 /// <c>name</c> attribute wins over the gated one below.
 /// <para>
 /// The native picker's value cannot be reset on NwUi 0.21.0, so clearing the file list
-/// cannot empty this input's own selection — a form would still submit the picked file.
+/// cannot empty this input's own selection: a form would still submit the picked file.
 /// The input's <c>name</c> is therefore published only while the list is non-empty
 /// (<c>state.CurrentFiles().Count &gt; 0 ? state.Name : null</c>): after a clear the input
 /// has no <c>name</c> and stops contributing to form submission (unless the caller splats
@@ -530,7 +530,7 @@ public sealed class FileFieldTrigger : Component
 /// <c>PreventDefault</c> listener flag on dragenter/dragover/drop, because the pinned NwUi
 /// 0.21.0 has no files-only <c>PreventDefaultFiles</c> flag (upstream carries it unreleased);
 /// the drop itself reads files through <see cref="FileFieldState.ReadEventFiles"/> (empty on
-/// 0.21 — see <see cref="FileField"/>). There is no <c>aria-label="dropzone"</c> (Kobalte
+/// 0.21; see <see cref="FileField"/>). There is no <c>aria-label="dropzone"</c> (Kobalte
 /// hard-codes one): give the zone its accessible name through its content or a caller
 /// <c>aria-label</c> attribute. When the zone wraps a <see cref="FileFieldTrigger"/>, both
 /// open the picker (Kobalte stop-propagates); place them side by side to avoid a double open
@@ -602,7 +602,7 @@ public sealed class FileFieldDropZone : Component
 
 /// <summary>
 /// The list of held files: a <c>&lt;ul&gt;</c> rendering one <see cref="FileFieldItem"/> per
-/// held file, keyed by the file's dedupe key (name+size+last-modified — see
+/// held file, keyed by the file's dedupe key (name+size+last-modified; see
 /// <see cref="FileFieldState.KeyFor"/>), following the root's file list reactively. The
 /// <see cref="Item"/> slot is forwarded to every item. Must be used inside a
 /// <see cref="FileField"/> (using it outside throws the context error).
@@ -643,7 +643,7 @@ public sealed class FileFieldList : Component
 
 /// <summary>
 /// One held file: an <c>&lt;li&gt;</c> whose content is the <see cref="Item"/> slot rendered
-/// for its <see cref="File"/>, or — without a slot — the file's name
+/// for its <see cref="File"/>, or (without a slot) the file's name
 /// (<c>data-slot="file-field-item-name"</c>) and human-readable size
 /// (<c>data-slot="file-field-item-size"</c>, see <see cref="FileFieldState.FormatSize"/>).
 /// Normally rendered by <see cref="FileFieldList"/>, which sets <see cref="File"/>; used
@@ -702,7 +702,7 @@ public sealed class FileFieldItem : Component
 /// <remarks>
 /// A component builds exactly one root node, so the button sits in a bare wrapper
 /// <c>&lt;span&gt;</c> (no slot, no attributes of its own) that is always present; the button
-/// — the part consumers style — appears and leaves with the file list. The caller's
+/// (the part consumers style) appears and leaves with the file list. The caller's
 /// attributes land on the button.
 /// </remarks>
 public sealed class FileFieldClear : Component

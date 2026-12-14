@@ -134,7 +134,7 @@ internal sealed class CheckboxState
     /// <summary>
     /// The indeterminate value for the input's DOM property binding (tracked): the flag, plus
     /// the sync counter, because a native click clears the DOM <c>indeterminate</c> property
-    /// while the flag (a prop) does not change — re-running the binding from the counter puts
+    /// while the flag (a prop) does not change; re-running the binding from the counter puts
     /// the flag back, as Kobalte's effect keyed on <c>[indeterminate, checked]</c> does.
     /// </summary>
     public bool DisplayIndeterminate()
@@ -149,7 +149,7 @@ internal sealed class CheckboxState
     /// The user-change path shared by the control part (click / Space) and the native input
     /// (through <see cref="HandleChange"/>): ignored while disabled, otherwise flips the
     /// uncontrolled signal and fires <see cref="OnCheckedChange"/> through
-    /// <see cref="Internal.Controllable{T}.Set(T, Action{T})"/> — or, inside a group, updates the
+    /// <see cref="Internal.Controllable{T}.Set(T, Action{T})"/>, or, inside a group, updates the
     /// group's value list (and fires the group's callback) through
     /// <see cref="CheckboxGroupState.SetChecked(string, bool, Action{bool})"/> /
     /// <see cref="CheckboxGroupState.SetAllChecked(bool)"/>. Always bumps the sync counter
@@ -181,8 +181,8 @@ internal sealed class CheckboxState
 
     /// <summary>
     /// The user-change path for the native input's <c>change</c> event: ignored while disabled,
-    /// otherwise takes the input's new checked state (the browser — or a label click activating
-    /// the input — has already flipped it) through the same user path as <see cref="Toggle"/>.
+    /// otherwise takes the input's new checked state (the browser, or a label click activating
+    /// the input, has already flipped it) through the same user path as <see cref="Toggle"/>.
     /// </summary>
     /// <param name="value">The input's checked state after the user's click.</param>
     public void HandleChange(bool value)
@@ -246,9 +246,10 @@ internal static class CheckboxData
 
 /// <summary>
 /// A checkbox with shared field wiring (modeled on Kobalte's <c>Checkbox.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share — a
-/// <see cref="FormControlState"/> (input id, flags, description/error registration) plus the
-/// ownable checked state — and renders <see cref="CheckboxInput"/>, <see cref="CheckboxControl"/>
+/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share (a
+/// <see cref="FormControlState"/> with input id, flags and description/error registration,
+/// plus the ownable checked state) and renders <see cref="CheckboxInput"/>,
+/// <see cref="CheckboxControl"/>
 /// (usually wrapping <see cref="CheckboxIndicator"/>), <see cref="CheckboxLabel"/>,
 /// <see cref="CheckboxDescription"/> and <see cref="CheckboxError"/> around it.
 /// </summary>
@@ -281,11 +282,11 @@ internal static class CheckboxData
 /// indeterminate when some but not all are, and it submits nothing.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the root is
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the root is
 /// always a <c>&lt;div&gt;</c>, the control always a <c>&lt;div&gt;</c>, the indicator always a
 /// <c>&lt;div&gt;</c>. There is no <c>validationState</c> enum or <c>Form</c> error distribution
 /// yet (<see cref="Invalid"/> is a <see cref="Prop{T}"/> bool, so no <c>data-valid</c> is
-/// published — see <see cref="FormControlState"/>), no <c>readOnly</c> (a read-only checkbox is
+/// published; see <see cref="FormControlState"/>), no <c>readOnly</c> (a read-only checkbox is
 /// a disabled-looking one; use <see cref="Disabled"/>), the error part is named <see cref="CheckboxError"/>
 /// (Kobalte's <c>ErrorMessage</c>, matching <see cref="FormControlError"/>), the checked
 /// callback follows the library convention (<see cref="OnCheckedChange"/>, not Kobalte's
@@ -316,7 +317,7 @@ public sealed class Checkbox : Component
     /// <summary>The initial checked state when uncontrolled (<see cref="Checked"/> is null). Defaults to unchecked. Ignored inside a <see cref="CheckboxGroup"/> when the checkbox has a <see cref="Value"/>.</summary>
     public bool DefaultChecked { get; set; }
 
-    /// <summary>Called with the new checked state on user changes only — never when the caller writes <see cref="Checked"/>. Inside a group it is called with the item's new membership state, after the group's <see cref="CheckboxGroup.OnValueChange"/>.</summary>
+    /// <summary>Called with the new checked state on user changes only; never when the caller writes <see cref="Checked"/>. Inside a group it is called with the item's new membership state, after the group's <see cref="CheckboxGroup.OnValueChange"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnCheckedChange</c> (see <c>AGENTS.md</c>).
@@ -402,7 +403,7 @@ public sealed class Checkbox : Component
 /// <summary>
 /// The native <c>&lt;input type="checkbox"&gt;</c> of a <see cref="Checkbox"/>: id, <c>name</c>,
 /// form <c>value</c>, the <c>checked</c> and <c>indeterminate</c> DOM properties (both bound,
-/// never attributes — <c>indeterminate</c> has no attribute form),
+/// never attributes (<c>indeterminate</c> has no attribute form),
 /// <c>disabled</c>/<c>required</c> and <c>aria-invalid</c>/<c>aria-required</c>/
 /// <c>aria-disabled</c>/<c>aria-describedby</c> all follow the root's flags reactively, and a
 /// native <c>change</c> (a click on the input, Space while focused, or a label click
@@ -420,11 +421,11 @@ public sealed class Checkbox : Component
 /// go through the caller's attributes, splatted after the component's own, so a caller
 /// attribute wins over the component's. Input visibility policy: this input <em>is</em> the
 /// widget, so the library does not visually hide it (no CSS ships here, and no hiding style
-/// is applied) — it stays visible by default; consumers hide it with their own CSS (for
+/// is applied); it stays visible by default; consumers hide it with their own CSS (for
 /// example a visually-hidden class) and style <see cref="CheckboxControl"/> instead, as the
-/// demo does. (Carrier inputs that only submit a form value — <see cref="SwitchInput"/>, the
-/// OTP hidden input, the Rating and NumberField hidden inputs and
-/// <see cref="FileFieldInput"/> — are the opposite: functionally visually hidden by the
+/// demo does. (Carrier inputs that only submit a form value, such as <see cref="SwitchInput"/>,
+/// the OTP hidden input, the Rating and NumberField hidden inputs and
+/// <see cref="FileFieldInput"/>, are the opposite: functionally visually hidden by the
 /// library. The same visible-by-default policy applies to
 /// <see cref="RadioGroupItemInput"/>.)
 /// </remarks>
@@ -469,7 +470,7 @@ public sealed class CheckboxInput : Component
 /// </summary>
 /// <remarks>
 /// The control itself is not tabbable (no <c>tabindex</c>): the native input is. A caller
-/// <c>tabindex</c> attribute would make the div focusable in addition — do not add one.
+/// <c>tabindex</c> attribute would make the div focusable in addition; do not add one.
 /// </remarks>
 public sealed class CheckboxControl : Component
 {
@@ -504,14 +505,14 @@ public sealed class CheckboxControl : Component
 /// <summary>
 /// The visual indicator rendered only while the checkbox is checked or indeterminate (or
 /// while <see cref="ForceMount"/> is set): a <c>&lt;div&gt;</c> with id
-/// <c>&lt;id&gt;-indicator</c> publishing the check-state triple, for a check mark or dash —
+/// <c>&lt;id&gt;-indicator</c> publishing the check-state triple, for a check mark or dash,
 /// or as a wrapper around an icon. Must be used inside a <see cref="Checkbox"/> (using it
 /// outside throws the context error).
 /// </summary>
 /// <remarks>
 /// A component builds exactly one root node, so the indicator sits in a bare wrapper
 /// <c>&lt;span&gt;</c> (no slot, no attributes of its own) that is always present; the
-/// indicator — the part consumers style — appears and leaves with the check state. The
+/// indicator (the part consumers style) appears and leaves with the check state. The
 /// caller's attributes land on the indicator. Deviation from Kobalte: there is no exit
 /// animation hold before the indicator leaves (Kobalte keeps it mounted for its exit
 /// transition); it leaves at once when the state does.

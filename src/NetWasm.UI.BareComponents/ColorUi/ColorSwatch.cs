@@ -10,7 +10,7 @@ namespace NetWasm.UI.BareComponents;
 /// A span that presents one color (modeled on Kobalte's <c>ColorSwatch.Root</c>): it
 /// publishes the color as <c>data-color</c> (hex) and, while the color is translucent,
 /// <c>data-alpha</c>, plus the two CSS custom properties a design system styles a
-/// swatch from — <c>--nwui-color</c> (the CSS string) and <c>--nwui-color-alpha</c> —
+/// swatch from: <c>--nwui-color</c> (the CSS string) and <c>--nwui-color-alpha</c>,
 /// through a functional inline style, exactly like the slider's position variables. No
 /// visual property beyond those custom properties is set (in particular no
 /// <c>background-color</c>), so the swatch's look stays entirely the consumer's CSS;
@@ -27,17 +27,17 @@ namespace NetWasm.UI.BareComponents;
 /// plain value works too through the implicit conversion.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the
 /// swatch is always a <c>&lt;span&gt;</c>; the accessible name is the color's CSS string
 /// (<c>"Transparent"</c> while the alpha is 0 or no color is given) instead of Kobalte's
-/// Intl color name (<c>"vibrant Red"</c>), because there is no Intl/color-name data here —
+/// Intl color name (<c>"vibrant Red"</c>), because there is no Intl/color-name data here;
 /// the swatch publishes <c>role="img"</c> with that default <c>aria-label</c>, and a caller
 /// <c>aria-label</c> attribute still wins over it (for example <c>aria-label="Brand red"</c>),
 /// as does surrounding text naming the color; no
-/// <c>background-color</c>/<c>forced-color-adjust</c> inline style — only the custom
-/// properties above; and inside a <see cref="ColorSwatchPickerItem"/> a swatch with no
+/// <c>background-color</c>/<c>forced-color-adjust</c> inline style; only the custom
+/// properties above, and inside a <see cref="ColorSwatchPickerItem"/> a swatch with no
 /// <see cref="Color"/> of its own inherits the item's color (Kobalte's nested-swatch
-/// pattern — an explicit <see cref="Color"/> always wins). Caller attributes are splatted
+/// pattern: an explicit <see cref="Color"/> always wins). Caller attributes are splatted
 /// after the component's own, so a caller <c>style</c> joins the custom properties
 /// instead of replacing them.
 /// </para>

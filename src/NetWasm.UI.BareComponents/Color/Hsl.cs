@@ -69,7 +69,7 @@ public readonly struct Hsl : IEquatable<Hsl>
             alpha);
     }
 
-    /// <summary>The CSS form <c>hsl(h, s%, l%)</c> with whole-number components (rounded, ASCII digits — no culture). This is the form <see cref="ColorValue.TryParse(string?, out ColorValue)"/> reads back (without alpha).</summary>
+    /// <summary>The CSS form <c>hsl(h, s%, l%)</c> with whole-number components (rounded, ASCII digits, no culture). This is the form <see cref="ColorValue.TryParse(string?, out ColorValue)"/> reads back (without alpha).</summary>
     /// <returns>The <c>hsl(...)</c> text.</returns>
     public override string ToString() =>
         "hsl(" + ColorValue.FormatInt(ColorValue.RoundToInt(Hue)) + ", "

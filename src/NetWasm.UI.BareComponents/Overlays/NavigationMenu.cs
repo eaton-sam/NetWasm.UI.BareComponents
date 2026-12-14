@@ -48,10 +48,10 @@ internal sealed class NavigationMenuEntry
 
     /// <summary>
     /// Builds this item's content panel (set by <see cref="NavigationMenuContent"/> while it
-    /// builds): invoked where the panel renders — inline in the item, or by the shared
-    /// <see cref="NavigationMenuViewport"/> while one is present — so each rendering builds a
-    /// fresh panel with fresh content, exactly like an inline re-opening. Null for an item with
-    /// no content part.
+    /// builds): invoked where the panel renders (inline in the item, or by the shared
+    /// <see cref="NavigationMenuViewport"/> while one is present), so each rendering builds a
+    /// fresh panel with fresh content, exactly like an inline re-opening. Null for an item
+    /// with no content part.
     /// </summary>
     public Func<Node>? PanelFactory { get; set; }
 }
@@ -88,7 +88,7 @@ internal sealed class NavigationMenuItemState
 /// item registry (in build order) and the roving trigger tab stop. Hover intent: resting the
 /// pointer on a trigger schedules its item to open after <see cref="OpenDelay"/>; leaving the
 /// trigger or the content schedules a close after <see cref="CloseDelay"/>; entering the
-/// content (or another trigger) cancels a pending close. Only one item is open at a time —
+/// content (or another trigger) cancels a pending close. Only one item is open at a time;
 /// opening one closes the previous. Escape closes the open item and returns focus to its
 /// trigger; the orientation's arrow keys (plus Home/End) move between triggers with roving
 /// tabindex, switching the open item while one is open. Internal: callers talk to the parts
@@ -239,7 +239,7 @@ internal sealed class NavigationMenuState
     /// viewport and indicator styles read: the trigger's left/top/width/height relative to the
     /// root element, clamped to the viewport (<see cref="Viewport"/>), plus the panel's
     /// width/height. A no-op while nothing is open or the rects cannot be read. Call from an
-    /// event handler, a timer, <c>OnMount</c> or a resize callback — never while building or
+    /// event handler, a timer, <c>OnMount</c> or a resize callback; never while building or
     /// inside a reactive lambda (the same rule as <see cref="Element.GetRect"/>).
     /// </summary>
     public void MeasureActiveTrigger()
@@ -301,7 +301,7 @@ internal sealed class NavigationMenuState
 
     /// <summary>
     /// The viewport's functional style (tracked): the active trigger's geometry and the panel
-    /// size as CSS custom properties — <c>--nwui-navigation-menu-viewport-left/-top/-width/-height</c>
+    /// size as CSS custom properties: <c>--nwui-navigation-menu-viewport-left/-top/-width/-height</c>
     /// for the trigger (relative to the root, clamped to the viewport) and
     /// <c>…-content-width/-content-height</c> for the panel. Positioning from these values is
     /// functional (it tracks the active trigger), not visual styling; the consumer's CSS places
@@ -320,10 +320,11 @@ internal sealed class NavigationMenuState
     }
 
     /// <summary>
-    /// The indicator's functional style (tracked): the same trigger geometry as CSS custom
-    /// properties — under the <c>--nwui-navigation-menu-indicator-*</c> prefix and, as aliases so
-    /// one consumer rule can drive both parts, the <c>--nwui-navigation-menu-viewport-*</c> names
-    /// (<c>-left/-top/-width/-height</c>). Empty until the first measure.
+    /// The indicator's functional style (tracked), publishing the same trigger geometry as
+    /// CSS custom properties: under the <c>--nwui-navigation-menu-indicator-*</c> prefix and,
+    /// as aliases so one consumer rule can drive both parts, the
+    /// <c>--nwui-navigation-menu-viewport-*</c> names (<c>-left/-top/-width/-height</c>).
+    /// Empty until the first measure.
     /// </summary>
     public string IndicatorStyleText()
     {
@@ -437,8 +438,8 @@ internal sealed class NavigationMenuState
         openValue.Value = value;
         onValueChange?.Invoke(value);
         // No measure here: the root's effect schedules one on mount after the new panel is
-        // built (measuring inside this write's flush — e.g. the ArrowDown open key, which
-        // focuses the panel on the next tick — flushes reentrantly and can corrupt the batch).
+        // built (measuring inside this write's flush, e.g. for the ArrowDown open key, which
+        // focuses the panel on the next tick, flushes reentrantly and can corrupt the batch).
     }
 
     /// <summary>The pointer entered <paramref name="entry"/>'s trigger: cancel a pending close and schedule the delayed open (touch is filtered by the caller).</summary>
@@ -579,7 +580,7 @@ internal sealed class NavigationMenuState
 
     /// <summary>
     /// Moves focus (and the tab stop) from <paramref name="from"/>'s trigger for
-    /// <paramref name="key"/> — the orientation's arrows and Home/End — wrapping and skipping
+    /// <paramref name="key"/>: the orientation's arrows and Home/End, wrapping and skipping
     /// link-only items and disabled triggers. While an item is open the move also opens the
     /// target item (closing the previous one); with none open it only moves focus.
     /// </summary>
@@ -674,15 +675,15 @@ internal sealed class NavigationMenuState
 /// <summary>
 /// The root of a navigation menu (modeled on Kobalte's <c>NavigationMenu.Root</c>, which is a
 /// menubar under a <c>&lt;nav&gt;</c>): a <c>&lt;nav aria-label="Main"&gt;</c> providing the state
-/// its parts share — the open item's value, the hover intent delays and timers, the item
-/// registry and the roving trigger tab stop — and rendering a <see cref="NavigationMenuList"/>
+/// its parts share (the open item's value, the hover intent delays and timers, the item
+/// registry and the roving trigger tab stop) and rendering a <see cref="NavigationMenuList"/>
 /// of <see cref="NavigationMenuItem"/>s around it. One item is open at a time: resting the
 /// pointer on a trigger opens its item after <see cref="OpenDelay"/>, leaving the trigger and
 /// content closes the menu after <see cref="CloseDelay"/> (moving into the content cancels the
 /// pending close), clicking a trigger toggles its item at once, and a press outside the
 /// navigation menu closes it. Escape closes the open item and returns focus to its trigger;
 /// the orientation's arrow keys (plus Home/End) move focus between triggers with roving
-/// tabindex — wrapping, skipping disabled triggers and link-only items — switching the open
+/// tabindex (wrapping, skipping disabled triggers and link-only items), switching the open
 /// item while one is open, including from inside the open content. The orientation's open key
 /// (ArrowDown, or ArrowRight when vertical) opens the focused trigger's item and focuses its
 /// first link.
@@ -705,21 +706,21 @@ internal sealed class NavigationMenuState
 /// <para>
 /// Deviations from Kobalte: the content panel is a plain <c>&lt;div&gt;</c> rendered only while
 /// its item is open (at once removed on close, so its <c>data-state</c> reads <c>"open"</c>
-/// whenever it is present; the closed state is published on the item and trigger instead) —
-/// the <c>NwUi.Primitives.Popover</c> primitive does not fit, because it keeps closed content
+/// whenever it is present; the closed state is published on the item and trigger instead).
+/// The <c>NwUi.Primitives.Popover</c> primitive does not fit, because it keeps closed content
 /// mounted in the top layer anchored to a single trigger and toggles/Escape-dismisses through
 /// its own stack, which fights the one-open-value hover model with several triggers; placement
 /// is therefore the consumer's CSS. Two placements share the one panel: with a
 /// <see cref="NavigationMenuViewport"/> in the menu, the open item's panel renders in the
 /// shared viewport at the root (positioned under the active trigger from the CSS custom
-/// properties the viewport publishes — see <see cref="NavigationMenuViewport"/>); without one,
+/// properties the viewport publishes; see <see cref="NavigationMenuViewport"/>); without one,
 /// it renders inline inside its item (e.g. an absolutely positioned
 /// <c>&lt;li class="relative"&gt;</c>). <see cref="NavigationMenuIndicator"/> works in both
 /// modes. There is no animated viewport resizing/moving between panels and no exit animation
 /// (the variables for the panel's size are published for a consumer to animate from, but the
 /// panel itself leaves at once on switch/close, as Kobalte's does not). Kobalte's <c>Menu</c>,
 /// <c>Portal</c>, submenu and checkbox/radio/group item parts
-/// are not provided — an item's content holds <see cref="NavigationMenuLink"/>s and plain
+/// are not provided: an item's content holds <see cref="NavigationMenuLink"/>s and plain
 /// markup. There is no <c>autoFocusMenu</c>, <c>forceMount</c>, <c>delayDuration</c> naming
 /// (here: <see cref="OpenDelay"/>/<see cref="CloseDelay"/>, in milliseconds, read when the root
 /// builds), <c>skipDelayDuration</c> warm-up window (hovering another trigger while open still
@@ -738,7 +739,7 @@ public sealed class NavigationMenu : Component
     /// <summary>The initially open item's value when <see cref="Value"/> is not set. Null (the default) opens nothing.</summary>
     public string? DefaultValue { get; set; }
 
-    /// <summary>Called with the new open item value when the user opens or closes an item (null when the menu closes) — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new open item value when the user opens or closes an item (null when the menu closes); never when the caller writes <see cref="Value"/>.</summary>
     public Action<string?>? OnValueChange { get; set; }
 
     /// <summary>The axis the triggers align with: <c>"horizontal"</c> (the default) or <c>"vertical"</c>, published as <c>data-orientation</c> on the root and <c>aria-orientation</c> on the list, and selecting the roving arrow keys. Any other value counts as horizontal.</summary>
@@ -827,7 +828,7 @@ public sealed class NavigationMenuList : Component
 /// used inside a <see cref="NavigationMenu"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviation from Kobalte: Kobalte has no standalone item part carrying a value like this —
+/// Deviation from Kobalte: Kobalte has no standalone item part carrying a value like this:
 /// its <c>Menu</c> carries the value and its <c>Item</c> is a link inside the content. Here the
 /// <c>&lt;li&gt;</c> is the unit the root's open value names (one open item at a time), and the
 /// links inside its content are <see cref="NavigationMenuLink"/>s. An empty <see cref="Value"/>
@@ -943,7 +944,7 @@ public sealed class NavigationMenuTrigger : Component
 /// Where the panel renders is decided by presence, not by this part: while a
 /// <see cref="NavigationMenuViewport"/> is present in the same <see cref="NavigationMenu"/>,
 /// the panel renders there (the viewport renders the open item's panel in place of the
-/// per-item one — see <see cref="NavigationMenuViewport"/>), and consumer CSS places the
+/// per-item one; see <see cref="NavigationMenuViewport"/>), and consumer CSS places the
 /// viewport, not the panel. With no viewport in the menu the panel renders inline inside its
 /// item, as before, and consumer CSS positions it there (e.g. an absolutely positioned panel
 /// in a <c>relative</c> item). The rule is presence-based and tracked: adding or removing a
@@ -955,7 +956,7 @@ public sealed class NavigationMenuTrigger : Component
 /// so each rendering builds a fresh panel with fresh content (a re-opened item's links are
 /// rebuilt, in both modes). A component builds exactly one root node, so the inline branch sits
 /// inside a bare <c>&lt;span&gt;</c> wrapper (no attributes of its own) that is always present;
-/// the panel — the part consumers style — appears and leaves with the open state.
+/// the panel (the part consumers style) appears and leaves with the open state.
 /// </para>
 /// </remarks>
 public sealed class NavigationMenuContent : Component
@@ -1031,7 +1032,7 @@ public sealed class NavigationMenuContent : Component
 /// <c>data-value</c> (the open item's value; absent while closed) and <c>data-orientation</c>.
 /// Must be used inside a <see cref="NavigationMenu"/> (using it outside throws the context
 /// error). Place it after the <see cref="NavigationMenuList"/> (the usual Kobalte order); it
-/// also works before it — registration is tracked either way.
+/// also works before it; registration is tracked either way.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -1052,12 +1053,12 @@ public sealed class NavigationMenuContent : Component
 /// Deviations from Kobalte: its viewport is a Popper-positioned dismissable layer that stays
 /// mounted through its exit animation and publishes the active menu's size for a resizing
 /// animation; here placement is consumer CSS from the published variables (no Popper, no
-/// top-layer rendering — the viewport renders in place inside the root, so the root's
+/// top-layer rendering: the viewport renders in place inside the root, so the root's
 /// outside-press dismissal covers it), and a closed viewport hides at once with no exit
 /// animation (the open panel likewise leaves at once, as inline content always has). There is
 /// no <c>forceMount</c> or outside-interaction callback prop: the one-open-value state machine
 /// and Escape handling (on the panel itself) are unchanged. With no viewport in the menu,
-/// contents render inline — see <see cref="NavigationMenuContent"/>.
+/// contents render inline; see <see cref="NavigationMenuContent"/>.
 /// </para>
 /// </remarks>
 public sealed class NavigationMenuViewport : Component
@@ -1097,16 +1098,16 @@ public sealed class NavigationMenuViewport : Component
 /// decorative <c>&lt;div aria-hidden="true"&gt;</c> at the root, <c>hidden</c> while closed and
 /// publishing <c>data-state="open"|"closed"</c>, the expanded pair and <c>data-value</c> (the
 /// open item's value; absent while closed). Its <c>style</c> carries the same measured trigger
-/// geometry as the <see cref="NavigationMenuViewport"/> — as
+/// geometry as the <see cref="NavigationMenuViewport"/>, as
 /// <c>--nwui-navigation-menu-indicator-left/-top/-width/-height</c> and, as aliases with the
-/// same values, the <c>--nwui-navigation-menu-viewport-*</c> names — so consumer CSS can draw
+/// same values, the <c>--nwui-navigation-menu-viewport-*</c> names, so consumer CSS can draw
 /// the arrow or underline under the active trigger (e.g. <c>left:var(--nwui-navigation-menu-indicator-left); width:var(--nwui-navigation-menu-indicator-width)</c>).
 /// That positioning is functional (it tracks the active trigger), not visual styling; the
 /// caller supplies the marker's look through its attributes and content. Must be used inside a
 /// <see cref="NavigationMenu"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviation from Kobalte: there is no separate indicator part — its <c>Arrow</c> is a
+/// Deviation from Kobalte: there is no separate indicator part; its <c>Arrow</c> is a
 /// Popper arrow rendered inside the viewport, offset toward the trigger's centre by transform.
 /// Here the indicator is its own part at the root (so it works with or without a viewport),
 /// positioned purely by the published variables; consumer CSS centres the arrow head within the
@@ -1115,7 +1116,7 @@ public sealed class NavigationMenuViewport : Component
 /// </remarks>
 public sealed class NavigationMenuIndicator : Component
 {
-    /// <summary>The marker's content (typically empty — consumer CSS draws the arrow — or an icon).</summary>
+    /// <summary>The marker's content (typically empty; consumer CSS draws the arrow, or an icon).</summary>
     public Slot? ChildContent { get; set; }
 
     protected override Node Build()
@@ -1147,7 +1148,7 @@ public sealed class NavigationMenuIndicator : Component
 /// <see cref="NavigationMenuItem"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviation from Kobalte: there is no separate link-trigger part — a link-only item is just an
+/// Deviation from Kobalte: there is no separate link-trigger part: a link-only item is just an
 /// item holding one of these, and activating it navigates (the browser leaves the page) rather
 /// than opening a panel.
 /// </remarks>

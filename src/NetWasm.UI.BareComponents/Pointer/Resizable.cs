@@ -312,9 +312,9 @@ internal sealed class ResizableState
     /// <summary>
     /// The user-resize path for one panel: an auto-sized panel first materializes its current share
     /// silently (no callback), then the new size goes through
-    /// <see cref="Internal.Controllable{T}.Set(T, Action{T})"/> — so a controlled panel is never
-    /// written by the library (only <see cref="ResizablePanelEntry.OnSizeChange"/> fires), while an
-    /// uncontrolled panel updates and reports. Unchanged sizes fire nothing.
+    /// <see cref="Internal.Controllable{T}.Set(T, Action{T})"/>, so a controlled panel is never
+    /// written by the library (only <see cref="ResizablePanelEntry.OnSizeChange"/> fires), while
+    /// an uncontrolled panel updates and reports. Unchanged sizes fire nothing.
     /// </summary>
     /// <param name="entry">The panel.</param>
     /// <param name="size">The requested size percent.</param>
@@ -450,7 +450,7 @@ internal sealed class ResizableState
 
     /// <summary>
     /// Toggles collapse on the handle's collapsible neighbour (the preceding panel when collapsible,
-    /// else the following — Kobalte's Enter rule): a collapsed panel expands to its minimum, an
+    /// else the following, Kobalte's Enter rule): a collapsed panel expands to its minimum, an
     /// expanded one collapses to its collapsed size, the neighbour absorbing the difference
     /// (clamped by its maximum). No-op without a collapsible neighbour or a pair.
     /// </summary>
@@ -492,8 +492,8 @@ internal sealed class ResizableState
     /// <summary>
     /// A pointerdown on <paramref name="handle"/>: ignored for a non-primary button or without a
     /// measurable root; otherwise starts the drag (the pair's current sizes and the root rect are
-    /// snapshotted) and marks the handle — and the root, through <see cref="IsAnyDragging"/> —
-    /// dragging.
+    /// snapshotted) and marks the handle, and the root, through <see cref="IsAnyDragging"/>
+    /// as dragging.
     /// </summary>
     /// <param name="handle">The handle.</param>
     /// <param name="e">The pointerdown event.</param>
@@ -529,7 +529,7 @@ internal sealed class ResizableState
         ResizePair(dragLeft, dragRight, dragStartLeft + delta, dragStartLeft, dragStartRight);
     }
 
-    /// <summary>A window <c>pointerup</c>/<c>pointercancel</c>: ends the drag. Applied sizes stay (a cancel does not roll back — see <see cref="Resizable"/>).</summary>
+    /// <summary>A window <c>pointerup</c>/<c>pointercancel</c>: ends the drag. Applied sizes stay (a cancel does not roll back; see <see cref="Resizable"/>).</summary>
     public void WindowPointerUp()
     {
         if (dragHandle is null) return;
@@ -659,8 +659,8 @@ internal sealed class ResizableState
 
 /// <summary>
 /// The root of a resizable split layout (modeled on Kobalte's <c>Resizable.Root</c>): a
-/// <c>&lt;div&gt;</c> providing the state its parts share — the direction, the panel/handle
-/// registries and the drag gesture — and rendering <see cref="ResizablePanel"/>s separated by
+/// <c>&lt;div&gt;</c> providing the state its parts share (the direction, the panel/handle
+/// registries and the drag gesture) and rendering <see cref="ResizablePanel"/>s separated by
 /// <see cref="ResizableHandle"/>s around it. Each panel publishes its percent size as the
 /// <c>--nwui-panel-size</c> CSS custom property (plus <c>data-size</c>), so consumer CSS sets the
 /// layout itself (for example <c>flex: 0 0 var(--nwui-panel-size)</c> in a flex row/column); the
@@ -668,26 +668,27 @@ internal sealed class ResizableState
 /// </summary>
 /// <remarks>
 /// <para>
-/// Sizes are percents (0–100) of the group's size along <see cref="Direction"/> — Kobalte uses
+/// Sizes are percents (0–100) of the group's size along <see cref="Direction"/>; Kobalte uses
 /// fractions (0–1) or pixel strings; the percent units are this port's documented deviation, and
 /// pixel sizes are not ported. A panel with neither a controlled <see cref="ResizablePanel.Size"/>
 /// nor a <see cref="ResizablePanel.DefaultSize"/> takes an equal share of what the explicit panels
 /// leave (recomputed as panels register/unregister); a user resize materializes that share into an
 /// explicit size. Layout is the consumer's: the root publishes <c>data-direction</c> (and its alias
-/// <c>data-orientation</c>) and no <c>display:flex</c> — Kobalte inlines flex styles on the root
+/// <c>data-orientation</c>) and no <c>display:flex</c>; Kobalte inlines flex styles on the root
 /// and <c>flex-basis</c> on panels; the library is unstyled, so consumer CSS (as in the demo) makes
 /// the flex container and reads <c>var(--nwui-panel-size)</c>.
 /// </para>
 /// <para>
 /// Dragging a handle resizes its two adjacent panels (the delta measured against the root's rect
-/// at drag start, applied absolutely from the drag-start sizes with window move/up listeners — no
-/// pointer capture in NwUi 0.21) with the total kept and both neighbours' min/max/collapse
-/// constraints clamping it; the root and handle publish <c>data-dragging</c> while dragging.
+/// at drag start, applied absolutely from the drag-start sizes with window move/up listeners,
+/// with no pointer capture in NwUi 0.21) with the total kept and both neighbours'
+/// min/max/collapse constraints clamping it; the root and handle publish <c>data-dragging</c>
+/// while dragging.
 /// Keyboard on a handle: arrows step by 10%, Shift+arrows and Home/End go to the extremes, and
 /// Enter/Space toggles the collapsible neighbour. Deviations beyond the units/layout above:
 /// Kobalte (via corvu) distributes a resize across <em>all</em> preceding/following panels, with
 /// Alt-key symmetric resizing, intersecting perpendicular handles, global cursor management and the
-/// imperative panel/root resize-collapse-expand APIs and render-prop children — none ported here;
+/// imperative panel/root resize-collapse-expand APIs and render-prop children; none ported here;
 /// only the adjacent pair resizes (the task's model), and removing a panel does not renormalize the
 /// survivors' sizes (Kobalte redistributes). A <c>pointercancel</c> ends the drag keeping the
 /// applied sizes. There is no <c>as</c> polymorphism (library-wide v1 decision). A part used
@@ -731,9 +732,9 @@ public sealed class Resizable : Component
 /// <summary>
 /// One pane of a <see cref="Resizable"/> (Kobalte's <c>Resizable.Panel</c>): a <c>&lt;div&gt;</c>
 /// publishing its percent size as <c>--nwui-panel-size: X%</c> through a functional style (for the
-/// consumer's layout CSS — see <see cref="Resizable"/>) plus <c>data-size</c>, <c>data-collapsed</c>
+/// consumer's layout CSS; see <see cref="Resizable"/>) plus <c>data-size</c>, <c>data-collapsed</c>
 /// while collapsed and <c>data-expanded</c> while collapsible and expanded. Its size is an ownable
-/// triple — <see cref="Size"/>/<see cref="DefaultSize"/>/<see cref="OnSizeChange"/> — in percent;
+/// triple: <see cref="Size"/>/<see cref="DefaultSize"/>/<see cref="OnSizeChange"/>, in percent;
 /// with neither given it takes the equal share of the unspecified panels. Must be used inside a
 /// <see cref="Resizable"/> (using it outside throws the context error).
 /// </summary>
@@ -742,10 +743,11 @@ public sealed class Resizable : Component
 /// <see cref="Resizable"/>); Kobalte's <c>initialSize</c> is <see cref="DefaultSize"/> and there is
 /// no root-level <c>sizes</c>/<c>initialSizes</c> list, no <c>onResize</c>/<c>onCollapse</c>/
 /// <c>onExpand</c> callbacks (the size callback and the published collapsed state cover them), no
-/// <c>collapseThreshold</c> prop (the threshold is fixed — see <see cref="ResizableState.CollapseThreshold"/>),
-/// no render-prop children or imperative resize/collapse/expand methods, and no inline
-/// <c>flex-basis</c>/<c>overflow</c> styles (consumer CSS). A caller <c>style</c> attribute joins
-/// the published custom property through the splat.
+/// <c>collapseThreshold</c> prop (the threshold is fixed; see
+/// <see cref="ResizableState.CollapseThreshold"/>), no render-prop children or imperative
+/// resize/collapse/expand methods, and no inline <c>flex-basis</c>/<c>overflow</c> styles
+/// (consumer CSS). A caller <c>style</c> attribute joins the published custom property
+/// through the splat.
 /// </remarks>
 public sealed class ResizablePanel : Component
 {
@@ -756,8 +758,8 @@ public sealed class ResizablePanel : Component
     public Signal<double>? Size { get; set; }
 
     /// <summary>
-    /// The initial size percent when uncontrolled. Null (the default) — with no <see cref="Size"/>
-    /// either — makes the panel auto-sized: it takes an equal share of what the explicit panels leave.
+    /// The initial size percent when uncontrolled. Null (the default), with no <see cref="Size"/>
+    /// either, makes the panel auto-sized: it takes an equal share of what the explicit panels leave.
     /// </summary>
     public double? DefaultSize { get; set; }
 
@@ -773,7 +775,7 @@ public sealed class ResizablePanel : Component
     /// <summary>The size percent the panel collapses to (default 0). Only meaningful with <see cref="Collapsible"/>.</summary>
     public double? CollapsedSize { get; set; }
 
-    /// <summary>Called with the new size percent on user resizes only — never when the caller writes <see cref="Size"/>, and not for the silent materialization of an auto-sized panel's share.</summary>
+    /// <summary>Called with the new size percent on user resizes only; never when the caller writes <see cref="Size"/>, and not for the silent materialization of an auto-sized panel's share.</summary>
     public Action<double>? OnSizeChange { get; set; }
 
     /// <summary>The panel's content.</summary>

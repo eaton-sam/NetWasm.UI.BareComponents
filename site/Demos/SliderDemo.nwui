@@ -3,7 +3,7 @@
 <section class="bc-slider-demo">
     <div class="bc-slider-demo-block">
         <h3 class="bc-slider-demo-heading">Volume, one thumb</h3>
-        <p class="bc-slider-demo-note">A controlled slider: the page owns the values signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code> — the component never writes a controlled signal itself. Drag the thumb or the track, or focus a thumb and use the arrows (PageUp/PageDown and Shift+arrows step by a tenth of the range, Home/End jump). Try the readout below: @volumeText</p>
+        <p class="bc-slider-demo-note">A controlled slider: the page owns the values signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the component never writes a controlled signal itself. Drag the thumb or the track, or focus a thumb and use the arrows (PageUp/PageDown and Shift+arrows step by a tenth of the range, Home/End jump). Try the readout below: @volumeText</p>
         <Slider @bind-Value="volume" OnValueChange="@ApplyVolume" Name="volume" class="bc-slider">
             <div class="bc-slider-label-row">
                 <SliderLabel class="bc-slider-label">Volume</SliderLabel>

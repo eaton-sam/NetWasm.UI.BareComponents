@@ -127,7 +127,7 @@ public sealed class StylingGuidePage : Component
                 H1(Class("text-3xl font-semibold tracking-tight"), "Styling"),
                 P(
                     Class("max-w-2xl text-sm leading-relaxed text-zinc-600"),
-                    "BareComponents ships zero CSS. Every component renders semantic HTML and publishes the hooks a stylesheet needs — part names, state attributes and a few CSS custom properties — so you can style it with plain CSS, Tailwind's data-* variants or any CSS-in-JS solution.")),
+                    "BareComponents ships zero CSS. Every component renders semantic HTML and publishes the hooks a stylesheet needs (part names, state attributes and a few CSS custom properties), so you can style it with plain CSS, Tailwind's data-* variants or any CSS-in-JS solution.")),
 
             Section(
                 Class("space-y-3"),
@@ -139,13 +139,13 @@ public sealed class StylingGuidePage : Component
                     Class("max-w-3xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-zinc-600"),
                     Li(
                         Html.Code("data-slot=\"<part>\""),
-                        " on every part — for example ",
+                        " on every part, for example ",
                         Html.Code("dialog-content"),
                         ", ",
                         Html.Code("slider-thumb"),
                         " or ",
                         Html.Code("dropdown-menu-item"),
-                        " — so a design system can target parts without depending on the element or on class names."),
+                        ", so a design system can target parts without depending on the element or on class names."),
                     Li(
                         Html.Code("data-*"),
                         " state attributes (",

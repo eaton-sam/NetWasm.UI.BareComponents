@@ -7,7 +7,7 @@ namespace NetWasm.UI.BareComponents;
 /// <summary>
 /// A thin line that groups content in lists and layouts, optionally with content
 /// (for example the word "OR"): a <c>&lt;div role="separator"&gt;</c>. Modeled on Kobalte's
-/// <c>Divider.Root</c>. This is the legacy separator — prefer the newer
+/// <c>Divider.Root</c>. This is the legacy separator; prefer the newer
 /// <see cref="Separator"/> for new code; both are kept, as in Kobalte.
 /// </summary>
 /// <remarks>
@@ -21,7 +21,7 @@ namespace NetWasm.UI.BareComponents;
 /// stretch the line based on the orientation.
 /// </para>
 /// <para>
-/// Deviation from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the
+/// Deviation from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the
 /// divider is always a <c>&lt;div&gt;</c> with <c>role="separator"</c>, never an
 /// <c>&lt;hr&gt;</c> (Kobalte omits the role on an <c>&lt;hr&gt;</c>, which carries it
 /// implicitly). The role can still be overridden through the caller's attributes, which

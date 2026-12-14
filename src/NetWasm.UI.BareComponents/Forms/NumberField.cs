@@ -187,8 +187,8 @@ internal sealed class NumberFieldState
     /// comparison is against the snapped current value, so this also covers a raw maximum
     /// that sits off the grid, a maximum between grid points (stepping up from the grid
     /// point below it normalizes straight back to that point), and a current value that is
-    /// itself off the grid near the bound. For an on-grid current value — the usual case,
-    /// since commits snap — the normalized current value is the current value itself.
+    /// itself off the grid near the bound. For an on-grid current value (the usual case,
+    /// since commits snap), the normalized current value is the current value itself.
     /// </summary>
     public bool AtMax()
     {
@@ -222,7 +222,7 @@ internal sealed class NumberFieldState
 
     /// <summary>
     /// The input-event path: stores the raw edited text only. Nothing is parsed, clamped or
-    /// reported until a commit (blur/Enter) — that is what lets the user type partial text
+    /// reported until a commit (blur/Enter), which is what lets the user type partial text
     /// such as <c>"12."</c>. Ignored while disabled or read-only (the sync bump re-displays
     /// the committed text).
     /// </summary>
@@ -351,7 +351,7 @@ internal sealed class NumberFieldState
     private static bool IsUsable(double? value) =>
         value.HasValue && !double.IsNaN(value.Value) && !double.IsInfinity(value.Value);
 
-    /// <summary>Trims ASCII whitespace (space, tab and control characters) from both ends with a plain loop — no culture tables.</summary>
+    /// <summary>Trims ASCII whitespace (space, tab and control characters) from both ends with a plain loop; no culture tables.</summary>
     /// <param name="text">The text to trim.</param>
     public static string TrimAscii(string? text)
     {
@@ -414,7 +414,7 @@ internal sealed class NumberFieldState
     /// <summary>
     /// The culture-free default formatter: invariant ASCII digits with a decimal point,
     /// trailing fraction zeros trimmed (<c>"12.5"</c>, <c>"-3"</c>, <c>"0.25"</c>), computed
-    /// with digit loops — no culture tables. NaN and infinity format as empty.
+    /// with digit loops; no culture tables. NaN and infinity format as empty.
     /// <para>
     /// Honest cap: at most ten fraction digits are emitted (the value is rounded to ten
     /// decimal places, halves away from zero at the last digit, as in the grid snap in
@@ -566,9 +566,9 @@ internal static class NumberFieldData
 /// <summary>
 /// A numeric text input with spin-button behavior (modeled on Kobalte's
 /// <c>NumberField.Root</c> + <c>SpinButton</c>, following the WAI-ARIA spinbutton pattern): a
-/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share — a
-/// <see cref="FormControlState"/> (input id, flags, description/error registration) plus the
-/// ownable numeric value — and renders <see cref="NumberFieldLabel"/>,
+/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share (a
+/// <see cref="FormControlState"/> with input id, flags and description/error registration,
+/// plus the ownable numeric value) and renders <see cref="NumberFieldLabel"/>,
 /// <see cref="NumberFieldInput"/>, <see cref="NumberFieldIncrement"/>/
 /// <see cref="NumberFieldDecrement"/>, <see cref="NumberFieldDescription"/> and
 /// <see cref="NumberFieldError"/> around it. While <see cref="Name"/> is set the root also
@@ -594,7 +594,7 @@ internal static class NumberFieldData
 /// <c>data-required</c>, <c>data-invalid</c> and <c>data-readonly</c>.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the root is
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the root is
 /// always a <c>&lt;div&gt;</c> and the input always an <c>&lt;input type="text"&gt;</c>. There
 /// is no Intl/locale formatting, no <c>format</c> flag, no separate formatted-string and raw
 /// numeric values and no <c>allowedInput</c> pattern: parsing and formatting are the
@@ -605,7 +605,7 @@ internal static class NumberFieldData
 /// ten times <see cref="Step"/>), there is no wheel stepping (the framework's events carry
 /// no wheel delta, so the direction cannot be known), no <c>validationState</c> enum or
 /// <c>Form</c> error distribution yet (<see cref="Invalid"/> is a <see cref="Prop{T}"/> bool,
-/// so no <c>data-valid</c> is published — see <see cref="FormControlState"/>), the error part
+/// so no <c>data-valid</c> is published; see <see cref="FormControlState"/>), the error part
 /// is named <see cref="NumberFieldError"/> (Kobalte's <c>ErrorMessage</c>), the spin buttons
 /// are named <see cref="NumberFieldIncrement"/>/<see cref="NumberFieldDecrement"/> (Kobalte's
 /// <c>IncrementTrigger</c>/<c>DecrementTrigger</c>), the hidden input is rendered by the root
@@ -635,7 +635,7 @@ public sealed class NumberField : Component
     /// <summary>The initial numeric value when uncontrolled (<see cref="Value"/> is null). Defaults to empty (null).</summary>
     public double? DefaultValue { get; set; }
 
-    /// <summary>Called with the new value on user commits and steps only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new value on user commits and steps only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -682,7 +682,7 @@ public sealed class NumberField : Component
     /// <summary>
     /// Parses edited text (already trimmed) on commit. Null (the default) uses the
     /// culture-free ASCII parser (<see cref="NumberFieldState.DefaultParse"/>: digits, an
-    /// optional sign, one decimal point — no grouping, no exponent). Return null (or NaN) for
+    /// optional sign, one decimal point; no grouping, no exponent). Return null (or NaN) for
     /// text that is not a number: the commit then reverts and reports nothing. Pass a parser
     /// for other cultures or notations; no ICU/culture data is used by default.
     /// </summary>
@@ -691,7 +691,7 @@ public sealed class NumberField : Component
     /// <summary>
     /// Formats the committed value for display (and <c>aria-valuetext</c>). Null (the default)
     /// uses the culture-free formatter (<see cref="NumberFieldState.DefaultFormat"/>:
-    /// invariant digits, trailing fraction zeros trimmed, capped at ten fraction digits —
+    /// invariant digits, trailing fraction zeros trimmed, capped at ten fraction digits;
     /// a magnitude below 1e-10 formats as <c>"0"</c> there). <c>aria-valuenow</c> and the hidden
     /// form input always use the default formatter so they stay machine-readable. Pass a
     /// formatter for other cultures; no ICU/culture data is used by default.
@@ -839,7 +839,7 @@ public sealed class NumberFieldError : Component
 /// while bounds are set, and <c>aria-valuenow</c>/<c>aria-valuetext</c> only while a value
 /// exists. Typing edits raw text only; blur and Enter commit (parse, clamp, snap, format),
 /// Escape reverts. ArrowUp/ArrowDown step by <see cref="NumberField.Step"/>,
-/// PageUp/PageDown by <see cref="NumberField.LargeStep"/>, Home/End jump to the bounds —
+/// PageUp/PageDown by <see cref="NumberField.LargeStep"/>, Home/End jump to the bounds,
 /// each committing through the user-change path (modified keys with Ctrl/Meta/Alt/Shift are
 /// left to the browser). Must be used inside a <see cref="NumberField"/> (using it outside
 /// throws the context error).
@@ -852,7 +852,7 @@ public sealed class NumberFieldError : Component
 /// <c>aria-valuenow</c> uses the culture-free default formatter, whose ten-fraction-digit
 /// cap formats a magnitude below 1e-10 as <c>"0"</c>, so for such tiny values
 /// <c>aria-valuenow</c> (and the hidden form input) can read <c>0</c> while the value
-/// signal holds the tiny number — see <see cref="NumberFieldState.DefaultFormat"/>.
+/// signal holds the tiny number; see <see cref="NumberFieldState.DefaultFormat"/>.
 /// Extra input
 /// attributes (<c>placeholder</c>, …) go through the caller's attributes, splatted after the
 /// component's own, so a caller <c>type</c> or <c>value</c> attribute wins.
@@ -983,10 +983,10 @@ internal static class NumberFieldVaryButton
 
 /// <summary>
 /// The increment spin button of a <see cref="NumberField"/>: a native
-/// <c>&lt;button type="button" tabindex="-1"&gt;</c> (not a tab stop — clicking it steps the
+/// <c>&lt;button type="button" tabindex="-1"&gt;</c> (not a tab stop: clicking it steps the
 /// value by <see cref="NumberField.Step"/> and returns focus to the input) with
 /// <c>aria-controls</c> at the input, disabled while the field is disabled or stepping up
-/// would leave the (normalized) value unchanged — at the maximum, at the top grid point
+/// would leave the (normalized) value unchanged: at the maximum, at the top grid point
 /// below an off-grid maximum, or off-grid near the bound (see
 /// <see cref="NumberFieldState.AtMax"/>). Must be used inside a <see cref="NumberField"/>
 /// (using it outside throws the context error).
@@ -1012,10 +1012,10 @@ public sealed class NumberFieldIncrement : Component
 
 /// <summary>
 /// The decrement spin button of a <see cref="NumberField"/>: a native
-/// <c>&lt;button type="button" tabindex="-1"&gt;</c> (not a tab stop — clicking it steps the
+/// <c>&lt;button type="button" tabindex="-1"&gt;</c> (not a tab stop: clicking it steps the
 /// value down by <see cref="NumberField.Step"/> and returns focus to the input) with
 /// <c>aria-controls</c> at the input, disabled while the field is disabled or stepping down
-/// would leave the (normalized) value unchanged — at the minimum, at the bottom grid point
+/// would leave the (normalized) value unchanged: at the minimum, at the bottom grid point
 /// above an off-grid minimum, or off-grid near the bound (see
 /// <see cref="NumberFieldState.AtMin"/>). Must be used inside a <see cref="NumberField"/>
 /// (using it outside throws the context error).

@@ -165,8 +165,8 @@ internal sealed class TimeFieldState
 
     /// <summary>
     /// Whether the segments currently make the field invalid (tracked): a complete time
-    /// outside [<see cref="MinValue"/>, <see cref="MaxValue"/>], or — once the user has
-    /// touched a segment — an incomplete/invalid composition (on a 12-hour clock that
+    /// outside [<see cref="MinValue"/>, <see cref="MaxValue"/>], or, once the user has
+    /// touched a segment, an incomplete/invalid composition (on a 12-hour clock that
     /// includes an unset AM/PM segment). A pristine empty field is not invalid.
     /// </summary>
     public bool SegmentInvalid()
@@ -195,7 +195,7 @@ internal sealed class TimeFieldState
     public static string KindName(int kind) =>
         kind == Hour ? "hour" : kind == Minute ? "minute" : kind == Second ? "second" : "dayPeriod";
 
-    /// <summary>The segment's accessible name (<c>"Hour"</c>, <c>"Minute"</c>, <c>"Second"</c>, <c>"AM/PM"</c> — English until an <c>I18nProvider</c> exists).</summary>
+    /// <summary>The segment's accessible name (<c>"Hour"</c>, <c>"Minute"</c>, <c>"Second"</c>, <c>"AM/PM"</c>; English until an <c>I18nProvider</c> exists).</summary>
     /// <param name="kind">One of the kind constants.</param>
     public static string KindLabel(int kind) =>
         kind == Hour ? "Hour" : kind == Minute ? "Minute" : kind == Second ? "Second" : "AM/PM";
@@ -294,7 +294,7 @@ internal sealed class TimeFieldState
         }
     }
 
-    /// <summary>Whether segment <paramref name="kind"/> is the tab stop (tracked): the first registered segment (roving tabindex — one tab stop for the field).</summary>
+    /// <summary>Whether segment <paramref name="kind"/> is the tab stop (tracked): the first registered segment (roving tabindex, one tab stop for the field).</summary>
     /// <param name="kind">One of the kind constants.</param>
     public bool IsTabStop(int kind)
     {
@@ -326,7 +326,7 @@ internal sealed class TimeFieldState
 
     /// <summary>
     /// The input-event path for segment <paramref name="kind"/>: the event's text replaces
-    /// the segment (only ASCII digits for a numeric segment — a text with no digits is
+    /// the segment (only ASCII digits for a numeric segment: a text with no digits is
     /// ignored, an empty text clears it; a longer paste distributes across the following
     /// numeric segments). The period segment takes the first letter (<c>a</c> for AM,
     /// <c>p</c> for PM, any case). The composition then commits and focus advances when the
@@ -729,7 +729,7 @@ internal sealed class TimeFieldState
     private string FormatSegmentText(int kind, int value) =>
         kind == Hour ? TextFieldState.FormatInt(value) : Pad2(value);
 
-    /// <summary>Formats a time for the hidden form input: always <c>HH:mm:ss</c> (zero-padded, seconds included even at zero — unlike <see cref="TimeValue.ToString()"/>, which omits them).</summary>
+    /// <summary>Formats a time for the hidden form input: always <c>HH:mm:ss</c> (zero-padded, seconds included even at zero, unlike <see cref="TimeValue.ToString()"/>, which omits them).</summary>
     /// <param name="value">The time to format.</param>
     public static string FormatHms(TimeValue value) =>
         Pad2(value.Hour) + ":" + Pad2(value.Minute) + ":" + Pad2(value.Second);
@@ -737,7 +737,7 @@ internal sealed class TimeFieldState
     /// <summary>Re-runs the segment value bindings without editing (after a blocked attempt).</summary>
     public void BumpSync() => sync.Value = sync.Peek() + 1;
 
-    /// <summary>Keeps only the ASCII digits of <paramref name="text"/> (the segment filter — no culture tables).</summary>
+    /// <summary>Keeps only the ASCII digits of <paramref name="text"/> (the segment filter, no culture tables).</summary>
     /// <param name="text">The raw input text.</param>
     public static string FilterDigits(string text) => DateFieldState.FilterDigits(text);
 
@@ -784,9 +784,9 @@ internal static class TimeFieldData
 
 /// <summary>
 /// A segmented time input (modeled on Kobalte's <c>TimeField.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share — a
-/// <see cref="FormControlState"/> (input id, flags, description/error registration) plus the
-/// ownable time value — and renders <see cref="TimeFieldLabel"/>,
+/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share (a
+/// <see cref="FormControlState"/> with input id, flags and description/error registration,
+/// plus the ownable time value) and renders <see cref="TimeFieldLabel"/>,
 /// <see cref="TimeFieldInput"/> (the segments), <see cref="TimeFieldDescription"/> and
 /// <see cref="TimeFieldError"/> around it. While <see cref="Name"/> is set the root also
 /// renders the hidden form input itself (<c>data-slot="time-field-hidden-input"</c>) carrying
@@ -803,8 +803,8 @@ internal static class TimeFieldData
 /// </para>
 /// <para>
 /// Every segment is a native <c>&lt;input role="spinbutton"&gt;</c> (<c>inputmode="numeric"</c>
-/// except the period segment, <c>maxlength="2"</c>, an English <c>aria-label</c> —
-/// <c>Hour</c>/<c>Minute</c>/<c>Second</c>/<c>AM/PM</c> — plus a reactive
+/// except the period segment, <c>maxlength="2"</c>, an English <c>aria-label</c>
+/// (the segment's <c>Hour</c>/<c>Minute</c>/<c>Second</c>/<c>AM/PM</c>) plus a reactive
 /// <c>aria-labelledby</c> composing the field label with a visually hidden segment-name
 /// span, and <c>aria-valuemin</c>/<c>aria-valuemax</c>/<c>aria-valuenow</c>). Typing fills the segment
 /// and advances focus when it cannot take another digit; typing <c>a</c>/<c>p</c> on the
@@ -815,23 +815,23 @@ internal static class TimeFieldData
 /// Backspace removes a digit, clears, or retreats (on the period it resets PM to AM, else
 /// retreats); Delete clears. One segment is the tab stop (roving tabindex). The value
 /// composes only when every segment is valid and inside
-/// [<see cref="MinValue"/>, <see cref="MaxValue"/>] — on a 12-hour clock the AM/PM segment
-/// must be set — otherwise an edit commits <see langword="null"/> and publishes
+/// [<see cref="MinValue"/>, <see cref="MaxValue"/>]; on a 12-hour clock the AM/PM segment
+/// must be set; otherwise an edit commits <see langword="null"/> and publishes
 /// <c>data-invalid</c>/<c>aria-invalid</c> on the root (a pristine empty field is not
 /// invalid). Every part publishes <c>data-disabled</c>, <c>data-required</c>,
 /// <c>data-invalid</c> and <c>data-readonly</c>.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the root is
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the root is
 /// always a <c>&lt;div&gt;</c> and each segment always an <c>&lt;input&gt;</c>. There is no
 /// ICU/locale: <see cref="Hour12"/> (a bool) replaces Kobalte's <c>hourCycle</c> (<c>12</c>/<c>24</c>,
 /// defaulting there from the locale; here 24-hour), the labels are English, and the segments
-/// always include the second (no <c>granularity</c> option — a composed time's seconds
+/// always include the second (no <c>granularity</c> option: a composed time's seconds
 /// default to the second segment's value, 0 once typed). <see cref="PlaceholderValue"/> is
 /// this library's name for Kobalte's <c>placeholder</c> (the time an untouched segment
 /// materializes on ArrowUp/ArrowDown; midnight by default). There is no
 /// <c>validationState</c> enum or <c>Form</c> error distribution yet (<see cref="Invalid"/> is
-/// a <see cref="Prop{T}"/> bool, so no <c>data-valid</c> is published — see
+/// a <see cref="Prop{T}"/> bool, so no <c>data-valid</c> is published; see
 /// <see cref="FormControlState"/>), the error part is named <see cref="TimeFieldError"/>
 /// (Kobalte's <c>ErrorMessage</c>), the value callback follows the library convention
 /// (<see cref="OnValueChange"/>, not Kobalte's <c>onChange</c>), Kobalte's partial
@@ -860,7 +860,7 @@ public sealed class TimeField : Component
     /// <summary>The initial time when uncontrolled (<see cref="Value"/> is null). Defaults to none.</summary>
     public TimeValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the composed time on user edits only — never when the caller writes <see cref="Value"/>. An incomplete/invalid edit reports <see langword="null"/>.</summary>
+    /// <summary>Called with the composed time on user edits only; never when the caller writes <see cref="Value"/>. An incomplete/invalid edit reports <see langword="null"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -1013,7 +1013,7 @@ public sealed class TimeFieldDescription : Component
 /// <see cref="FormControlError"/> (id <c>&lt;id&gt;-error</c>, <c>role="alert"</c>) re-marked as
 /// <c>data-slot="time-field-error"</c>. While rendered it registers itself, so the segments'
 /// <c>aria-describedby</c> references it; the caller controls its presence (typically while the
-/// field is invalid — the root's <c>data-invalid</c> publishes whether the invalid state came
+/// field is invalid: the root's <c>data-invalid</c> publishes whether the invalid state came
 /// from the <see cref="TimeField.Invalid"/> prop or from the segments). Must be used inside a
 /// <see cref="TimeField"/> (using it outside throws the context error).
 /// </summary>
@@ -1040,7 +1040,7 @@ public sealed class TimeFieldError : Component
 /// <summary>
 /// The segmented input of a <see cref="TimeField"/> (Kobalte's <c>TimeField.Input</c>): a
 /// <c>&lt;div role="presentation"&gt;</c> carrying the caller's attributes. Without content it
-/// renders the default segments itself — hour, minute, second (and AM/PM on a 12-hour clock)
+/// renders the default segments itself: hour, minute, second (and AM/PM on a 12-hour clock)
 /// separated by <c>:</c> literals. With <see cref="ChildContent"/> the caller places
 /// <see cref="TimeFieldSegment"/>s (and any separators) itself, in any order; focus moves
 /// follow that render order. Must be used inside a <see cref="TimeField"/> (using it outside

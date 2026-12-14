@@ -39,7 +39,7 @@ internal sealed class ToggleGroupEntry
 /// <summary>
 /// What the items of a <see cref="ToggleGroup"/> share: the ownable value list (see
 /// <see cref="Internal.Controllable{T}"/>), the single/multiple mode, and the roving-tabindex
-/// registry — items in build order, the remembered tab stop (the first enabled item, or the
+/// registry of items in build order, the remembered tab stop (the first enabled item, or the
 /// last focused/moved-to one) and focus moves through
 /// <see cref="RovingFocus.Move(string?, int, int, bool, bool, Func{int, bool}?, bool)"/>
 /// (the same helper <c>NwUi.Primitives.Tabs</c> uses). Internal: callers talk to the parts
@@ -238,8 +238,8 @@ internal sealed class ToggleGroupState
 
     /// <summary>
     /// The roving-key path: moves focus (and the tab stop) from <paramref name="from"/> for
-    /// <paramref name="key"/> — ArrowLeft/ArrowRight in a horizontal group,
-    /// ArrowUp/ArrowDown in a vertical one, Home/End in both — wrapping around and skipping
+    /// <paramref name="key"/>: ArrowLeft/ArrowRight in a horizontal group,
+    /// ArrowUp/ArrowDown in a vertical one, Home/End in both, wrapping around and skipping
     /// disabled items. Moving focus never changes the selection (clicking/Space/Enter does),
     /// as in the APG toolbar pattern Kobalte follows here.
     /// </summary>
@@ -259,8 +259,8 @@ internal sealed class ToggleGroupState
 /// <summary>
 /// A group of toggle buttons of which one (or, with <see cref="Multiple"/>, several) may be
 /// pressed at a time (modeled on Kobalte's <c>ToggleGroup.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> providing the state its items share — the ownable value
-/// list and the roving-tabindex registry — and rendering its items around it. Items are
+/// <c>&lt;div role="group"&gt;</c> providing the state its items share (the ownable value
+/// list and the roving-tabindex registry) and rendering its items around it. Items are
 /// <see cref="ToggleButton"/>s (or <see cref="ToggleGroupItem"/>s, the same button under the
 /// item's slot name, each with a <see cref="ToggleButton.Value"/>).
 /// </summary>
@@ -296,7 +296,7 @@ public sealed class ToggleGroup : Component
     /// <summary>The controlled value: the pressed items' values. When given, the caller owns the signal and writes it back (typically from <see cref="OnValueChange"/>); the component never writes it.</summary>
     /// <remarks>
     /// In both modes this is a list: in single mode (<see cref="Multiple"/> false) it holds
-    /// zero or one entries — a deviation from Kobalte, whose single mode is
+    /// zero or one entries: a deviation from Kobalte, whose single mode is
     /// <c>string | null</c> (see the class remarks).
     /// </remarks>
     public Signal<IReadOnlyList<string>>? Value { get; set; }
@@ -304,7 +304,7 @@ public sealed class ToggleGroup : Component
     /// <summary>The initial pressed values when uncontrolled (<see cref="Value"/> is null). Defaults to none pressed; copied at build time, so later mutation of the caller's list does not leak in.</summary>
     public IReadOnlyList<string>? DefaultValue { get; set; }
 
-    /// <summary>Called with the new value list on user toggles only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new value list on user toggles only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -342,10 +342,10 @@ public sealed class ToggleGroup : Component
 }
 
 /// <summary>
-/// One item of a <see cref="ToggleGroup"/> (Kobalte's <c>ToggleGroup.Item</c>): the same
-/// button as a <see cref="ToggleButton"/> in group mode — pressed from the group's values,
-/// toggled through the group's <c>OnValueChange</c>, roving tabindex among the items —
-/// published under <c>data-slot="toggle-group-item"</c> instead of
+/// One item of a <see cref="ToggleGroup"/> (Kobalte's <c>ToggleGroup.Item</c>) is the
+/// same button as a <see cref="ToggleButton"/> in group mode (pressed from the group's
+/// values, toggled through the group's <c>OnValueChange</c>, roving tabindex among the
+/// items), published under <c>data-slot="toggle-group-item"</c> instead of
 /// <c>"toggle-button"</c>, with <c>data-slot-value</c> carrying <see cref="Value"/>.
 /// Must be used inside a <see cref="ToggleGroup"/> (using it outside throws the context
 /// error).
@@ -353,7 +353,7 @@ public sealed class ToggleGroup : Component
 /// <remarks>
 /// Decision (documented deviation): Kobalte has both a standalone <c>ToggleButton.Root</c>
 /// and a separate <c>ToggleGroup.Item</c> built on a selectable-collection machinery; here
-/// one component serves both — a <see cref="ToggleButton"/> inside a group is a group item —
+/// one component serves both: a <see cref="ToggleButton"/> inside a group is a group item,
 /// and <see cref="ToggleGroupItem"/> is the thin named wrapper for callers who want Kobalte's
 /// part name/slot. It carries no pressed-state props of its own: the group owns the state.
 /// </remarks>

@@ -1,7 +1,7 @@
 /* Example styles for the AlertDialog family. Like Dialog, the content is a
    native <dialog> (role="alertdialog") shown with showModal(): ::backdrop is
    the overlay, a backdrop click never dismisses it, and the browser hides it
-   while closed — so no display is set here. Root/trigger/content publish
+   while closed, so no display is set here. Root/trigger/content publish
    data-state="open"|"closed"; focus starts on the Cancel button. */
 
 .bc-alert-dialog-demo {

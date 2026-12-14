@@ -4,7 +4,7 @@
 <section class="bc-color-channel-field-demo">
     <div class="bc-color-channel-field-demo-block">
         <h3 class="bc-color-channel-field-demo-heading">Every channel, one shared color</h3>
-        <p class="bc-color-channel-field-demo-note">One channel of a color as a spinbutton: type a number and commit with Enter or blur — it clamps to the channel range (bytes 0..255, hue 0..360, saturation/lightness/alpha percents) — or step with the arrow keys (PageUp/PageDown by ten, Home/End to the bounds). All seven fields are bound to the same value signal with <code>@("@bind-Value")</code> and write it back in <code>OnValueChange</code>, so committing a channel updates the others and the swatch.</p>
+        <p class="bc-color-channel-field-demo-note">One channel of a color as a spinbutton: type a number and commit with Enter or blur, which clamps to the channel range (bytes 0..255, hue 0..360, saturation/lightness/alpha percents), or step with the arrow keys (PageUp/PageDown by ten, Home/End to the bounds). All seven fields are bound to the same value signal with <code>@("@bind-Value")</code> and write it back in <code>OnValueChange</code>, so committing a channel updates the others and the swatch.</p>
         <div class="bc-color-channel-field-demo-current">
             <ColorSwatch Color="@colorSwatch" Checkerboard="@true" class="bc-color-channel-field-preview-swatch" />
             <span>Current: @colorText</span>

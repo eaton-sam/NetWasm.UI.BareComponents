@@ -1,8 +1,8 @@
 /* Example styles for the CheckboxGroup family. The group root publishes
    data-required and data-disabled; each checkbox inside publishes exactly one
    of data-checked / data-indeterminate / data-unchecked (the select-all
-   checkbox carries the mixed state as data-indeterminate while some — but not
-   all — items are checked). Inputs are visually hidden and ring their sibling
+   checkbox carries the mixed state as data-indeterminate while some (but not
+   all) items are checked). Inputs are visually hidden and ring their sibling
    control when focused. */
 
 .bc-checkbox-group {

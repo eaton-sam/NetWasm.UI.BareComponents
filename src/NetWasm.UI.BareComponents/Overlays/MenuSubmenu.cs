@@ -264,8 +264,8 @@ internal sealed class MenuSubState
     /// Adopt a change the nested primitive already made and reported through its callback
     /// (Escape through the dismiss-layer stack, Tab, a light dismiss, an item selection
     /// the primitive closes itself): the signal is already written, so this closes any
-    /// submenu inside, forwards the report once, and — for a Tab close, marked by the
-    /// content's key handler — returns focus to the sub trigger while the parent stays open.
+    /// submenu inside, forwards the report once, and for a Tab close (marked by the
+    /// content's key handler) returns focus to the sub trigger while the parent stays open.
     /// </summary>
     /// <param name="value">The state the primitive just set.</param>
     public void PrimitiveChanged(bool value)
@@ -462,7 +462,7 @@ internal static class MenuSubmenu
     /// parent's roving focus, highlight and typeahead) carrying the submenu's ARIA
     /// (<c>aria-haspopup="menu"</c>, reactive <c>aria-expanded</c> and <c>data-state</c>; no
     /// <c>aria-controls</c>, because the primitive regenerates the content panel's id in 0.21 so
-    /// any value published here would not resolve — the panel's <c>aria-labelledby</c> at this
+    /// any value published here would not resolve: the panel's <c>aria-labelledby</c> at this
     /// row still names it) and the open/hover/keyboard paths. Selecting the row sets
     /// <c>KeepOpen</c> on the primitive's select args (the parent must not close) and opens
     /// the submenu on its first item.

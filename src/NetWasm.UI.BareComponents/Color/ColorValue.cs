@@ -17,7 +17,7 @@ namespace NetWasm.UI.Color;
 /// arrives from sliders and channel fields that already clamp their own domain. The
 /// byte channels cannot be out of range by construction.
 /// <c>default(ColorValue)</c> is fully transparent black (<c>0, 0, 0, 0</c>), <em>not</em>
-/// opaque black — the <see cref="Black"/> constant is the opaque one. Prefer
+/// opaque black: the <see cref="Black"/> constant is the opaque one. Prefer
 /// <see cref="ColorValue?"/> for "no color yet" (the color field's empty state).
 /// </para>
 /// <para>
@@ -30,8 +30,8 @@ namespace NetWasm.UI.Color;
 /// <c>0..255</c> (rounded to the nearest byte) or percents in <c>0..100%</c>; the hue
 /// is any number (wrapped modulo 360, an optional <c>deg</c> suffix allowed); HSL
 /// saturation/lightness <em>require</em> the <c>%</c> suffix and must lie in
-/// <c>0..100</c>. Anything else — named colors, the space/slash CSS syntax, exponents,
-/// out-of-range components — fails. No <c>Regex</c>, no culture tables, no
+/// <c>0..100</c>. Anything else (named colors, the space/slash CSS syntax, exponents,
+/// out-of-range components) fails. No <c>Regex</c>, no culture tables, no
 /// <c>double.Parse</c>.
 /// </para>
 /// <para>
@@ -182,9 +182,9 @@ public readonly struct ColorValue : IEquatable<ColorValue>
     }
 
     /// <summary>
-    /// The hex form: <c>#RRGGBB</c> (uppercase digits — the form Kobalte's hex strings
-    /// use), or <c>#RRGGBBAA</c> when <paramref name="includeAlpha"/> is set (the alpha
-    /// byte is the alpha × 255, rounded).
+    /// The hex form, <c>#RRGGBB</c> (uppercase digits, the form Kobalte's hex strings use),
+    /// or <c>#RRGGBBAA</c> when <paramref name="includeAlpha"/> is set (the alpha byte is
+    /// the alpha × 255, rounded).
     /// </summary>
     /// <param name="includeAlpha">Whether to append the alpha byte.</param>
     /// <returns>The hex text.</returns>
@@ -331,7 +331,7 @@ public readonly struct ColorValue : IEquatable<ColorValue>
     /// <summary>
     /// Formats an alpha for CSS text: clamped to <c>0..1</c>, rounded to three decimal
     /// places with trailing zeros trimmed (<c>"0"</c>, <c>"0.5"</c>, <c>"0.502"</c> for a
-    /// <c>0x80</c> hex alpha, <c>"1"</c>) — an ASCII digit loop, no culture tables.
+    /// <c>0x80</c> hex alpha, <c>"1"</c>): an ASCII digit loop, no culture tables.
     /// </summary>
     /// <param name="alpha">The alpha to format.</param>
     internal static string FormatAlpha(double alpha)
@@ -577,7 +577,7 @@ public readonly struct ColorValue : IEquatable<ColorValue>
 
     private static char AsciiLower(char c) => c >= 'A' && c <= 'Z' ? (char)(c + ('a' - 'A')) : c;
 
-    /// <summary>Trims ASCII whitespace (characters up to space) from both ends with a plain loop — no culture tables.</summary>
+    /// <summary>Trims ASCII whitespace (characters up to space) from both ends with a plain loop; no culture tables.</summary>
     /// <param name="text">The text to trim.</param>
     internal static string TrimAscii(string text)
     {

@@ -25,7 +25,7 @@
     <div class="bc-accordion-demo-row">
         <button type="button" class="bc-accordion-demo-button" @onclick="OpenBoth">Open both</button>
         <button type="button" class="bc-accordion-demo-button" @onclick="CloseAll">Close all</button>
-        <p class="bc-accordion-demo-note">Multiple mode — open now: @openText. Arrow keys move focus between triggers without opening them.</p>
+        <p class="bc-accordion-demo-note">Multiple mode. Open now: @openText. Arrow keys move focus between triggers without opening them.</p>
     </div>
     <Accordion Multiple="@true" @bind-Values="openItems" OnValuesChange="@ApplyOpenItems" class="bc-accordion">
         <AccordionItem Value="one" class="bc-accordion-item">

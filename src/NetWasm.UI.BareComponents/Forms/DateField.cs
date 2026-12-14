@@ -152,8 +152,8 @@ internal sealed class DateFieldState
 
     /// <summary>
     /// Whether the segments currently make the field invalid (tracked): a complete date
-    /// outside [<see cref="MinValue"/>, <see cref="MaxValue"/>], or — once the user has
-    /// touched a segment — an incomplete/invalid composition. A pristine empty field is not
+    /// outside [<see cref="MinValue"/>, <see cref="MaxValue"/>], or, once the user has
+    /// touched a segment, an incomplete/invalid composition. A pristine empty field is not
     /// invalid (its <c>required</c> state still publishes separately).
     /// </summary>
     public bool SegmentInvalid()
@@ -203,12 +203,12 @@ internal sealed class DateFieldState
     public static string KindName(int kind) =>
         kind == Month ? "month" : kind == Day ? "day" : "year";
 
-    /// <summary>The segment's accessible name (<c>"Month"</c>, <c>"Day"</c>, <c>"Year"</c> — English until an <c>I18nProvider</c> exists).</summary>
+    /// <summary>The segment's accessible name (<c>"Month"</c>, <c>"Day"</c>, <c>"Year"</c>; English until an <c>I18nProvider</c> exists).</summary>
     /// <param name="kind">One of the kind constants.</param>
     public static string KindLabel(int kind) =>
         kind == Month ? "Month" : kind == Day ? "Day" : "Year";
 
-    /// <summary>The segment's placeholder text (<c>mm</c>, <c>dd</c>, <c>yyyy</c> — Kobalte's placeholder strings).</summary>
+    /// <summary>The segment's placeholder text (<c>mm</c>, <c>dd</c>, <c>yyyy</c>, Kobalte's placeholder strings).</summary>
     /// <param name="kind">One of the kind constants.</param>
     public static string KindPlaceholder(int kind) =>
         kind == Month ? "mm" : kind == Day ? "dd" : "yyyy";
@@ -302,7 +302,7 @@ internal sealed class DateFieldState
         }
     }
 
-    /// <summary>Whether segment <paramref name="kind"/> is the tab stop (tracked): the first registered segment (roving tabindex — one tab stop for the field).</summary>
+    /// <summary>Whether segment <paramref name="kind"/> is the tab stop (tracked): the first registered segment (roving tabindex, one tab stop for the field).</summary>
     /// <param name="kind">One of the kind constants.</param>
     public bool IsTabStop(int kind)
     {
@@ -313,7 +313,7 @@ internal sealed class DateFieldState
     /// <summary>
     /// The reactive <c>aria-describedby</c> for segment <paramref name="kind"/> (Kobalte's
     /// rule): the field's described-by on the first segment, and on every segment while the
-    /// field is invalid — so the description/error is not re-announced at every segment.
+    /// field is invalid, so the description/error is not re-announced at every segment.
     /// </summary>
     /// <param name="kind">One of the kind constants.</param>
     public string? DescribedByFor(int kind)
@@ -338,7 +338,7 @@ internal sealed class DateFieldState
     /// empty text clears the segment). A text longer than the segment (a paste) distributes
     /// across the following segments. The composition then commits (see the class remarks)
     /// and focus advances when the segment cannot take another digit (it is full, or one
-    /// more digit would pass its maximum — Kobalte's rule). Ignored while disabled or
+    /// more digit would pass its maximum, Kobalte's rule). Ignored while disabled or
     /// read-only (the sync bump re-displays the stored text).
     /// </summary>
     /// <param name="kind">One of the kind constants.</param>
@@ -395,7 +395,7 @@ internal sealed class DateFieldState
     /// <summary>
     /// The keydown path for segment <paramref name="kind"/>: ArrowLeft/ArrowRight move
     /// focus, ArrowUp/ArrowDown increment/decrement the segment (cycling within its bounds,
-    /// the year clamping — Kobalte's <c>cycleField</c>, with the day clamped to its month
+    /// the year clamping, Kobalte's <c>cycleField</c>, with the day clamped to its month
     /// when the month/year changes), PageUp/PageDown step by the segment's page step
     /// (Kobalte's <c>PAGE_STEP</c>: month 2, day 7, year 5) through the same cycling/clamping
     /// adjustment, Home/End set the segment to its minimum/maximum, Backspace removes the
@@ -681,7 +681,7 @@ internal sealed class DateFieldState
     /// <summary>Re-runs the segment value bindings without editing (after a blocked attempt).</summary>
     public void BumpSync() => sync.Value = sync.Peek() + 1;
 
-    /// <summary>Keeps only the ASCII digits of <paramref name="text"/> (the segment filter — no culture tables).</summary>
+    /// <summary>Keeps only the ASCII digits of <paramref name="text"/> (the segment filter, no culture tables).</summary>
     /// <param name="text">The raw input text.</param>
     public static string FilterDigits(string text)
     {
@@ -764,9 +764,10 @@ internal static class DateFieldData
 
 /// <summary>
 /// A segmented date input (modeled on Kobalte's <c>DateField.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share — a
-/// <see cref="FormControlState"/> (input id, flags, description/error registration) plus the
-/// ownable date value — and renders <see cref="DateFieldLabel"/>, <see cref="DateFieldInput"/>
+/// <c>&lt;div role="group"&gt;</c> that provides the state its parts share (a
+/// <see cref="FormControlState"/> with input id, flags and description/error registration,
+/// plus the ownable date value) and renders <see cref="DateFieldLabel"/>,
+/// <see cref="DateFieldInput"/>
 /// (the segments), <see cref="DateFieldDescription"/> and <see cref="DateFieldError"/> around
 /// it. While <see cref="Name"/> is set the root also renders the hidden form input itself
 /// (<c>data-slot="date-field-hidden-input"</c>) carrying the ISO date.
@@ -782,9 +783,10 @@ internal static class DateFieldData
 /// </para>
 /// <para>
 /// Every segment is a native <c>&lt;input role="spinbutton"&gt;</c> (<c>inputmode="numeric"</c>,
-/// <c>maxlength</c> 2/2/4, an English <c>aria-label</c> — <c>Month</c>/<c>Day</c>/<c>Year</c> —
-/// plus a reactive <c>aria-labelledby</c> composing the field label with a visually hidden
-/// segment-name span, and <c>aria-valuemin</c>/<c>aria-valuemax</c>/<c>aria-valuenow</c>). Typing fills the segment
+/// <c>maxlength</c> 2/2/4, an English <c>aria-label</c> (the segment's
+/// <c>Month</c>/<c>Day</c>/<c>Year</c>) plus a reactive <c>aria-labelledby</c> composing the
+/// field label with a visually hidden segment-name span, and
+/// <c>aria-valuemin</c>/<c>aria-valuemax</c>/<c>aria-valuenow</c>). Typing fills the segment
 /// and advances focus when it cannot take another digit; ArrowLeft/ArrowRight move between
 /// segments; ArrowUp/ArrowDown increment/decrement (cycling, the year clamping, the day
 /// clamped to its month), PageUp/PageDown step by the segment's page step, Home/End set the
@@ -796,7 +798,7 @@ internal static class DateFieldData
 /// <c>data-disabled</c>, <c>data-required</c>, <c>data-invalid</c> and <c>data-readonly</c>.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the root is
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the root is
 /// always a <c>&lt;div&gt;</c> and each segment always an <c>&lt;input&gt;</c> (Kobalte renders
 /// content-editable divs driven by <c>beforeinput</c>). There is no ICU/locale: the segment
 /// order is fixed month/day/year (Kobalte's default en-US order), the labels are English, and
@@ -805,7 +807,7 @@ internal static class DateFieldData
 /// Kobalte's <c>placeholderValue</c> (the date an untouched segment materializes on
 /// ArrowUp/ArrowDown; today by default). There is no <c>validationState</c> enum or
 /// <c>Form</c> error distribution yet (<see cref="Invalid"/> is a <see cref="Prop{T}"/> bool,
-/// so no <c>data-valid</c> is published — see <see cref="FormControlState"/>), the error part is
+/// so no <c>data-valid</c> is published; see <see cref="FormControlState"/>), the error part is
 /// named <see cref="DateFieldError"/> (Kobalte's <c>ErrorMessage</c>), the value callback
 /// follows the library convention (<see cref="OnValueChange"/>, not Kobalte's
 /// <c>onChange</c>), the hidden input is rendered by the root when <see cref="Name"/> is set
@@ -831,7 +833,7 @@ public sealed class DateField : Component
     /// <summary>The initial date when uncontrolled (<see cref="Value"/> is null). Defaults to none.</summary>
     public DateValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the composed date on user edits only — never when the caller writes <see cref="Value"/>. An incomplete/invalid edit reports <see langword="null"/>.</summary>
+    /// <summary>Called with the composed date on user edits only; never when the caller writes <see cref="Value"/>. An incomplete/invalid edit reports <see langword="null"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -979,7 +981,7 @@ public sealed class DateFieldDescription : Component
 /// <see cref="FormControlError"/> (id <c>&lt;id&gt;-error</c>, <c>role="alert"</c>) re-marked as
 /// <c>data-slot="date-field-error"</c>. While rendered it registers itself, so the segments'
 /// <c>aria-describedby</c> references it; the caller controls its presence (typically while the
-/// field is invalid — the root's <c>data-invalid</c> publishes whether the invalid state came
+/// field is invalid: the root's <c>data-invalid</c> publishes whether the invalid state came
 /// from the <see cref="DateField.Invalid"/> prop or from the segments). Must be used inside a
 /// <see cref="DateField"/> (using it outside throws the context error).
 /// </summary>
@@ -1006,7 +1008,7 @@ public sealed class DateFieldError : Component
 /// <summary>
 /// The segmented input of a <see cref="DateField"/> (Kobalte's <c>DateField.Input</c>): a
 /// <c>&lt;div role="presentation"&gt;</c> carrying the caller's attributes. Without content it
-/// renders the default segments itself — month, day, year (Kobalte's default order) separated
+/// renders the default segments itself: month, day, year (Kobalte's default order) separated
 /// by <c>/</c> literals. With <see cref="ChildContent"/> the caller places
 /// <see cref="DateFieldSegment"/>s (and any separators) itself, in any order; focus moves
 /// follow that render order. Must be used inside a <see cref="DateField"/> (using it outside
@@ -1052,7 +1054,7 @@ public sealed class DateFieldInput : Component
 /// <summary>
 /// One segment input of a <see cref="DateField"/> (Kobalte's <c>DateField.Segment</c>): a
 /// bare wrapper <c>&lt;span&gt;</c> holding a visually hidden name span
-/// (<c>&lt;segment-id&gt;-name</c>, carrying the English segment name — <c>Month</c>/<c>Day</c>/
+/// (<c>&lt;segment-id&gt;-name</c>, carrying the English segment name, <c>Month</c>/<c>Day</c>/
 /// <c>Year</c>) and the native <c>&lt;input type="text" inputmode="numeric" role="spinbutton"&gt;</c>
 /// for the part named by <see cref="Segment"/> (<c>"month"</c>, <c>"day"</c> or <c>"year"</c>),
 /// publishing <c>data-slot="date-field-segment"</c>, <c>data-type</c>/<c>data-segment</c> (the kind

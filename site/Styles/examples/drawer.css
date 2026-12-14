@@ -4,7 +4,7 @@
    the content publishes data-placement, and each placement below resets the
    OPPOSITE inset of the UA's built-in centering (all four insets 0, fit-content
    size, max size just under 100%) to auto and gives the sheet an explicit size
-   along that inset axis — without that, a right sheet sticks to the left edge
+   along that inset axis; without that, a right sheet sticks to the left edge
    and a bottom sheet to the top. The swipe offset the library publishes as
    --nwui-drawer-swipe (with data-swiping/data-swipe) becomes the transform. */
 

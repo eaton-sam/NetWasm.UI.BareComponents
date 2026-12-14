@@ -2,7 +2,7 @@
    primitive's panel (a native popover="auto" element placed next to the
    trigger, publishing data-side/data-align); the browser hides it while
    closed, so no display is set here. Trigger/content publish
-   data-state="open"|"closed". Note the trigger is a <button>, not a link —
+   data-state="open"|"closed". Note the trigger is a <button>, not a link;
    it is styled as one below. */
 
 .bc-hover-card-demo {

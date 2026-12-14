@@ -12,7 +12,7 @@
             <ComboboxEmpty class="bc-combobox-empty">No language matches your search</ComboboxEmpty>
         </ComboboxContent>
     </Combobox>
-    <p class="bc-combobox-demo-note">Value: @languageText. Type to filter — this demo renders only the options matching the query. Arrow keys move, Enter picks, and F# is disabled.</p>
+    <p class="bc-combobox-demo-note">Value: @languageText. Type to filter: this demo renders only the options matching the query. Arrow keys move, Enter picks, and F# is disabled.</p>
 </section>
 
 @code {

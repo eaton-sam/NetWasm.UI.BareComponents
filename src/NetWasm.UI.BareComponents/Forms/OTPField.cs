@@ -128,7 +128,7 @@ internal sealed class OtpFieldState
 
     /// <summary>
     /// Whether slot <paramref name="index"/> is the tab stop (tracked): the first empty slot,
-    /// or the last slot while the code is complete (roving tabindex — one tab stop for the
+    /// or the last slot while the code is complete (roving tabindex, one tab stop for the
     /// field, focus still moves freely with the arrow keys).
     /// </summary>
     /// <param name="index">The slot index.</param>
@@ -350,7 +350,7 @@ internal sealed class OtpFieldState
         }
 
         // At or past the end the code is compact: the character appends (there is no gap in
-        // the composed value — see the class remarks).
+        // the composed value; see the class remarks).
         return current + value;
     }
 
@@ -395,8 +395,8 @@ internal static class OtpFieldData
 /// <summary>
 /// A one-time-code field of <see cref="Length"/> single-character slots (modeled on
 /// Kobalte's <c>OTPField.Root</c>): a <c>&lt;div role="group"&gt;</c> that provides the
-/// state its parts share — a <see cref="FormControlState"/> (input id, flags,
-/// description/error registration) plus the ownable composed code — and renders
+/// state its parts share (a <see cref="FormControlState"/> with input id, flags and
+/// description/error registration, plus the ownable composed code) and renders
 /// <see cref="OtpFieldLabel"/>, <see cref="OtpFieldInput"/> (the slots),
 /// <see cref="OtpFieldHiddenInput"/>, <see cref="OtpFieldDescription"/> and
 /// <see cref="OtpFieldError"/> around it.
@@ -421,25 +421,25 @@ internal static class OtpFieldData
 /// the composed code and <see cref="OnComplete"/> fires once when the code becomes complete.
 /// </para>
 /// <para>
-/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision) — the root
+/// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the root
 /// is always a <c>&lt;div&gt;</c>. Each slot is its own single-character <c>&lt;input&gt;</c>
 /// (deliberately with no <c>maxlength</c> attribute: a <c>maxlength="1"</c> would truncate
 /// a pasted or autofilled multi-character code before the input event, making paste
-/// distribution unreachable in real browsers — <see cref="OtpFieldState.HandleInput"/>
+/// distribution unreachable in real browsers: <see cref="OtpFieldState.HandleInput"/>
 /// enforces one character per slot instead)
 /// rather than Kobalte's single full-code input with password-manager shifting and selection
 /// styling: the single input's invisible-input presentation is a styling layer this library
 /// does not ship, and per-slot inputs give each digit its own label (<c>"Digit N of M"</c>,
-/// English until an <c>I18nProvider</c> exists) and focus target — named through
+/// English until an <c>I18nProvider</c> exists) and focus target, named through
 /// <c>aria-labelledby</c> (field label plus a visually hidden slot-name span) so the field
 /// label is not lost, as the class remarks on <see cref="OtpFieldInput"/> describe. The composed value is
 /// compact (filled slots concatenated), so typing past a gap appends at the end of the code.
 /// There is no <c>pattern</c> string (the <see cref="IsAllowed"/> delegate replaces it; the
 /// default allows ASCII digits only, matching Kobalte, and publishes
-/// <c>inputmode="numeric"</c> only while that default filter is in use — a custom filter
+/// <c>inputmode="numeric"</c> only while that default filter is in use: a custom filter
 /// drops the inputmode), no
 /// <c>validationState</c> enum or <c>Form</c> error distribution yet (<see cref="Invalid"/>
-/// is a <see cref="Prop{T}"/> bool, so no <c>data-valid</c> is published — see
+/// is a <see cref="Prop{T}"/> bool, so no <c>data-valid</c> is published; see
 /// <see cref="FormControlState"/>), the error part is named <see cref="OtpFieldError"/>
 /// (Kobalte's <c>ErrorMessage</c>), the value callbacks follow the library convention
 /// (<see cref="OnValueChange"/>, not Kobalte's <c>onChange</c>), paste distribution relies on
@@ -470,7 +470,7 @@ public sealed class OTPField : Component
     /// <summary>The initial composed code when uncontrolled (<see cref="Value"/> is null). Defaults to empty.</summary>
     public string DefaultValue { get; set; } = "";
 
-    /// <summary>Called with the composed code on user edits only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the composed code on user edits only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -636,7 +636,7 @@ public sealed class OtpFieldError : Component
 /// </summary>
 /// <remarks>
 /// Deviation from Kobalte: Kobalte's part is one full-code input; here the part renders all
-/// slots itself (in a wrapper, because a component builds exactly one root node — the inputs
+/// slots itself (in a wrapper, because a component builds exactly one root node: the inputs
 /// are the styled parts, each with <c>data-slot="otp-field-input"</c>). The per-slot
 /// <c>aria-label</c> resolves through the nearest <see cref="I18nProvider"/> under
 /// <see cref="I18nKeys.OtpDigit"/> (English <c>"Digit {0} of {1}"</c> by default). The slots carry no

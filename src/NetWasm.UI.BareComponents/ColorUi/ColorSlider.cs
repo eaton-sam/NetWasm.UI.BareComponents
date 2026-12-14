@@ -10,7 +10,7 @@ namespace NetWasm.UI.BareComponents;
 
 /// <summary>
 /// What the parts of a <see cref="ColorSlider"/> share: the shared <see cref="ColorState"/>
-/// (the ownable color value and disabled flag, possibly bound to an ancestor — see
+/// (the ownable color value and disabled flag, possibly bound to an ancestor; see
 /// <see cref="ColorState"/>), the edited <see cref="ColorChannel"/> and orientation, and the
 /// one-element channel-value signal the composed <see cref="Slider"/> is controlled by. The
 /// color-to-channel mapping lives here: slider changes map onto the color through
@@ -86,7 +86,7 @@ internal sealed class ColorSliderState
     /// <summary>
     /// The one-element channel-value list controlling the composed <see cref="Slider"/>: seeded
     /// from the color and kept in sync from it by <see cref="SyncChannelFromColor"/>; the slider
-    /// itself is controlled, so it never writes this signal — user changes come back through
+    /// itself is controlled, so it never writes this signal; user changes come back through
     /// <see cref="OnSliderChange"/> and land on the color first.
     /// </summary>
     public Signal<IReadOnlyList<double>> ChannelValues { get; }
@@ -195,7 +195,7 @@ internal sealed class ColorSliderState
     /// <summary>
     /// The track's functional style (tracked): <c>--nwui-color-slider-gradient</c>, the
     /// <c>linear-gradient</c> spanning the channel's range on the display color (<c>"to right"</c>
-    /// horizontally, <c>"to top"</c> vertically — the value increases upward), with stops at the
+    /// horizontally, <c>"to top"</c> vertically: the value increases upward), with stops at the
     /// minimum and maximum (three stops for lightness, the seven hue stops for hue, as in
     /// Kobalte). Consumer CSS paints the track from it (for example
     /// <c>background: var(--nwui-color-slider-gradient)</c>); the library sets no
@@ -282,8 +282,8 @@ internal sealed class ColorSliderState
 /// <summary>
 /// A one-channel color slider (modeled on Kobalte's <c>ColorSlider.Root</c>, which wraps its
 /// <c>Slider</c> the same way): a <c>role="group"</c> slider composed on this library's
-/// <see cref="Slider"/> parts — the root <em>is</em> the slider's root element re-marked as
-/// <c>data-slot="color-slider"</c> — providing the shared <see cref="ColorState"/> plus the
+/// <see cref="Slider"/> parts: the root <em>is</em> the slider's root element re-marked as
+/// <c>data-slot="color-slider"</c>, providing the shared <see cref="ColorState"/> plus the
 /// channel mapping, and rendering <see cref="ColorSliderLabel"/>, <see cref="ColorSliderTrack"/>
 /// (with <see cref="ColorSliderRange"/> and <see cref="ColorSliderThumb"/>) and
 /// <see cref="ColorSliderValueLabel"/> around it. Pointer drags (track rect, window moves),
@@ -300,7 +300,7 @@ internal sealed class ColorSliderState
 /// <para>
 /// Composition is practical here and used deliberately: Kobalte's ColorSlider is itself a thin
 /// mapping over its Slider, and our <see cref="Slider"/> already owns the single-thumb value
-/// signal, drag rect, keyboard and ARIA — re-implementing them would only duplicate that logic.
+/// signal, drag rect, keyboard and ARIA; re-implementing them would only duplicate that logic.
 /// The mapping is one-way-owned to avoid loops: the composed slider is controlled by a
 /// one-element channel signal that only this root writes (syncing from the color), and user
 /// changes travel slider → <see cref="OnValueChange"/> → color → sync, so a controlled color
@@ -310,9 +310,9 @@ internal sealed class ColorSliderState
 /// </para>
 /// <para>
 /// Deviations from Kobalte: there is no <c>colorSpace</c> prop (the channels are this library's
-/// fixed HSL/RGB/alpha set — <see cref="Channel"/> selects the channel directly, and there is
+/// fixed HSL/RGB/alpha set; <see cref="Channel"/> selects the channel directly, and there is
 /// no HSV-brightness channel); the hue range's maximum 360 wraps to 0 when stored on a color
-/// (the core's hue domain — End on a hue slider, or a drag to the far edge, lands on 0);
+/// (the core's hue domain: End on a hue slider, or a drag to the far edge, lands on 0);
 /// Kobalte's <c>Input</c> part is folded into the root's hidden input, as on <see cref="Slider"/>
 /// (there is no per-thumb input part); there are no form-control
 /// <c>Description</c>/<c>ErrorMessage</c> parts, <c>required</c>/<c>readOnly</c>, <c>validationState</c>,
@@ -338,7 +338,7 @@ public sealed class ColorSlider : Component
     /// <summary>The initial color when uncontrolled (<see cref="Value"/> is null). Null (the default) starts from red (<c>hsl(0, 100%, 50%)</c>), Kobalte's default. Ignored while bound to an ancestor color.</summary>
     public ColorValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the new color on user changes only (drag moves and keyboard steps) — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new color on user changes only (drag moves and keyboard steps); never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <see cref="OnValueChange"/> (see <c>AGENTS.md</c>).

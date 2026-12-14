@@ -54,8 +54,8 @@ internal sealed class I18nState
 
     /// <summary>
     /// Resolves <paramref name="key"/> (or <paramref name="fallback"/>) and substitutes
-    /// <c>{0}</c> with <paramref name="arg0"/> by a plain ASCII scan — no culture tables,
-    /// no number formatting — so argument text is never reinterpreted.
+    /// <c>{0}</c> with <paramref name="arg0"/> by a plain ASCII scan, with no culture
+    /// tables or number formatting, so argument text is never reinterpreted.
     /// </summary>
     /// <param name="key">The <see cref="I18nKeys"/> key.</param>
     /// <param name="fallback">The built-in English template used when the key is untranslated.</param>
@@ -67,7 +67,7 @@ internal sealed class I18nState
     /// <summary>
     /// Resolves <paramref name="key"/> (or <paramref name="fallback"/>) and substitutes
     /// <c>{0}</c>/<c>{1}</c> with <paramref name="arg0"/>/<paramref name="arg1"/> by a single
-    /// plain ASCII scan — no culture tables, no number formatting — so argument text is
+    /// plain ASCII scan, with no culture tables or number formatting, so argument text is
     /// never reinterpreted (an argument containing <c>{1}</c> stays literal).
     /// </summary>
     /// <param name="key">The <see cref="I18nKeys"/> key.</param>

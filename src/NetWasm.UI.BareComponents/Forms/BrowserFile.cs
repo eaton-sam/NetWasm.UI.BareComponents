@@ -13,9 +13,9 @@ namespace NetWasm.UI;
 /// (in <c>NetWasm.UI</c>) together with <c>DomEvent.Files</c>, but neither is present in the
 /// NwUi 0.21.0 packages this library targets (checked in the 0.21.0
 /// <c>NetWasm.UI.xml</c> API docs). This type therefore mirrors upstream's public surface
-/// exactly — the same constructor, properties and <see cref="Release"/> method — so
-/// <c>FileField</c>'s API needs no change
-/// when the framework ships it: delete this file and add <c>using NetWasm.UI;</c> (already the
+/// exactly (the same constructor, properties and <see cref="Release"/> method), so
+/// <c>FileField</c>'s API needs no change when the framework ships it: delete this file and
+/// add <c>using NetWasm.UI;</c> (already the
 /// namespace) references. The differences that remain are the ones FileField cannot hide: a
 /// file made with this constructor is not one a browser holds, and on 0.21 the file input and
 /// drop zone cannot yet read the files a browser event carries (see
@@ -62,8 +62,8 @@ public sealed class BrowserFile
     /// <summary>
     /// Lets the browser drop the file now, instead of when the scope that received it is
     /// disposed (upstream's contract; see the class remarks). Here it is an honest no-op:
-    /// no browser holds the file — a file made with this constructor carries only the
-    /// details it was given — so there is nothing to release. Calling it any number of
+    /// no browser holds the file: a file made with this constructor carries only the
+    /// details it was given, so there is nothing to release. Calling it any number of
     /// times, on any file made in code, does nothing and never throws.
     /// </summary>
     public void Release()

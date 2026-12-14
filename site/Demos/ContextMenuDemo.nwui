@@ -47,7 +47,7 @@
         <h3 class="bc-context-menu-demo-heading">Controlled area</h3>
         <p class="bc-context-menu-demo-note">The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>, so a right-click (or Shift+F10) on this area reports through the handler below.</p>
         <ContextMenu @bind-Open="menuOpen" OnOpenChange="@ApplyMenuOpen">
-            <ContextMenuTrigger class="bc-context-menu-trigger">Controlled area — right-click here</ContextMenuTrigger>
+            <ContextMenuTrigger class="bc-context-menu-trigger">Controlled area: right-click here</ContextMenuTrigger>
             <ContextMenuContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-context-menu-content">
                 <ContextMenuItem TextValue="Refresh" OnSelect="@OnRefresh" class="bc-context-menu-item">Refresh</ContextMenuItem>
                 <ContextMenuItem TextValue="Settings" OnSelect="@OnSettings" class="bc-context-menu-item">Settings</ContextMenuItem>

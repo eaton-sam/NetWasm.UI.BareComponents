@@ -6,13 +6,13 @@ namespace NetWasm.UI.BareComponents.Forms;
 
 /// <summary>
 /// The root of a field's shared wiring (modeled on Kobalte's form-control): a wrapper
-/// <c>&lt;div&gt;</c> that provides the state its parts share — the input id, the
-/// required/disabled/invalid flags, and which description/error parts are rendered, so the
-/// input can derive <c>aria-describedby</c>. The label, description and error parts are
+/// <c>&lt;div&gt;</c> that provides the state its parts share (the input id, the
+/// required/disabled/invalid flags, and which description/error parts are rendered), so
+/// the input can derive <c>aria-describedby</c>. The label, description and error parts are
 /// <see cref="FormControlLabel"/>, <see cref="FormControlDescription"/> and
 /// <see cref="FormControlError"/>; the input itself is the caller's element, wired to an
 /// explicit <see cref="Id"/>, or a field component such as <see cref="TextField"/>
-/// provides its own input part (see the remarks — there is no public input part here).
+/// provides its own input part (see the remarks; there is no public input part here).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -27,7 +27,7 @@ namespace NetWasm.UI.BareComponents.Forms;
 /// <para>
 /// Deviations from Kobalte: no <c>name</c>/<c>readOnly</c>/<c>validationState</c> props and no
 /// <c>Form</c> error distribution yet (invalid is a <see cref="Prop{T}"/> bool, so no
-/// <c>data-valid</c> is published — see <see cref="FormControlState"/>), no per-part custom
+/// <c>data-valid</c> is published; see <see cref="FormControlState"/>), no per-part custom
 /// <c>id</c> props (ids are the deterministic suffixes above), the error id suffix is
 /// <c>-error</c> (Kobalte uses <c>-error-message</c>), and no <c>as</c> polymorphism
 /// (library-wide v1 decision). Phase 2 is complete and there is still no public input
@@ -156,10 +156,10 @@ public sealed class FormControlDescription : Component
 /// </summary>
 /// <remarks>
 /// Deviations from Kobalte: the error id suffix is <c>-error</c> (Kobalte uses
-/// <c>-error-message</c> — see <see cref="FormControl"/>); and Kobalte's error message
+/// <c>-error-message</c>; see <see cref="FormControl"/>), and Kobalte's error message
 /// renders nothing while the field is valid and its id leaves <c>aria-describedby</c>
 /// then. Here the part renders whenever the caller renders it, so the caller controls its
-/// presence — typically <c>@if (invalid) { &lt;FormControlError&gt;…&lt;/FormControlError&gt; }</c> —
+/// presence (typically <c>@if (invalid) { &lt;FormControlError&gt;…&lt;/FormControlError&gt; }</c>),
 /// and presence is what the registration tracks.
 /// </remarks>
 public sealed class FormControlError : Component

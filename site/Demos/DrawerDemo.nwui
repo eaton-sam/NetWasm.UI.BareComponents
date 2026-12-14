@@ -3,7 +3,7 @@
 <section class="bc-drawer-demo">
     <div class="bc-drawer-demo-block">
         <h3 class="bc-drawer-demo-heading">Placement, controlled</h3>
-        <p class="bc-drawer-demo-note">Placement is a styling hook only: the content publishes it as <code>data-placement</code> and the stylesheet below pins the sheet to that edge — resetting the opposite inset of the native <code>&lt;dialog&gt;</code> to <code>auto</code>, which its built-in centering (all four insets at 0) otherwise wins. Pick an edge, then open.</p>
+        <p class="bc-drawer-demo-note">Placement is a styling hook only: the content publishes it as <code>data-placement</code> and the stylesheet below pins the sheet to that edge, resetting the opposite inset of the native <code>&lt;dialog&gt;</code> to <code>auto</code>, which its built-in centering (all four insets at 0) otherwise wins. Pick an edge, then open.</p>
         <div class="bc-drawer-demo-row">
             <button type="button" class="bc-drawer-demo-button" @onclick="() => SetPlacement(0)">Right</button>
             <button type="button" class="bc-drawer-demo-button" @onclick="() => SetPlacement(1)">Left</button>
@@ -17,7 +17,7 @@
                 <div class="bc-drawer-body">
                     <div class="bc-drawer-heading">
                         <DrawerTitle class="bc-drawer-title">Settings</DrawerTitle>
-                        <DrawerDescription class="bc-drawer-description">Shown from the @placement edge. Escape, a backdrop click, the close button — or swiping the panel away — all dismiss it.</DrawerDescription>
+                        <DrawerDescription class="bc-drawer-description">Shown from the @placement edge. Escape, a backdrop click, the close button, or swiping the panel away, all dismiss it.</DrawerDescription>
                     </div>
                     <div class="bc-drawer-actions">
                         <DrawerClose class="bc-drawer-button-secondary">Close</DrawerClose>

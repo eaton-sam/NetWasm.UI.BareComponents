@@ -10,7 +10,7 @@ namespace NetWasm.UI.BareComponents;
 
 /// <summary>
 /// What the parts of a <see cref="ColorArea"/> share: the shared <see cref="ColorState"/>
-/// (the ownable color value and disabled flag, possibly bound to an ancestor — see
+/// (the ownable color value and disabled flag, possibly bound to an ancestor; see
 /// <see cref="ColorState"/>), the x/y axis channels and their ranges, the dragging flag,
 /// the background/thumb/root elements (the pointer math's rect source and focus target),
 /// and whether a <see cref="ColorAreaLabel"/> is rendered. Internal: callers talk to the
@@ -171,7 +171,7 @@ internal sealed class ColorAreaState
     /// The root/background functional style (tracked): <c>--nwui-color-area-hue</c> in degrees, so
     /// consumer CSS can build the area's gradient for the current hue (for example
     /// <c>hsl(var(--nwui-color-area-hue) 0% 50%)</c>). This is state for styling, not a visual
-    /// property — no background is set here.
+    /// property; no background is set here.
     /// </summary>
     /// <returns>The style text.</returns>
     public string HueStyle() =>
@@ -189,7 +189,7 @@ internal sealed class ColorAreaState
         + ";--nwui-color-area-y:" + ColorChannelDisplay.FormatNumber(YPercentFromTop()) + "%"
         + ";--nwui-color-area-hue:" + ColorChannelDisplay.FormatNumber(HueDegrees()) + "deg";
 
-    /// <summary>The thumb's generated <c>aria-label</c> text (tracked): both axis names with their formatted values plus the color's CSS string (there are no Intl color names here — see <see cref="ColorArea"/>).</summary>
+    /// <summary>The thumb's generated <c>aria-label</c> text (tracked): both axis names with their formatted values plus the color's CSS string (there are no Intl color names here; see <see cref="ColorArea"/>).</summary>
     /// <returns>The label text.</returns>
     public string ThumbAriaLabel()
     {
@@ -218,7 +218,7 @@ internal sealed class ColorAreaState
 
     /// <summary>
     /// One hidden input's <c>aria-valuetext</c> (tracked): its channel name and formatted value plus
-    /// the color's CSS string (Kobalte appends the Intl color name instead — see <see cref="ColorArea"/>).
+    /// the color's CSS string (Kobalte appends the Intl color name instead; see <see cref="ColorArea"/>).
     /// </summary>
     /// <param name="channel">The axis channel.</param>
     /// <returns>The value text.</returns>
@@ -294,7 +294,7 @@ internal sealed class ColorAreaState
     /// <summary>
     /// A pointerdown on the background or the thumb: ignored while disabled, for a non-primary
     /// button, or without a measurable rect; otherwise starts the drag, moves the thumb to the
-    /// pointer position (absolute, clamped to the rect — the background's, falling back to the
+    /// pointer position (absolute, clamped to the background's rect, falling back to the
     /// root's, then the thumb's) and focuses the thumb.
     /// </summary>
     /// <param name="e">The pointerdown event.</param>
@@ -437,9 +437,9 @@ internal sealed class ColorAreaState
 
 /// <summary>
 /// A two-dimensional color picker (modeled on Kobalte's <c>ColorArea.Root</c>): a
-/// <c>&lt;div role="group"&gt;</c> providing the state its parts share — the ownable color
-/// value (see <see cref="ColorState"/> for the binding rule), the axis channels, the drag
-/// gesture — and rendering <see cref="ColorAreaLabel"/>, <see cref="ColorAreaBackground"/>
+/// <c>&lt;div role="group"&gt;</c> providing the state its parts share (the ownable color
+/// value, see <see cref="ColorState"/> for the binding rule, the axis channels and the drag
+/// gesture) and rendering <see cref="ColorAreaLabel"/>, <see cref="ColorAreaBackground"/>
 /// (with <see cref="ColorAreaThumb"/>) around it. The root also renders two visually hidden
 /// range inputs (one per axis, <c>data-slot="color-area-hidden-input-x"</c>/<c>"-y"</c>) carrying
 /// the axis values under <see cref="XName"/>/<see cref="YName"/> (falling back to
@@ -448,7 +448,7 @@ internal sealed class ColorAreaState
 /// <remarks>
 /// <para>
 /// The axes default to HSL saturation (x, left 0% to right 100%) and lightness (y, bottom 0% to
-/// top 100%) with the hue fixed — this library's percent axes, so arrows step by 1% (10% with
+/// top 100%) with the hue fixed; this library's percent axes, so arrows step by 1% (10% with
 /// Shift or PageUp/PageDown) and Home/End go to both axes' minimum/maximum.
 /// <see cref="XChannel"/>/<see cref="YChannel"/> select other channels (Kobalte's own defaults
 /// are hue/saturation in HSL space; set <c>XChannel="hue"</c>, <c>YChannel="saturation"</c> for
@@ -464,11 +464,11 @@ internal sealed class ColorAreaState
 /// clamped to the background's <c>GetRect</c>), window moves keep dragging (no pointer capture
 /// in NwUi 0.21), and the release ends the drag and focuses the thumb; the root, background and
 /// thumb publish <c>data-dragging</c> while dragging. ARIA deviates from Kobalte here: the
-/// thumb is the focusable element, so it carries the slider semantics — <c>role="slider"</c>
+/// thumb is the focusable element, so it carries the slider semantics: <c>role="slider"</c>
 /// (no tabindex while disabled), <c>aria-orientation="horizontal"</c>,
 /// <c>aria-valuemin</c>/<c>aria-valuemax</c>/<c>aria-valuenow</c> for the x axis, and an
 /// <c>aria-valuetext</c> combining both axes (for example <c>"Saturation 50%, Lightness 50%"</c>)
-/// — whose generated <c>aria-label</c> names both axes and the color, or points at a rendered
+/// and its generated <c>aria-label</c> names both axes and the color, or points at a rendered
 /// <see cref="ColorAreaLabel"/>; the two hidden range inputs stay as form carriers, each with
 /// <c>aria-roledescription="2D slider"</c>, its axis min/max/step and an
 /// <c>aria-valuetext</c> of channel name, formatted value and color. In Kobalte the thumb is
@@ -478,7 +478,7 @@ internal sealed class ColorAreaState
 /// </para>
 /// <para>
 /// Deviations from Kobalte: the default axes are saturation/lightness (Kobalte defaults to
-/// hue/saturation with lightness fixed, but exposes the choice as props — here
+/// hue/saturation with lightness fixed, but exposes the choice as props; here
 /// <see cref="XChannel"/>/<see cref="YChannel"/> with saturation/lightness defaults, following
 /// this library's HSL channels and the 1%/10% step rule); Home/End go to both axes' bounds
 /// instead of stepping the x axis by a page (Kobalte steps by the x page size); the focusable
@@ -492,7 +492,7 @@ internal sealed class ColorAreaState
 /// the published variables); the hidden inputs are rendered by the root instead of explicit
 /// <c>HiddenInputX</c>/<c>HiddenInputY</c> parts (the <see cref="Slider"/> precedent), and there
 /// are no form-control <c>Description</c>/<c>ErrorMessage</c> parts, <c>required</c>/<c>readOnly</c>
-/// or form-reset restore; no Intl translations or color names — the generated labels use the
+/// or form-reset restore; no Intl translations or color names: the generated labels use the
 /// channel display names and the color's CSS string; no RTL flipping of the horizontal keys
 /// (there is no locale direction here); no <c>colorSpace</c> prop (the channels are this
 /// library's fixed HSL/RGB/alpha set); <c>onChange</c> is <see cref="OnValueChange"/> (library
@@ -512,7 +512,7 @@ public sealed class ColorArea : Component
     /// <summary>The initial color when uncontrolled (<see cref="Value"/> is null). Null (the default) starts from red (<c>hsl(0, 100%, 50%)</c>), Kobalte's default. Ignored while bound to an ancestor color.</summary>
     public ColorValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the new color on user changes only (drag moves and keyboard steps) — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new color on user changes only (drag moves and keyboard steps); never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <see cref="OnValueChange"/> (see <c>AGENTS.md</c>).
@@ -659,9 +659,9 @@ public sealed class ColorAreaBackground : Component
 
 /// <summary>
 /// The draggable thumb (Kobalte's <c>ColorArea.Thumb</c>): a focusable
-/// <c>&lt;span role="slider"&gt;</c> — <c>aria-valuemin</c>/<c>aria-valuemax</c>/<c>aria-valuenow</c>
+/// <c>&lt;span role="slider"&gt;</c>: <c>aria-valuemin</c>/<c>aria-valuemax</c>/<c>aria-valuenow</c>
 /// for the x axis, <c>aria-orientation="horizontal"</c> and an <c>aria-valuetext</c> combining
-/// both axes — publishing its position as the
+/// both axes, publishing its position as the
 /// <c>--nwui-color-area-x</c>/<c>--nwui-color-area-y</c> percentages (y from the top) and the
 /// hue as <c>--nwui-color-area-hue</c>, <c>data-x-value</c>/<c>data-y-value</c>
 /// (the axis values in their displayed domains), <c>data-x-channel</c>/<c>data-y-channel</c>,
@@ -674,7 +674,7 @@ public sealed class ColorAreaBackground : Component
 /// </summary>
 /// <remarks>
 /// Deviation from Kobalte: the thumb is a <c>role="slider"</c> here (Kobalte's thumb is
-/// <c>role="presentation"</c> and only its hidden inputs are sliders — see <see cref="ColorArea"/>),
+/// <c>role="presentation"</c> and only its hidden inputs are sliders; see <see cref="ColorArea"/>),
 /// and it carries no inline <c>position</c>/<c>left</c>/<c>top</c>/
 /// <c>transform</c> style (Kobalte positions it absolutely in the background); its percentages
 /// ride in custom properties for consumer CSS, the pattern of <see cref="SliderThumb"/>.

@@ -8,7 +8,7 @@
             <Tab Value="settings" Disabled="@true" class="bc-tabs-trigger">Settings (soon)</Tab>
         </TabList>
         <TabPanel Value="overview" class="bc-tabs-panel">
-            <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab — the settings tab is disabled, so the arrows skip it.</p>
+            <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab; the settings tab is disabled, so the arrows skip it.</p>
         </TabPanel>
         <TabPanel Value="activity" class="bc-tabs-panel">
             <p>Only the selected panel is shown; the others stay mounted but hidden.</p>

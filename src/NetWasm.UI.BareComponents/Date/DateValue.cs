@@ -15,15 +15,15 @@ namespace NetWasm.UI.Date;
 /// <c>1..9999</c>, the month in <c>1..12</c> and the day in
 /// <c>1..DaysInMonth(year, month)</c>, otherwise it throws
 /// <see cref="ArgumentOutOfRangeException"/>. Day clamping happens only where it is part
-/// of the operation's meaning — <see cref="AddMonths(int)"/> and <see cref="AddYears(int)"/>
+/// of the operation's meaning: <see cref="AddMonths(int)"/> and <see cref="AddYears(int)"/>
 /// clamp the day to the target month (Jan 31 + 1 month is Feb 28/29, never Mar 3), as in
 /// Kobalte's date math.
 /// </para>
 /// <para>
 /// Deviation from relying on <see cref="DateTime"/>: <c>DateTime</c> parsing/formatting
 /// would pull in culture tables. <see cref="Parse(string)"/>/<see cref="TryParse(string, out DateValue)"/>
-/// accept exactly ten ASCII characters — four digits, <c>-</c>, two digits, <c>-</c>, two
-/// digits — and nothing else (no whitespace trimming, no other separators). The default
+/// accept exactly ten ASCII characters (four digits, <c>-</c>, two digits, <c>-</c>, two
+/// digits) and nothing else (no whitespace trimming, no other separators). The default
 /// value (<c>default(DateValue)</c>, year/month/day all zero) is not a valid date; prefer
 /// <see cref="DateValue?"/> for "no date". <see cref="IsValid"/> reports whether a value
 /// obtained any other way (for example <c>default</c>) is a real date.
@@ -77,7 +77,7 @@ public readonly struct DateValue : IEquatable<DateValue>, IComparable<DateValue>
 
     /// <summary>
     /// The day of the week, <c>0</c> = Sunday through <c>6</c> = Saturday, computed
-    /// arithmetically with Sakamoto's algorithm over a small constant table — no lookup
+    /// arithmetically with Sakamoto's algorithm over a small constant table; no lookup
     /// tables of sensitive culture data and no <see cref="DateTime"/>.
     /// </summary>
     /// <remarks>Assumes a valid date; for <c>default(DateValue)</c> the result is meaningless.</remarks>
@@ -137,7 +137,7 @@ public readonly struct DateValue : IEquatable<DateValue>, IComparable<DateValue>
     /// <summary>
     /// The date <paramref name="amount"/> days after this one (negative goes backwards),
     /// rolling over month and year boundaries, computed through a serial day number
-    /// (Howard Hinnant's civil-from-days algorithm) — no <see cref="DateTime"/> and no
+    /// (Howard Hinnant's civil-from-days algorithm); no <see cref="DateTime"/> and no
     /// loops over months.
     /// </summary>
     /// <param name="amount">The number of days to add.</param>

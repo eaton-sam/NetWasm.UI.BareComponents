@@ -95,8 +95,8 @@ internal sealed class MenubarEntry
     }
 
     /// <summary>
-    /// A menubar-driven user change (switching menus): writes the shared signal — the primitive
-    /// follows it — and reports through the menu's callback, if it is a change.
+    /// A menubar-driven user change (switching menus): writes the shared signal: the primitive
+    /// follows it, and reports through the menu's callback, if it is a change.
     /// </summary>
     /// <param name="value">The new open state.</param>
     public void SetOpenFromMenubar(bool value)
@@ -132,7 +132,7 @@ internal sealed class MenubarMenuState
 /// What the parts of a <see cref="Menubar"/> share: the menu registry (in build order), the
 /// root's open-value state (which menu's value is open, so only one is), the roving trigger tab
 /// stop, the cross-menu hover switching (resting the pointer on another trigger while a menu is
-/// open switches to it after <see cref="HoverSwitchMs"/>), and the cross-menu key paths —
+/// open switches to it after <see cref="HoverSwitchMs"/>), and the cross-menu key paths:
 /// ArrowLeft/ArrowRight/Home/End between triggers (switching the open menu while one is open),
 /// and ArrowLeft/ArrowRight from inside an open menu, which opens the neighbouring menu and
 /// moves focus to its first enabled item (deferred one tick, after the panel's own opening
@@ -317,8 +317,8 @@ internal sealed class MenubarState
 
     /// <summary>
     /// A user change of the root's open value: cancels any pending hover switch, writes the
-    /// value signal — even in controlled mode, matching how the menu primitive writes a menu's
-    /// <c>Open</c> signal on a user change, so <c>@bind-Value</c> tracks both directions — and
+    /// value signal (even in controlled mode, matching how the menu primitive writes a menu's
+    /// <c>Open</c> signal on a user change, so <c>@bind-Value</c> tracks both directions), and
     /// reports through <see cref="OnValueChange"/>, if it is a change. Callers instead write
     /// <see cref="Controllable{T}.Signal"/> directly, which the root's sync effect applies to the
     /// menus silently (no callbacks at all); see <see cref="SyncFromValue"/>.
@@ -340,7 +340,7 @@ internal sealed class MenubarState
     /// Applies the root value signal to the registered menus, silently: the named menu opens and
     /// every other menu closes (plain signal writes on each menu's open signal, submenus closed,
     /// no per-menu or root callbacks), so exactly one menu is open. Run by the root's effect
-    /// whenever the value signal changes — a caller's write, or a user change the menubar itself
+    /// whenever the value signal changes: a caller's write, or a user change the menubar itself
     /// already applied through the per-menu signals (in which case this finds everything already
     /// in place and changes nothing). Also cancels any pending hover switch.
     /// </summary>
@@ -425,8 +425,8 @@ internal sealed class MenubarState
 
     /// <summary>
     /// The trigger-row key path: moves focus (and the tab stop) from <paramref name="from"/>'s
-    /// trigger for <paramref name="key"/> — ArrowLeft/ArrowRight and Home/End (the horizontal
-    /// keys whatever the orientation publishes; see <see cref="Menubar"/>) — wrapping and
+    /// trigger for <paramref name="key"/>: ArrowLeft/ArrowRight and Home/End (the horizontal
+    /// keys whatever the orientation publishes; see <see cref="Menubar"/>), wrapping and
     /// skipping disabled triggers. While a menu is open the move also opens the target menu
     /// (closing the previous one); with none open it only moves focus.
     /// </summary>
@@ -460,8 +460,8 @@ internal sealed class MenubarState
     /// <summary>
     /// The inside-menu key path: ArrowLeft/ArrowRight while focus is in <paramref name="current"/>'s
     /// open menu opens the neighbouring enabled menu (closing this one, each reported) and moves
-    /// focus to its first enabled item on the next tick — after the new panel's own opening
-    /// focus — or to its trigger when it has no enabled item. Other keys are the primitive
+    /// focus to its first enabled item on the next tick, after the new panel's own opening
+    /// focus, or to its trigger when it has no enabled item. Other keys are the primitive
     /// menu's (its handler runs after this one on the same panel).
     /// </summary>
     /// <param name="key">The <c>keydown</c> key.</param>
@@ -492,8 +492,8 @@ internal sealed class MenubarState
     /// <summary>
     /// The cross-menu switch shared by the inside-menu arrow keys and hover switching: closes
     /// <paramref name="current"/> (without reporting a root close in between) and opens
-    /// <paramref name="target"/> — each through its own callback, then one root value change to
-    /// the target's value — remembers the target's trigger as the tab stop, and moves focus to
+    /// <paramref name="target"/> (each through its own callback, then one root value change to
+    /// the target's value), remembers the target's trigger as the tab stop, and moves focus to
     /// the target's first enabled item on the next tick (after the new panel's own opening
     /// focus), or to its trigger when it has no enabled item.
     /// </summary>
@@ -623,7 +623,7 @@ internal sealed class MenubarState
 /// <summary>
 /// The root of a compound menubar (modeled on Kobalte's <c>Menubar.Root</c>, the WAI-ARIA menubar
 /// pattern): a persistent row of <see cref="MenubarMenu"/>s, each a menu primitive root
-/// registered with this menubar — <c>&lt;div role="menubar"&gt;</c> providing the state the menus
+/// registered with this menubar: <c>&lt;div role="menubar"&gt;</c> providing the state the menus
 /// share (the root open value, which menu is open, the roving trigger tab stop) and rendering
 /// the menus around it. Only one menu is open at a time: opening one closes the others (each
 /// reported through its own <c>OnOpenChange</c>, then one root <see cref="OnValueChange"/>). One
@@ -636,7 +636,7 @@ internal sealed class MenubarState
 /// as with the inside-menu arrows; leaving the trigger first cancels the switch), and hovering
 /// with no menu open opens nothing. Enter, Space and ArrowDown open the focused trigger's menu
 /// (on its first item), ArrowUp on its last, and Escape closes it and returns focus to its
-/// trigger — the menu primitive's behavior, unchanged.
+/// trigger: the menu primitive's behavior, unchanged.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -648,8 +648,8 @@ internal sealed class MenubarState
 /// <para>
 /// Ownable state follows the library convention, with the primitive's write-through twist: on a
 /// user change (click or keyboard on a trigger, Escape, an item selection, arrow or hover
-/// switching) the menubar writes the caller's <see cref="Value"/> signal — as the underlying
-/// menu primitive writes a menu's <see cref="MenubarMenu.Open"/> signal — and then fires
+/// switching) the menubar writes the caller's <see cref="Value"/> signal, as the underlying
+/// menu primitive writes a menu's <see cref="MenubarMenu.Open"/> signal, and then fires
 /// <see cref="OnValueChange"/>, so <c>@bind-Value</c> tracks both directions. A caller writing
 /// <see cref="Value"/> instead opens the named menu and silently closes the others (plain
 /// signal writes through each menu's open signal: no root or per-menu callback fires). Control a
@@ -657,7 +657,7 @@ internal sealed class MenubarState
 /// <see cref="MenubarMenu.DefaultOpen"/> states, not both at once: root writes flow down to the
 /// per-menu signals, while a direct per-menu write after the build is not reported to the root
 /// value (a menu that merely <em>starts</em> open is adopted as the root value silently at
-/// registration — see <see cref="MenubarMenu"/>).
+/// registration; see <see cref="MenubarMenu"/>).
 /// </para>
 /// <para>
 /// Deviations from Kobalte: hover switching waits 100&nbsp;ms on <c>pointerenter</c> (cancelled
@@ -670,12 +670,12 @@ internal sealed class MenubarState
 /// between triggers are always ArrowLeft/ArrowRight
 /// (the primitive trigger reserves ArrowUp/ArrowDown for opening), so <see cref="Orientation"/>
 /// only publishes <c>data-orientation</c>/<c>aria-orientation</c> rather than switching the
-/// navigation keys — a vertical menubar navigates left/right in this version. This is a
+/// navigation keys: a vertical menubar navigates left/right in this version. This is a
 /// deferred accessibility item: fixing it requires the primitive <c>MenuTrigger</c> to stop
 /// unconditionally owning ArrowUp/ArrowDown as its open keys (or to accept the menubar's
 /// orientation), which is upstream support this library does not have yet; inside-menu and
 /// hover switching focus the first enabled item of the next menu on the next tick (the
-/// primitive's own opening focus runs first), rather than synchronously; and there is no
+/// primitive's own opening focus runs first), rather than synchronously, and there is no
 /// <c>as</c> polymorphism (library-wide v1 decision). A part used outside a <see cref="Menubar"/>
 /// throws (<c>No value provided for context 'NetWasm.UI.BareComponents.Menubar'</c>), and a part
 /// of a menu used outside its <see cref="MenubarMenu"/> throws the menu context error.
@@ -683,16 +683,16 @@ internal sealed class MenubarState
 /// </remarks>
 public sealed class Menubar : Component
 {
-    /// <summary>The open menu's value, owned by the caller (null for none open). Leave it null (the default) to let the menubar keep its own. On a user change the menubar writes this signal and then fires <see cref="OnValueChange"/> (the menu primitive's write-through); writes by the caller are applied silently — see the class remarks.</summary>
+    /// <summary>The open menu's value, owned by the caller (null for none open). Leave it null (the default) to let the menubar keep its own. On a user change the menubar writes this signal and then fires <see cref="OnValueChange"/> (the menu primitive's write-through); writes by the caller are applied silently; see the class remarks.</summary>
     public Signal<string?>? Value { get; set; }
 
     /// <summary>The value of the menu open when first rendered, when <see cref="Value"/> is not set. Null (the default) opens nothing. A value naming no menu opens nothing until that menu registers.</summary>
     public string? DefaultValue { get; set; }
 
-    /// <summary>Called with the new open value when the user opens, closes or switches a menu (the open menu's value, or null when the last menu closes) — never when the caller writes <see cref="Value"/>. Fires after the affected menus' own <see cref="MenubarMenu.OnOpenChange"/> callbacks.</summary>
+    /// <summary>Called with the new open value when the user opens, closes or switches a menu (the open menu's value, or null when the last menu closes); never when the caller writes <see cref="Value"/>. Fires after the affected menus' own <see cref="MenubarMenu.OnOpenChange"/> callbacks.</summary>
     public Action<string?>? OnValueChange { get; set; }
 
-    /// <summary>The axis the triggers align with: <c>"horizontal"</c> (the default) or <c>"vertical"</c>, published as <c>data-orientation</c>/<c>aria-orientation</c> on the root. Any other value counts as horizontal. (Navigation keys stay ArrowLeft/ArrowRight either way — see the class remarks.)</summary>
+    /// <summary>The axis the triggers align with: <c>"horizontal"</c> (the default) or <c>"vertical"</c>, published as <c>data-orientation</c>/<c>aria-orientation</c> on the root. Any other value counts as horizontal. (Navigation keys stay ArrowLeft/ArrowRight either way; see the class remarks.)</summary>
     public string Orientation { get; set; } = "horizontal";
 
     /// <summary>Whether arrow navigation between triggers loops from the last to the first and back. On by default (Kobalte's <c>loop</c>).</summary>
@@ -743,21 +743,21 @@ public sealed class Menubar : Component
 /// menu's initial open state from it (the root wins over <see cref="DefaultOpen"/>); a menu
 /// that starts open while the root names none is adopted as the root value silently (first in
 /// build order wins). Afterwards the root value drives this menu's open signal on caller
-/// writes, while direct writes to <see cref="Open"/> are not reported to the root — control
+/// writes, while direct writes to <see cref="Open"/> are not reported to the root; control
 /// through one of the two, not both (see <see cref="Menubar"/>).
 /// </para>
 /// <para>
 /// Deviation from Kobalte: a null or empty <see cref="Value"/> gets a generated one
-/// (<c>UseId("menubar-menu")</c>, as Kobalte generates a unique id) instead of being required —
+/// (<c>UseId("menubar-menu")</c>, as Kobalte generates a unique id) instead of being required;
 /// such a menu can still be opened by its trigger and arrows, but the caller cannot name it in
 /// the root's <see cref="Menubar.DefaultValue"/>/<see cref="Menubar.Value"/> (it is readable
-/// from <c>data-slot-value</c>); and the menu is always non-modal in effect — opening it does not
+/// from <c>data-slot-value</c>), and the menu is always non-modal in effect; opening it does not
 /// take the trigger out of the tab order the way Kobalte's modal menus do.
 /// </para>
 /// </remarks>
 public sealed class MenubarMenu : Component
 {
-    /// <summary>This menu's value: the key the root's open value (<see cref="Menubar.Value"/>/<see cref="Menubar.DefaultValue"/>) names while this menu is open. Null or empty (the default) generates one with <c>UseId("menubar-menu")</c> — published as <c>data-slot-value</c> on the menu and trigger parts, but not nameable by the caller in advance.</summary>
+    /// <summary>This menu's value: the key the root's open value (<see cref="Menubar.Value"/>/<see cref="Menubar.DefaultValue"/>) names while this menu is open. Null or empty (the default) generates one with <c>UseId("menubar-menu")</c>, published as <c>data-slot-value</c> on the menu and trigger parts, but not nameable by the caller in advance.</summary>
     public string? Value { get; set; }
 
     /// <summary>The controlled open state, owned by the caller. Leave it null (the default) to let the menu keep its own.</summary>
@@ -766,7 +766,7 @@ public sealed class MenubarMenu : Component
     /// <summary>The initial open state when <see cref="Open"/> is not set.</summary>
     public bool DefaultOpen { get; set; }
 
-    /// <summary>Called with the new state when the user opens or closes this menu (including when another menu opening closes it) — never when the caller writes <see cref="Open"/> or the root's <see cref="Menubar.Value"/> drives this menu.</summary>
+    /// <summary>Called with the new state when the user opens or closes this menu (including when another menu opening closes it); never when the caller writes <see cref="Open"/> or the root's <see cref="Menubar.Value"/> drives this menu.</summary>
     public Action<bool>? OnOpenChange { get; set; }
 
     /// <summary>The menu's parts: a <see cref="MenubarTrigger"/> and a <see cref="MenubarContent"/>.</summary>
@@ -795,7 +795,7 @@ public sealed class MenubarMenu : Component
 /// The button that opens and closes its <see cref="MenubarContent"/> and anchors it: the menu
 /// primitive's trigger (click toggles; Enter/Space open on the first item, ArrowDown on the
 /// first and ArrowUp on the last) plus the menubar's roving-tabindex wiring added through its
-/// forwarded attributes — one trigger at a time has <c>tabindex="0"</c>, ArrowLeft/ArrowRight
+/// forwarded attributes, one trigger at a time has <c>tabindex="0"</c>, ArrowLeft/ArrowRight
 /// and Home/End move focus between the triggers (and switch the open menu while one is open),
 /// disabled triggers are skipped, focusing or clicking a trigger remembers it as the tab stop,
 /// and resting the pointer on it while another menu is open switches the open menu after
@@ -804,7 +804,7 @@ public sealed class MenubarMenu : Component
 /// </summary>
 /// <remarks>
 /// Deviation from Kobalte: there are no link triggers (a trigger with an <c>href</c> outside a
-/// menu) — every trigger belongs to a menu here; hover switching is delayed (see
+/// menu); every trigger belongs to a menu here; hover switching is delayed (see
 /// <see cref="Menubar"/>).
 /// </remarks>
 public sealed class MenubarTrigger : Component
@@ -885,7 +885,7 @@ public sealed class MenubarTrigger : Component
 /// <remarks>
 /// Deviations from Kobalte: the placement props are separate <c>Side</c>/<c>Align</c> strings
 /// (the primitive's) instead of Kobalte's composite <c>placement</c>; its <c>id</c> is generated
-/// by the primitive so the trigger can point at it; and there are no focus-handler props.
+/// by the primitive so the trigger can point at it, and there are no focus-handler props.
 /// </remarks>
 public sealed class MenubarContent : Component
 {
@@ -961,7 +961,7 @@ public sealed class MenubarSub : Component
     /// <summary>The initial open state when <see cref="Open"/> is not set.</summary>
     public bool DefaultOpen { get; set; }
 
-    /// <summary>Called with the new state when the user opens or closes the submenu — never when the caller writes <see cref="Open"/>.</summary>
+    /// <summary>Called with the new state when the user opens or closes the submenu; never when the caller writes <see cref="Open"/>.</summary>
     public Action<bool>? OnOpenChange { get; set; }
 
     /// <summary>The submenu's parts: a <see cref="MenubarSubTrigger"/> and a <see cref="MenubarSubContent"/>.</summary>
@@ -1044,7 +1044,7 @@ public sealed class MenubarSubTrigger : Component
 /// <see cref="MenubarSub"/> (using it outside throws).
 /// </summary>
 /// <remarks>
-/// Deviations from Kobalte: as on <see cref="DropdownMenuSubContent"/> — placement is
+/// Deviations from Kobalte: as on <see cref="DropdownMenuSubContent"/>: placement is
 /// computed locally next to the trigger row (the 0.21 primitive cannot anchor to a row),
 /// the props are separate <c>Side</c>/<c>Align</c> strings, and the primitive-generated
 /// content <c>id</c> means the trigger's <c>aria-controls</c> does not resolve in 0.21.
@@ -1099,7 +1099,7 @@ public sealed class MenubarSubContent : Component
 /// arrow keys and typeahead. Must be used inside a <see cref="MenubarMenu"/> (using it outside
 /// throws the context error).
 /// </summary>
-/// <remarks>Deviation from Kobalte: the <c>closeOnSelect</c> prop is not exposed — the primitive always closes on selection unless <c>KeepOpen</c> is set.</remarks>
+/// <remarks>Deviation from Kobalte: the <c>closeOnSelect</c> prop is not exposed: the primitive always closes on selection unless <c>KeepOpen</c> is set.</remarks>
 public sealed class MenubarItem : Component
 {
     /// <summary>Called when the user selects the item. Set <c>KeepOpen</c> on the argument to keep the menu open after this selection.</summary>
@@ -1150,9 +1150,9 @@ public sealed class MenubarItem : Component
 /// <see cref="MenubarMenu"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviations from Kobalte: Kobalte's checkbox item stays open on selection by default — here
+/// Deviations from Kobalte: Kobalte's checkbox item stays open on selection by default; here
 /// the primitive closes it, so set <c>KeepOpen</c> in <see cref="OnSelect"/> to keep the menu
-/// open; and there is no indeterminate state.
+/// open, and there is no indeterminate state.
 /// </remarks>
 public sealed class MenubarCheckboxItem : Component
 {
@@ -1162,7 +1162,7 @@ public sealed class MenubarCheckboxItem : Component
     /// <summary>The initial checked state when <see cref="Checked"/> is not set.</summary>
     public bool DefaultChecked { get; set; }
 
-    /// <summary>Called with the new state when the user toggles the item — never when the caller writes <see cref="Checked"/>.</summary>
+    /// <summary>Called with the new state when the user toggles the item; never when the caller writes <see cref="Checked"/>.</summary>
     public Action<bool>? OnCheckedChange { get; set; }
 
     /// <summary>Called when the user selects the item, before it toggles. Set <c>KeepOpen</c> on the argument to keep the menu open after this selection.</summary>
@@ -1214,7 +1214,7 @@ public sealed class MenubarCheckboxItem : Component
 /// more than one group. Must be used inside a <see cref="MenubarMenu"/> (using it outside throws
 /// the context error).
 /// </summary>
-/// <remarks>Deviation from Kobalte: the group's <c>disabled</c> prop is not exposed — disable individual items instead.</remarks>
+/// <remarks>Deviation from Kobalte: the group's <c>disabled</c> prop is not exposed; disable individual items instead.</remarks>
 public sealed class MenubarRadioGroup : Component
 {
     /// <summary>The checked item's value, owned by the caller. Leave it null (the default) to let the group keep its own.</summary>
@@ -1223,7 +1223,7 @@ public sealed class MenubarRadioGroup : Component
     /// <summary>The initially checked value when <see cref="Value"/> is not set. Empty for none.</summary>
     public string DefaultValue { get; set; } = "";
 
-    /// <summary>Called with the new value when the user checks another item — never when the caller writes <see cref="Value"/>, and not when the already-checked item is selected again.</summary>
+    /// <summary>Called with the new value when the user checks another item; never when the caller writes <see cref="Value"/>, and not when the already-checked item is selected again.</summary>
     public Action<string>? OnValueChange { get; set; }
 
     /// <summary>The group's radio items.</summary>
@@ -1249,7 +1249,7 @@ public sealed class MenubarRadioGroup : Component
 /// unless <see cref="OnSelect"/> sets <c>KeepOpen</c>. Must be used inside a
 /// <see cref="MenubarRadioGroup"/> (using it outside one throws the primitive's context error).
 /// </summary>
-/// <remarks>Deviation from Kobalte: Kobalte's radio item stays open on selection by default — here the primitive closes it, so set <c>KeepOpen</c> in <see cref="OnSelect"/>.</remarks>
+/// <remarks>Deviation from Kobalte: Kobalte's radio item stays open on selection by default; here the primitive closes it, so set <c>KeepOpen</c> in <see cref="OnSelect"/>.</remarks>
 public sealed class MenubarRadioItem : Component
 {
     /// <summary>The value the group gets when this item is checked.</summary>
@@ -1378,7 +1378,7 @@ public sealed class MenubarSeparator : Component
 
 /// <summary>
 /// A keyboard-shortcut hint inside an item: a plain <c>span</c> with
-/// <c>aria-hidden="true"</c> — the hint is visual only, and the item's own label is what
+/// <c>aria-hidden="true"</c>: the hint is visual only, and the item's own label is what
 /// assistive technology reads. The primitive has no shortcut part, so this is markup only, with
 /// no behavior. Must be used inside a <see cref="MenubarMenu"/> (using it outside throws the
 /// context error).

@@ -11,7 +11,7 @@ namespace NetWasm.UI.BareComponents;
 /// <summary>
 /// What the parts of a <see cref="ColorChannelField"/> share: the
 /// <see cref="FormControlState"/> every field part hangs off (input id and the
-/// disabled flag; required/invalid are constantly false — a channel is edited as part
+/// disabled flag; required/invalid are constantly false: a channel is edited as part
 /// of a color, not as a standalone form field), the ownable color value (see
 /// <see cref="Internal.Controllable{T}"/>), the chopped <see cref="ColorChannel"/> this
 /// field edits, the read-only flag, and the raw text being edited (the input shows the
@@ -149,7 +149,7 @@ internal sealed class ColorChannelFieldState
 
     /// <summary>
     /// The input-event path: stores the raw edited text only. Nothing is parsed,
-    /// clamped or reported until a commit (blur/Enter) — that is what lets the user type
+    /// clamped or reported until a commit (blur/Enter), which is what lets the user type
     /// partial text. Ignored while disabled or read-only (the sync bump re-displays the
     /// committed channel).
     /// </summary>
@@ -294,7 +294,7 @@ internal sealed class ColorChannelFieldState
 
 /// <summary>
 /// The <c>data-*</c> state every color-channel-field part publishes: the form-control
-/// dataset (<c>data-disabled</c> — required/invalid are constantly absent here) plus
+/// dataset (<c>data-disabled</c>; required/invalid are constantly absent here) plus
 /// <c>data-readonly</c> and <c>data-channel</c> (the channel name). Placed before the
 /// caller's splat, so a caller attribute of the same name wins.
 /// </summary>
@@ -332,15 +332,15 @@ internal static class ColorChannelFieldData
 /// <summary>
 /// One channel of a color as a numeric spinbutton input (modeled on Kobalte's
 /// <c>ColorChannelField.Root</c>): a <c>&lt;div role="group"&gt;</c> that provides the
-/// state its parts share — a <see cref="FormControlState"/> (input id, disabled flag,
-/// description/error registration) plus the ownable color value and the
-/// <see cref="Channel"/> — and renders <see cref="ColorChannelFieldLabel"/>,
+/// state its parts share (a <see cref="FormControlState"/> with input id, disabled flag
+/// and description/error registration, plus the ownable color value and the
+/// <see cref="Channel"/>) and renders <see cref="ColorChannelFieldLabel"/>,
 /// <see cref="ColorChannelFieldInput"/>, <see cref="ColorChannelFieldDescription"/>
 /// and <see cref="ColorChannelFieldError"/> around it. The root publishes
 /// <c>data-channel</c> and <c>data-channel-value</c> (the formatted channel value);
 /// the input publishes them too, with its <c>aria-valuemin</c>/<c>aria-valuemax</c>/
 /// <c>aria-valuenow</c>/<c>aria-valuetext</c> in the channel's displayed domain (see
-/// <see cref="ColorChannel"/>: bytes, degrees, or percents — alpha is a percent).
+/// <see cref="ColorChannel"/>: bytes, degrees, or percents, with alpha as a percent).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -362,14 +362,14 @@ internal static class ColorChannelFieldData
 /// <para>
 /// Deviations from Kobalte: the value is an ownable <see cref="ColorValue"/> triple
 /// (not Kobalte's color object, and <see cref="Channel"/> selects the channel directly
-/// instead of a separate color-space prop — saturation/lightness are the HSL channels,
+/// instead of a separate color-space prop; saturation/lightness are the HSL channels,
 /// there is no HSV-brightness channel); the callback follows the library convention
 /// (<see cref="OnValueChange"/>, not Kobalte's <c>onChange</c>); there are no spin
 /// buttons and no hidden form input (Kobalte's <c>IncrementTrigger</c>/
-/// <c>DecrementTrigger</c>/<c>HiddenInput</c> parts are not ported — a channel field is
+/// <c>DecrementTrigger</c>/<c>HiddenInput</c> parts are not ported: a channel field is
 /// normally edited inside a picker, and keyboard stepping covers the number entry);
 /// the field is not composed from <see cref="NumberField"/> (see
-/// <see cref="ColorChannelFieldState"/> for why — it reuses NumberField's keyboard
+/// <see cref="ColorChannelFieldState"/> for why; it reuses NumberField's keyboard
 /// semantics and culture-free parsing instead); there is no <c>as</c> polymorphism
 /// (library-wide v1 decision); inside a <see cref="ColorPicker"/> with no own
 /// <see cref="Value"/> the field binds to the picker's shared color (see
@@ -402,7 +402,7 @@ public sealed class ColorChannelField : Component
     /// <summary>The initial color when uncontrolled (<see cref="Value"/> is null). Null (the default) starts from red (<c>hsl(0, 100%, 50%)</c>), Kobalte's channel-field default. Ignored while bound to an ancestor color.</summary>
     public ColorValue? DefaultValue { get; set; }
 
-    /// <summary>Called with the new color on user commits and steps only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new color on user commits and steps only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
@@ -542,7 +542,7 @@ public sealed class ColorChannelFieldError : Component
 /// <c>aria-valuenow</c>/<c>aria-valuetext</c> plus <c>data-channel-value</c> for the
 /// formatted channel value. Typing edits raw text only; blur and Enter commit (parse,
 /// clamp, replace the channel), Escape reverts. ArrowUp/ArrowDown step by one
-/// displayed unit, PageUp/PageDown by ten, Home/End jump to the bounds — each
+/// displayed unit, PageUp/PageDown by ten, Home/End jump to the bounds, each
 /// committing through the user-change path. Must be used inside a
 /// <see cref="ColorChannelField"/> (using it outside throws the context error).
 /// </summary>

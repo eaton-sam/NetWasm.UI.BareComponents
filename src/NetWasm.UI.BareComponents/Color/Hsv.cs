@@ -67,7 +67,7 @@ public readonly struct Hsv : IEquatable<Hsv>
             alpha);
     }
 
-    /// <summary>The CSS form <c>hsv(h, s%, v%)</c> with whole-number components (rounded, ASCII digits — no culture). Display only; the parser does not read it back.</summary>
+    /// <summary>The CSS form <c>hsv(h, s%, v%)</c> with whole-number components (rounded, ASCII digits, no culture). Display only; the parser does not read it back.</summary>
     /// <returns>The <c>hsv(...)</c> text.</returns>
     public override string ToString() =>
         "hsv(" + ColorValue.FormatInt(ColorValue.RoundToInt(Hue)) + ", "

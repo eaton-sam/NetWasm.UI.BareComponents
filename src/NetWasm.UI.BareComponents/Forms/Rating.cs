@@ -12,7 +12,7 @@ namespace NetWasm.UI.BareComponents.Forms;
 /// <see cref="Internal.Controllable{T}"/>), the normalized <see cref="Max"/>/<see cref="Step"/>,
 /// the disabled/read-only flags and the input <c>name</c>, plus the hover preview (null while
 /// the pointer is not over an item). Internal: the rating generates its own items, so no part
-/// reads this context from outside — it is provided for symmetry with the other compound
+/// reads this context from outside; it is provided for symmetry with the other compound
 /// components and for the items' own bindings.
 /// </summary>
 /// <remarks>
@@ -128,7 +128,7 @@ internal sealed class RatingState
     /// <summary>
     /// The 1-based item the checked state and the tab stop sit on (tracked): the ceiling of
     /// the rating (a half rating checks the item above it, as in Kobalte), or the first item
-    /// while the rating is 0 — an intentional improvement over Kobalte, which has no tab stop
+    /// while the rating is 0: an intentional improvement over Kobalte, which has no tab stop
     /// at 0 (see <see cref="Rating"/>).
     /// </summary>
     public int TabStopItem()
@@ -155,7 +155,7 @@ internal sealed class RatingState
     /// <summary>
     /// Whether <paramref name="item"/> (1-based) is filled by the preview or the rating
     /// (tracked): every item up to the ceiling of the effective value (so a half rating fills
-    /// the item above it halfway — see <see cref="IsHalfItem"/>).
+    /// the item above it halfway; see <see cref="IsHalfItem"/>).
     /// </summary>
     /// <param name="item">The item index, 1-based.</param>
     public bool IsHighlightedItem(int item)
@@ -180,7 +180,7 @@ internal sealed class RatingState
     }
 
     /// <summary>
-    /// Formats a (snapped) rating with an ASCII digit loop — no culture tables, no
+    /// Formats a (snapped) rating with an ASCII digit loop; no culture tables, no
     /// non-string interpolation: <c>"3"</c>, <c>"2.5"</c>, <c>"0.25"</c>. Internal values are
     /// bounded by <see cref="Max"/>, so the integer part fits an <see cref="int"/>.
     /// </summary>
@@ -211,7 +211,7 @@ internal sealed class RatingState
 }
 
 /// <summary>
-/// A rating control (modeled on Kobalte's <c>Rating.Root</c>, following its radiogroup ARIA —
+/// A rating control (modeled on Kobalte's <c>Rating.Root</c>, following its radiogroup ARIA,
 /// not a slider): a <c>&lt;div role="radiogroup"&gt;</c> rendering <see cref="Max"/> item
 /// buttons of <c>role="radio"</c> in a row plus a hidden text input that carries the value in
 /// a form. The rating is an ownable triple
@@ -222,8 +222,8 @@ internal sealed class RatingState
 /// <para>
 /// Every item publishes <c>data-slot="rating-item"</c>, <c>data-value</c> (its integer value),
 /// <c>data-slot-value</c>, <c>aria-checked</c> and <c>data-checked</c> on the item the rating
-/// checks (the ceiling for a half rating, as in Kobalte), and — from the hover preview while
-/// the pointer is over the control, else from the rating — <c>data-filled</c> and its alias
+/// checks (the ceiling for a half rating, as in Kobalte), and, from the hover preview while
+/// the pointer is over the control, else from the rating, <c>data-filled</c> and its alias
 /// <c>data-highlighted</c> on the filled items and <c>data-half</c> on a half-filled one. The
 /// root publishes the preview as <c>data-preview</c> (absent while not hovering) plus
 /// <c>data-disabled</c>/<c>data-readonly</c>. Pointer-enter on an item previews that item's
@@ -254,7 +254,7 @@ internal sealed class RatingState
 /// position within the item on pointer-move; NetWasm.UI events carry no pointer position this
 /// library can use, so half ratings come from the keyboard). At value 0 the first item is the
 /// tab stop (see <see cref="RatingState.TabStopItem"/>): an intentional improvement over
-/// Kobalte, which has no tab stop at 0 — there the rating is unreachable by keyboard until a
+/// Kobalte, which has no tab stop at 0; there the rating is unreachable by keyboard until a
 /// value exists, whereas here the first item is always tabbable so the keyboard can reach it
 /// and rate with the arrow keys. Home selects <see cref="Step"/>
 /// (the minimum rating; Kobalte selects 1, which is the same at the default step). While
@@ -275,7 +275,7 @@ public sealed class Rating : Component
     /// <summary>The initial rating when uncontrolled (<see cref="Value"/> is null). Defaults to 0 (no rating).</summary>
     public double DefaultValue { get; set; }
 
-    /// <summary>Called with the new rating on user selections only — never when the caller writes <see cref="Value"/>.</summary>
+    /// <summary>Called with the new rating on user selections only; never when the caller writes <see cref="Value"/>.</summary>
     /// <remarks>
     /// Deviation from Kobalte's naming: Kobalte calls this <c>onChange</c>; this library's
     /// convention is <c>OnValueChange</c> (see <c>AGENTS.md</c>).
