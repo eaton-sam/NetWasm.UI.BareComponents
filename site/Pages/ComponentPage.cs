@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BareComponents.Site.Api;
 using BareComponents.Site.Code;
 using BareComponents.Site.Demos;
+using BareComponents.Site.Styles;
 using NetWasm.UI;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
@@ -11,7 +12,7 @@ namespace BareComponents.Site.Pages;
 /// <summary>
 /// The /components/&lt;slug&gt; page: title and description, an anatomy line (the family's part
 /// names), one live demo panel per demo (with a Show code / Hide code toggle showing the exact
-/// .nwui source that ran), then an API reference section per part and previous/next links to the
+/// .nwui source that ran and the family's example CSS, in tabs), then an API reference section per part and previous/next links to the
 /// neighbouring families in catalog order. Families without a demo yet show a placeholder where
 /// the demo will go.
 /// </summary>
@@ -85,7 +86,13 @@ public sealed class ComponentPage : Component
                         () => showCode.Value,
                         () => Div(
                             Class("border-t border-zinc-200 p-4"),
-                            new CodeBlock { Source = DemoSource(demo.SourceKey), Lang = "nwui", Caption = demo.SourceKey + ".nwui" })))));
+                            new CodeTabs
+                            {
+                                NwuiSource = DemoSource(demo.SourceKey),
+                                NwuiCaption = demo.SourceKey + ".nwui",
+                                CssSource = ExampleSources.ForSlug(entry.Slug),
+                                CssCaption = entry.Slug + ".css",
+                            })))));
         }
 
         if (entry.ApiTypes.Length > 0)
