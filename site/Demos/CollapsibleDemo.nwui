@@ -1,0 +1,50 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-collapsible-demo">
+    <div class="bc-collapsible-demo-block">
+        <h3 class="bc-collapsible-demo-heading">Controlled details</h3>
+        <p class="bc-collapsible-demo-note">The trigger's content goes in the named <code>Trigger</code> slot and the panel's content is the default content — there are no separate trigger/content parts, so the button and panel are styled from the root. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed.</p>
+        <Collapsible @bind-Open="detailsOpen" OnOpenChange="@ApplyDetailsOpen" class="bc-collapsible">
+            <template slot="Trigger"><span>Shipping details</span></template>
+            <div>
+                <p>Orders ship within 24 hours. The trigger announces its state with <code>aria-expanded</code>, and every part publishes <code>data-state="open"</code> or <code>"closed"</code>.</p>
+            </div>
+        </Collapsible>
+        <div class="bc-collapsible-demo-row">
+            <button type="button" class="bc-collapsible-demo-button" @onclick="OpenFromPage">Open from the page</button>
+            <button type="button" class="bc-collapsible-demo-button" @onclick="CloseFromPage">Close from the page</button>
+            <span class="bc-collapsible-demo-note">Last change: @detailsStatus.</span>
+        </div>
+    </div>
+
+    <div class="bc-collapsible-demo-block">
+        <h3 class="bc-collapsible-demo-heading">Open by default, and disabled</h3>
+        <Collapsible DefaultOpen="@true" class="bc-collapsible">
+            <template slot="Trigger"><span>Advanced options</span></template>
+            <div>
+                <p>This one starts open: <code>DefaultOpen</code> seeds its own state when no signal is given.</p>
+            </div>
+        </Collapsible>
+        <Collapsible Disabled="@true" class="bc-collapsible">
+            <template slot="Trigger"><span>Disabled details</span></template>
+            <div>
+                <p>This panel stays hidden: the trigger is disabled.</p>
+            </div>
+        </Collapsible>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> detailsOpen = new(false);
+    private readonly Signal<string> detailsStatus = new("none yet");
+
+    private void ApplyDetailsOpen(bool open)
+    {
+        detailsOpen.Value = open;
+        detailsStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void OpenFromPage() => detailsOpen.Value = true;
+
+    private void CloseFromPage() => detailsOpen.Value = false;
+}

@@ -1,0 +1,59 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">OTP Field</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A one-time-code field of single-character slots: typing fills a slot and moves to
+            the next, Backspace clears or retreats, Delete clears, arrow keys and Home/End move
+            focus, and a paste distributes across the slots. The value is an ownable triple
+            (<code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code>);
+            <code>OnComplete</code> fires once when every slot is filled. Characters are
+            filtered to ASCII letters and digits unless <code>IsAllowed</code> says otherwise.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Six-digit code</h2>
+            <OTPField Id="demo-code" Length="@(6)" Value="@code" OnValueChange="@ApplyCode" OnComplete="@CompleteCode" Name="code" class="space-y-1.5">
+                <OtpFieldLabel class="block text-sm font-medium">Verification code</OtpFieldLabel>
+                <OtpFieldInput class="flex gap-1.5 [&_[data-slot=otp-field-input]]:w-10 [&_[data-slot=otp-field-input]]:rounded-lg [&_[data-slot=otp-field-input]]:border [&_[data-slot=otp-field-input]]:border-zinc-300 [&_[data-slot=otp-field-input]]:px-2 [&_[data-slot=otp-field-input]]:py-2 [&_[data-slot=otp-field-input]]:text-center [&_[data-slot=otp-field-input]]:text-sm [&_[data-slot=otp-field-input]]:focus:border-sky-500 [&_[data-slot=otp-field-input]]:focus:outline-none" />
+                <OtpFieldDescription class="text-xs text-zinc-500">We sent a code to your email. @codeStatus</OtpFieldDescription>
+                <OtpFieldHiddenInput />
+            </OTPField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Four digits, prefilled</h2>
+            <OTPField Id="demo-pin" Length="@(4)" DefaultValue="20" class="space-y-1.5">
+                <OtpFieldLabel class="block text-sm font-medium text-zinc-400">PIN (two digits prefilled)</OtpFieldLabel>
+                <OtpFieldInput class="flex gap-1.5 [&_[data-slot=otp-field-input]]:w-10 [&_[data-slot=otp-field-input]]:rounded-lg [&_[data-slot=otp-field-input]]:border [&_[data-slot=otp-field-input]]:border-zinc-300 [&_[data-slot=otp-field-input]]:px-2 [&_[data-slot=otp-field-input]]:py-2 [&_[data-slot=otp-field-input]]:text-center [&_[data-slot=otp-field-input]]:text-sm [&_[data-slot=otp-field-input]]:focus:border-sky-500 [&_[data-slot=otp-field-input]]:focus:outline-none" />
+            </OTPField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <OTPField Id="demo-locked" Length="@(4)" DefaultValue="99" Disabled="@true" class="space-y-1.5">
+                <OtpFieldLabel class="block text-sm font-medium text-zinc-400">Locked code</OtpFieldLabel>
+                <OtpFieldInput class="flex gap-1.5 opacity-50 [&_[data-slot=otp-field-input]]:w-10 [&_[data-slot=otp-field-input]]:rounded-lg [&_[data-slot=otp-field-input]]:border [&_[data-slot=otp-field-input]]:border-zinc-300 [&_[data-slot=otp-field-input]]:px-2 [&_[data-slot=otp-field-input]]:py-2 [&_[data-slot=otp-field-input]]:text-center [&_[data-slot=otp-field-input]]:text-sm" />
+            </OTPField>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string> code = new("");
+    private readonly Signal<string> codeStatus = new("");
+
+    private void ApplyCode(string value)
+    {
+        code.Value = value;
+        if (value.Length < 6)
+        {
+            codeStatus.Value = "";
+        }
+    }
+
+    private void CompleteCode(string value) => codeStatus.Value = "Complete: " + value;
+}

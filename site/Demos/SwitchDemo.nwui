@@ -1,0 +1,47 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-switch-demo">
+    <Switch Id="bc-switch-notifications" @bind-Checked="notify" OnCheckedChange="@ApplyNotify" Name="notifications" class="bc-switch">
+        <SwitchInput />
+        <SwitchControl class="bc-switch-control">
+            <SwitchThumb class="bc-switch-thumb" />
+        </SwitchControl>
+        <SwitchLabel class="bc-switch-label">Email notifications</SwitchLabel>
+        <SwitchDescription class="bc-switch-description">A weekly digest, no spam.</SwitchDescription>
+    </Switch>
+    <p class="bc-switch-demo-note">Notifications are @if (notify.Value) { <span>on</span> } else { <span>off</span> }.</p>
+
+    <Switch Id="bc-switch-marketing" DefaultChecked="@true" Required="@true" Invalid="@marketingInvalid" Name="marketing" class="bc-switch">
+        <SwitchInput />
+        <SwitchControl class="bc-switch-control">
+            <SwitchThumb class="bc-switch-thumb" />
+        </SwitchControl>
+        <SwitchLabel class="bc-switch-label">
+            Marketing emails
+            <template slot="RequiredIndicator"><span class="bc-switch-required-mark">*</span></template>
+        </SwitchLabel>
+        <div class="bc-switch-error-slot">
+            @if (marketingInvalid.Value) {
+                <SwitchError class="bc-switch-error">Marketing consent is required to continue.</SwitchError>
+            }
+        </div>
+    </Switch>
+    <button type="button" class="bc-switch-demo-button" @onclick="ToggleMarketingInvalid">Toggle invalid</button>
+
+    <Switch Id="bc-switch-sms" Disabled="@true" class="bc-switch">
+        <SwitchInput />
+        <SwitchControl class="bc-switch-control">
+            <SwitchThumb class="bc-switch-thumb" />
+        </SwitchControl>
+        <SwitchLabel class="bc-switch-label">SMS notifications (off for your plan)</SwitchLabel>
+    </Switch>
+</section>
+
+@code {
+    private readonly Signal<bool> notify = new(true);
+    private readonly Signal<bool> marketingInvalid = new(true);
+
+    private void ApplyNotify(bool value) => notify.Value = value;
+
+    private void ToggleMarketingInvalid() => marketingInvalid.Value = !marketingInvalid.Value;
+}

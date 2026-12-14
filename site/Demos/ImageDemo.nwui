@@ -1,0 +1,33 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-image-demo">
+    <div class="bc-image-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@ToggleSource">Toggle source (good / broken)</Button>
+        <span class="bc-image-demo-status">Status: @status</span>
+    </div>
+    <Image FallbackDelay="@(200)" OnLoadingStatusChange="@(s => OnStatus(s))" class="bc-image">
+        <ImageImg Src="@src" Alt="A blue 288 by 176 placeholder graphic" class="bc-image-img" />
+        <ImageFallback class="bc-image-fallback">
+            <span class="bc-image-fallback-avatar">AB</span>
+            <span class="bc-image-fallback-text">Could not load image</span>
+        </ImageFallback>
+    </Image>
+    <p class="bc-image-demo-status">An empty source is an error, so the fallback stays; a good source hides it once loaded.</p>
+</section>
+
+@code {
+    private const string GoodSrc = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='288' height='176'%3E%3Crect width='288' height='176' fill='%230ea5e9'/%3E%3Ctext x='144' y='93' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif'%3E288x176%3C/text%3E%3C/svg%3E";
+
+    private readonly Signal<string?> src = new(GoodSrc);
+    private readonly Signal<string> status = new("idle");
+
+    private void ToggleSource() => src.Value = string.IsNullOrEmpty(src.Value) ? GoodSrc : "";
+
+    private void OnStatus(ImageLoadingStatus newStatus) => status.Value = newStatus switch
+    {
+        ImageLoadingStatus.Loading => "loading",
+        ImageLoadingStatus.Loaded => "loaded",
+        ImageLoadingStatus.Error => "error",
+        _ => "idle",
+    };
+}

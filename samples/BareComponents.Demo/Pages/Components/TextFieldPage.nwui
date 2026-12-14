@@ -1,0 +1,64 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Text Field</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A native input with shared form wiring: the label's <code>for</code>, the description and
+            error ids and the input's <code>aria-describedby</code> all derive from the root's
+            <code>Id</code> (the input's id). The value is an ownable triple — <code>Value</code> /
+            <code>DefaultValue</code> / <code>OnValueChange</code> — and the callback fires only for
+            user edits, never when the caller writes the signal. Disabled, required, read-only and
+            invalid publish <code>data-disabled</code>, <code>data-required</code>,
+            <code>data-readonly</code> and <code>data-invalid</code> on every part.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled value</h2>
+            <TextField Id="demo-name" @bind-Value="name" OnValueChange="@ApplyName" Required="@true" class="space-y-1.5">
+                <TextFieldLabel class="block text-sm font-medium">
+                    Full name
+                    <template slot="RequiredIndicator"><span class="text-rose-600">*</span></template>
+                </TextFieldLabel>
+                <TextFieldInput placeholder="Ada Lovelace" class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                <TextFieldDescription class="text-xs text-zinc-500">As it appears on your passport. Current value: @name</TextFieldDescription>
+            </TextField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Invalid state (reactive)</h2>
+            <TextField Id="demo-email" Invalid="@invalid" class="space-y-1.5">
+                <TextFieldLabel class="block text-sm font-medium">Email</TextFieldLabel>
+                <TextFieldInput Type="email" placeholder="ada@example.com" class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                <TextFieldDescription class="text-xs text-zinc-500">We never share it.</TextFieldDescription>
+                <div>
+                    @if (invalid.Value) {
+                        <TextFieldError class="text-xs font-medium text-rose-600">Enter a valid email address.</TextFieldError>
+                    }
+                </div>
+            </TextField>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => invalid.Value = !invalid.Value">Toggle invalid</button>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Textarea and read-only</h2>
+            <TextField Id="demo-bio" DefaultValue="Notes for the Analytical Engine." class="space-y-1.5">
+                <TextFieldLabel class="block text-sm font-medium">Bio</TextFieldLabel>
+                <TextFieldTextArea Rows="@(3)" class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+            </TextField>
+            <TextField Id="demo-code" DefaultValue="Set by your workspace admin." ReadOnly="@true" class="space-y-1.5">
+                <TextFieldLabel class="block text-sm font-medium text-zinc-400">Workspace code</TextFieldLabel>
+                <TextFieldInput class="block w-full rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-sm text-zinc-400" />
+            </TextField>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string> name = new("Ada");
+    private readonly Signal<bool> invalid = new(true);
+
+    private void ApplyName(string value) => name.Value = value;
+}

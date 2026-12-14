@@ -1,0 +1,71 @@
+/* Example styles for the Statistic family: the trend colour comes from the published
+   data-direction="increase"|"decrease"|"noChange" on the trend part. */
+
+.bc-statistic {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bc-statistic-label {
+  display: block;
+  font-size: 0.875rem;
+  color: #71717a;
+}
+
+.bc-statistic-value {
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #18181b;
+}
+
+.bc-statistic-unit {
+  font-size: 0.875rem;
+  color: #71717a;
+}
+
+.bc-statistic-trend {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.bc-statistic-trend[data-direction="increase"] {
+  color: #059669;
+}
+
+.bc-statistic-trend[data-direction="decrease"] {
+  color: #e11d48;
+}
+
+.bc-statistic-trend[data-direction="noChange"] {
+  color: #71717a;
+}
+
+.bc-statistic-description {
+  font-size: 0.75rem;
+  color: #71717a;
+}
+
+.bc-statistic-demo {
+  display: grid;
+  gap: 1rem;
+}
+
+.bc-statistic-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-statistic-demo-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.bc-statistic-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

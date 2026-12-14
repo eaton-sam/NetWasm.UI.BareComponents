@@ -1,0 +1,65 @@
+/* Example styles for the Meter family. The fill's colour is driven by the threshold flags
+   the library publishes on every part (data-low / data-high / data-optimum); its width is
+   the caller's own inline style, as documented on MeterFill. */
+
+.bc-meter {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 28rem;
+}
+
+.bc-meter-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.bc-meter-value-label {
+  font-size: 0.875rem;
+  color: #71717a;
+}
+
+.bc-meter-track {
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #e4e4e7;
+}
+
+.bc-meter-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: #10b981;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.bc-meter-fill[data-low] {
+  background: #f59e0b;
+}
+
+.bc-meter-fill[data-high] {
+  background: #e11d48;
+}
+
+.bc-meter-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-meter-demo-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bc-meter-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-meter-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

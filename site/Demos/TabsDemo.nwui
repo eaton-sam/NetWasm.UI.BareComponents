@@ -1,0 +1,45 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-tabs-demo">
+    <Tabs @bind-Value="tab" OnValueChange="@ApplyTab" class="bc-tabs">
+        <TabList class="bc-tabs-list">
+            <Tab Value="overview" class="bc-tabs-trigger">Overview</Tab>
+            <Tab Value="activity" class="bc-tabs-trigger">Activity</Tab>
+            <Tab Value="settings" Disabled="@true" class="bc-tabs-trigger">Settings (soon)</Tab>
+        </TabList>
+        <TabPanel Value="overview" class="bc-tabs-panel">
+            <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab — the settings tab is disabled, so the arrows skip it.</p>
+        </TabPanel>
+        <TabPanel Value="activity" class="bc-tabs-panel">
+            <p>Only the selected panel is shown; the others stay mounted but hidden.</p>
+        </TabPanel>
+        <TabPanel Value="settings" class="bc-tabs-panel">
+            <p>This panel belongs to the disabled tab, so it never shows.</p>
+        </TabPanel>
+    </Tabs>
+    <p class="bc-tabs-demo-note">Selected: @tabText. Home and End jump to the first and last enabled tab.</p>
+
+    <Tabs Vertical="@true" DefaultValue="profile" class="bc-tabs">
+        <TabList class="bc-tabs-list bc-tabs-list-vertical">
+            <Tab Value="profile" class="bc-tabs-trigger">Profile</Tab>
+            <Tab Value="notifications" class="bc-tabs-trigger">Notifications</Tab>
+        </TabList>
+        <TabPanel Value="profile" class="bc-tabs-panel">
+            <p>Vertical tabs take the up and down arrows instead.</p>
+        </TabPanel>
+        <TabPanel Value="notifications" class="bc-tabs-panel">
+            <p>Notification preferences live here.</p>
+        </TabPanel>
+    </Tabs>
+</section>
+
+@code {
+    private readonly Signal<string> tab = new("overview");
+    private readonly Signal<string> tabText = new("overview");
+
+    private void ApplyTab(string value)
+    {
+        tab.Value = value;
+        tabText.Value = value;
+    }
+}

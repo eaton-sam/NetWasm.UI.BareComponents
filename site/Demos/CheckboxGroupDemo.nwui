@@ -1,0 +1,79 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-checkbox-group-demo">
+    <CheckboxGroup @bind-Value="fruits" OnValueChange="@ApplyFruits" Name="fruits" class="bc-checkbox-group">
+        <CheckboxGroupLabel class="bc-checkbox-group-label">Fruits</CheckboxGroupLabel>
+        <CheckboxGroupSelectAll class="bc-checkbox-group-item">
+            <CheckboxInput class="bc-checkbox-group-input" />
+            <CheckboxControl class="bc-checkbox-group-control">
+                <CheckboxIndicator class="bc-checkbox-group-indicator" />
+            </CheckboxControl>
+            <CheckboxLabel class="bc-checkbox-group-item-label">Select all</CheckboxLabel>
+        </CheckboxGroupSelectAll>
+        <Checkbox Id="bc-fruit-apple" Value="apple" class="bc-checkbox-group-item">
+            <CheckboxInput class="bc-checkbox-group-input" />
+            <CheckboxControl class="bc-checkbox-group-control">
+                <CheckboxIndicator class="bc-checkbox-group-indicator" />
+            </CheckboxControl>
+            <CheckboxLabel class="bc-checkbox-group-item-label">Apple</CheckboxLabel>
+        </Checkbox>
+        <Checkbox Id="bc-fruit-banana" Value="banana" class="bc-checkbox-group-item">
+            <CheckboxInput class="bc-checkbox-group-input" />
+            <CheckboxControl class="bc-checkbox-group-control">
+                <CheckboxIndicator class="bc-checkbox-group-indicator" />
+            </CheckboxControl>
+            <CheckboxLabel class="bc-checkbox-group-item-label">Banana</CheckboxLabel>
+        </Checkbox>
+        <Checkbox Id="bc-fruit-cherry" Value="cherry" class="bc-checkbox-group-item">
+            <CheckboxInput class="bc-checkbox-group-input" />
+            <CheckboxControl class="bc-checkbox-group-control">
+                <CheckboxIndicator class="bc-checkbox-group-indicator" />
+            </CheckboxControl>
+            <CheckboxLabel class="bc-checkbox-group-item-label">Cherry</CheckboxLabel>
+        </Checkbox>
+        <CheckboxGroupDescription class="bc-checkbox-group-description">Pick any combination — or use select all.</CheckboxGroupDescription>
+    </CheckboxGroup>
+    <p class="bc-checkbox-group-demo-note">Selected: @fruitsText. Select all shows a dash while some are selected and a check when all are.</p>
+
+    <CheckboxGroup DefaultValue="@lockedToppings" Disabled="@true" class="bc-checkbox-group">
+        <CheckboxGroupLabel class="bc-checkbox-group-label">Toppings (locked)</CheckboxGroupLabel>
+        <Checkbox Id="bc-topping-cheese" Value="cheese" class="bc-checkbox-group-item">
+            <CheckboxInput class="bc-checkbox-group-input" />
+            <CheckboxControl class="bc-checkbox-group-control">
+                <CheckboxIndicator class="bc-checkbox-group-indicator" />
+            </CheckboxControl>
+            <CheckboxLabel class="bc-checkbox-group-item-label">Cheese</CheckboxLabel>
+        </Checkbox>
+        <Checkbox Id="bc-topping-bacon" Value="bacon" class="bc-checkbox-group-item">
+            <CheckboxInput class="bc-checkbox-group-input" />
+            <CheckboxControl class="bc-checkbox-group-control">
+                <CheckboxIndicator class="bc-checkbox-group-indicator" />
+            </CheckboxControl>
+            <CheckboxLabel class="bc-checkbox-group-item-label">Bacon</CheckboxLabel>
+        </Checkbox>
+    </CheckboxGroup>
+</section>
+
+@code {
+    private readonly Signal<IReadOnlyList<string>> fruits = new(new[] { "banana" });
+    private readonly Signal<string> fruitsText = new("banana");
+    private readonly IReadOnlyList<string> lockedToppings = new[] { "cheese" };
+
+    private void ApplyFruits(IReadOnlyList<string> values)
+    {
+        fruits.Value = values;
+        fruitsText.Value = JoinValues(values);
+    }
+
+    private static string JoinValues(IReadOnlyList<string> values)
+    {
+        if (values.Count == 0) return "none";
+        var text = values[0];
+        for (var i = 1; i < values.Count; i++)
+        {
+            text += ", " + values[i];
+        }
+
+        return text;
+    }
+}

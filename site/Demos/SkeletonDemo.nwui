@@ -1,0 +1,27 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-skeleton-demo">
+    <div class="bc-skeleton-demo-profile">
+        <Skeleton class="bc-skeleton bc-skeleton-avatar" />
+        <div class="bc-skeleton-demo-lines">
+            <Skeleton class="bc-skeleton bc-skeleton-line bc-skeleton-line-short" />
+            <Skeleton class="bc-skeleton bc-skeleton-line" />
+            <Skeleton class="bc-skeleton bc-skeleton-line bc-skeleton-line-medium" />
+        </div>
+    </div>
+    <p class="bc-skeleton-demo-status">Static (Animate is false, so no data-animate):</p>
+    <Skeleton Animate="@false" class="bc-skeleton bc-skeleton-line bc-skeleton-line-short" />
+    <div class="bc-skeleton-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => loading.Value = !loading.Value)">Toggle loading</Button>
+        <span class="bc-skeleton-demo-status">Loading: @(loading.Value ? "yes" : "no")</span>
+    </div>
+    @if (loading.Value) {
+        <Skeleton Visible="@loading" class="bc-skeleton bc-skeleton-line bc-skeleton-line-medium" />
+    } else {
+        <p class="bc-skeleton-demo-status">Content has loaded - the skeleton is gone.</p>
+    }
+</section>
+
+@code {
+    private readonly Signal<bool> loading = new(true);
+}

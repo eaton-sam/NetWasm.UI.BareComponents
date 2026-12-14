@@ -1,0 +1,51 @@
+@using System
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Meter</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A <code>meter</code>: a scalar within a known range, unlike progress's temporal task.
+            The fill publishes <code>data-value</code>/<code>data-percentage</code> and no width
+            style; this demo sizes it from its own value with an inline <code>width</code> style.
+            The optional low/high/optimum thresholds publish <code>data-low</code>,
+            <code>data-high</code> and <code>data-optimum</code> for consumer styling.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">With thresholds</h2>
+        <Meter Value="@(65.0)" Low="@(25.0)" High="@(85.0)" Optimum="@(50.0)" class="max-w-md space-y-1.5">
+            <div class="flex items-center justify-between text-sm">
+                <MeterLabel class="font-medium">Storage used</MeterLabel>
+                <MeterValueLabel class="text-zinc-500" />
+            </div>
+            <MeterTrack class="h-2.5 overflow-hidden rounded-full bg-zinc-200">
+                <MeterFill style="width: 65%" class="h-full bg-emerald-500" />
+            </MeterTrack>
+        </Meter>
+        <p class="text-sm text-zinc-600">65 GB of 100 GB — above the low threshold, inside the optimum region.</p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Reactive value</h2>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => storage.Value = Math.Max(0, storage.Value - 10)">−10 GB</button>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => storage.Value = Math.Min(100, storage.Value + 10)">+10 GB</button>
+            <span class="text-sm text-zinc-600">@storage GB used</span>
+        </div>
+        <Meter Value="@storage" class="max-w-md space-y-1.5">
+            <div class="flex items-center justify-between text-sm">
+                <MeterLabel class="font-medium">Storage used</MeterLabel>
+                <MeterValueLabel class="text-zinc-500" />
+            </div>
+            <MeterTrack class="h-2.5 overflow-hidden rounded-full bg-zinc-200">
+                <MeterFill style="@("width: " + (int)storage.Value + "%")" class="h-full bg-emerald-500" />
+            </MeterTrack>
+        </Meter>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<double> storage = new(72);
+}

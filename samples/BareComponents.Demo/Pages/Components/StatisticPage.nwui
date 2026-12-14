@@ -1,0 +1,45 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Statistic</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A labelled numeric value (a KPI), wired with <code>aria-labelledby</code> and
+            <code>aria-describedby</code>. The value is a polite live region, and the trend's
+            decorative text is paired with a generated, visually hidden sentence.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Complete composition</h2>
+        <Statistic class="space-y-1">
+            <StatisticLabel class="block text-sm text-zinc-500">Active users</StatisticLabel>
+            <div class="flex items-baseline gap-2">
+                <StatisticValue Value="@(12840.0)" class="text-3xl font-semibold tracking-tight" />
+                <StatisticUnit class="text-sm text-zinc-500">users</StatisticUnit>
+            </div>
+            <StatisticTrend Change="@(0.025)" class="text-sm font-medium text-emerald-600">▲ 2.5% vs yesterday</StatisticTrend>
+            <StatisticDescription class="text-xs text-zinc-500">Across all workspaces, updated 2 minutes ago.</StatisticDescription>
+        </Statistic>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Reactive value</h2>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => visitors.Value += 128">+128 visitors</button>
+            <span class="text-sm text-zinc-600">The value announces politely when it changes.</span>
+        </div>
+        <Statistic class="space-y-1">
+            <StatisticLabel class="block text-sm text-zinc-500">Visitors today</StatisticLabel>
+            <div class="flex items-baseline gap-2">
+                <StatisticValue Value="@visitors" class="text-3xl font-semibold tracking-tight" />
+                <StatisticUnit class="text-sm text-zinc-500">people</StatisticUnit>
+            </div>
+            <StatisticTrend Change="@(-0.01)" class="text-sm font-medium text-rose-600">▼ 1% vs yesterday</StatisticTrend>
+        </Statistic>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<double> visitors = new(1024);
+}

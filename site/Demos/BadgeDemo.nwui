@@ -1,0 +1,19 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-badge-demo">
+    <div class="bc-badge-demo-row">
+        <Badge class="bc-badge bc-badge-success">New</Badge>
+        <Badge class="bc-badge bc-badge-warning">Beta</Badge>
+        <Badge class="bc-badge bc-badge-error">Deprecated</Badge>
+        <Badge class="bc-badge bc-badge-outline">Outline</Badge>
+    </div>
+    <div class="bc-badge-demo-row">
+        <Badge TextValue="Unread notifications" class="bc-badge bc-badge-count">@count</Badge>
+        <Button class="bc-button bc-button-outline" OnClick="@(() => count.Value++)">Add a notification</Button>
+        <span class="bc-badge-demo-status">The count is announced politely; the aria-label explains what it means.</span>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<int> count = new(3);
+}

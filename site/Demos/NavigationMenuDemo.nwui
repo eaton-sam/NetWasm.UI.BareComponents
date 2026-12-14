@@ -1,0 +1,76 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-navigation-menu-demo">
+    <div class="bc-navigation-menu-demo-block">
+        <h3 class="bc-navigation-menu-demo-heading">Hover intent, viewport and indicator, controlled</h3>
+        <p class="bc-navigation-menu-demo-note">Rest the pointer on Learn or Products: its panel opens after the 200&nbsp;ms open delay in the shared <code>NavigationMenuViewport</code>, and leaving both parts closes it after 300&nbsp;ms; moving into the panel keeps it open. Only one panel is open at a time. Clicking a trigger toggles it, Escape closes it and returns focus to the trigger, and the arrows move between triggers (roving tabindex), switching the open panel while one is open. The page owns the open value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the <code>NavigationMenuIndicator</code> is drawn under the active trigger from the geometry variables it publishes.</p>
+        <NavigationMenu @bind-Value="openValue" OnValueChange="@ApplyOpenValue" class="bc-navigation-menu">
+            <NavigationMenuList class="bc-navigation-menu-list">
+                <NavigationMenuItem Value="learn" class="bc-navigation-menu-item">
+                    <NavigationMenuTrigger class="bc-navigation-menu-trigger">Learn</NavigationMenuTrigger>
+                    <NavigationMenuContent class="bc-navigation-menu-content">
+                        <NavigationMenuLink Href="/components/button" class="bc-navigation-menu-link">Button docs</NavigationMenuLink>
+                        <NavigationMenuLink Href="/components/tabs" class="bc-navigation-menu-link">Tabs guide</NavigationMenuLink>
+                        <NavigationMenuLink Href="/components/dialog" class="bc-navigation-menu-link">Dialog reference</NavigationMenuLink>
+                    </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem Value="products" class="bc-navigation-menu-item">
+                    <NavigationMenuTrigger class="bc-navigation-menu-trigger">Products</NavigationMenuTrigger>
+                    <NavigationMenuContent class="bc-navigation-menu-content">
+                        <NavigationMenuLink Href="/components/popover" class="bc-navigation-menu-link">Popover</NavigationMenuLink>
+                        <NavigationMenuLink Href="/components/select" class="bc-navigation-menu-link">Select</NavigationMenuLink>
+                        <NavigationMenuLink Href="/components/toast" class="bc-navigation-menu-link">Toast</NavigationMenuLink>
+                    </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem Value="docs" class="bc-navigation-menu-item">
+                    <NavigationMenuLink Href="/components/navigation-menu" Active="@true" class="bc-navigation-menu-link bc-navigation-menu-link-top">Docs</NavigationMenuLink>
+                </NavigationMenuItem>
+            </NavigationMenuList>
+            <NavigationMenuIndicator class="bc-navigation-menu-indicator" />
+            <NavigationMenuViewport class="bc-navigation-menu-viewport" />
+        </NavigationMenu>
+        <div class="bc-navigation-menu-demo-row">
+            <button type="button" class="bc-navigation-menu-demo-button" @onclick="OpenProducts">Open Products from the page</button>
+            <button type="button" class="bc-navigation-menu-demo-button" @onclick="CloseFromPage">Close from the page</button>
+        </div>
+        <p class="bc-navigation-menu-demo-note">Open: @(openValue.Value ?? "none") · Last reported change: @openStatus. The Docs link is the current page (<code>aria-current="page"</code>).</p>
+    </div>
+
+    <div class="bc-navigation-menu-demo-block">
+        <h3 class="bc-navigation-menu-demo-heading">Vertical, with faster hover intent</h3>
+        <p class="bc-navigation-menu-demo-note"><code>Orientation="vertical"</code> publishes <code>data-orientation="vertical"</code> and navigates with ArrowUp/ArrowDown; ArrowRight opens. This one uses 100&nbsp;ms open and 150&nbsp;ms close delays so the panels follow the pointer quickly. Without a viewport, each panel renders inline inside its item, beside the trigger.</p>
+        <NavigationMenu Orientation="vertical" OpenDelay="@(100)" CloseDelay="@(150)" class="bc-navigation-menu bc-navigation-menu-vertical">
+            <NavigationMenuList class="bc-navigation-menu-list bc-navigation-menu-list-vertical">
+                <NavigationMenuItem Value="guides" class="bc-navigation-menu-item">
+                    <NavigationMenuTrigger class="bc-navigation-menu-trigger bc-navigation-menu-trigger-vertical">Guides</NavigationMenuTrigger>
+                    <NavigationMenuContent class="bc-navigation-menu-content bc-navigation-menu-content-side">
+                        <NavigationMenuLink Href="/components/dialog" class="bc-navigation-menu-link">Dialog</NavigationMenuLink>
+                        <NavigationMenuLink Href="/components/tabs" class="bc-navigation-menu-link">Tabs</NavigationMenuLink>
+                    </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem Value="reference" class="bc-navigation-menu-item">
+                    <NavigationMenuTrigger class="bc-navigation-menu-trigger bc-navigation-menu-trigger-vertical">Reference</NavigationMenuTrigger>
+                    <NavigationMenuContent class="bc-navigation-menu-content bc-navigation-menu-content-side">
+                        <NavigationMenuLink Href="/components/button" class="bc-navigation-menu-link">Button</NavigationMenuLink>
+                        <NavigationMenuLink Href="/components/select" class="bc-navigation-menu-link">Select</NavigationMenuLink>
+                    </NavigationMenuContent>
+                </NavigationMenuItem>
+            </NavigationMenuList>
+        </NavigationMenu>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string?> openValue = new(null);
+    private readonly Signal<string> openStatus = new("none");
+
+    private void ApplyOpenValue(string? value)
+    {
+        openValue.Value = value;
+        openStatus.Value = value ?? "none";
+    }
+
+    private void OpenProducts() => openValue.Value = "products";
+
+    private void CloseFromPage() => openValue.Value = null;
+}

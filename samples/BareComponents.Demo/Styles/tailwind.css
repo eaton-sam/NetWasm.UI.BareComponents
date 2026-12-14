@@ -1,0 +1,10 @@
+/* Demo stylesheet: Tailwind utilities only.
+   The library itself ships no CSS. Built into wwwroot/app.css; see the BuildTailwind target. */
+@import "tailwindcss";
+
+@source "..";
+@source not "../bin";
+@source not "../obj";
+@source "../../../src/NetWasm.UI.BareComponents";
+@source not "../../../src/NetWasm.UI.BareComponents/bin";
+@source not "../../../src/NetWasm.UI.BareComponents/obj";

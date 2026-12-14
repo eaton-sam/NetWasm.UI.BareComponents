@@ -1,0 +1,18 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-button-demo">
+    <div class="bc-button-demo-row">
+        <Button class="bc-button" Disabled="@disabled" OnClick="@(() => clicks.Value++)">Click me</Button>
+        <Button class="bc-button bc-button-outline" OnClick="@(() => disabled.Value = !disabled.Value)">Toggle disabled</Button>
+        <span class="bc-button-demo-status">Clicks: @clicks · Disabled: @(disabled.Value ? "yes" : "no")</span>
+    </div>
+    <div class="bc-button-demo-row">
+        <span class="bc-button-demo-status">Always disabled:</span>
+        <Button class="bc-button" Disabled="@true">Disabled</Button>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> disabled = new(false);
+    private readonly Signal<int> clicks = new(0);
+}

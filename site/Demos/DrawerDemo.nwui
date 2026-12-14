@@ -1,0 +1,78 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-drawer-demo">
+    <div class="bc-drawer-demo-block">
+        <h3 class="bc-drawer-demo-heading">Placement, controlled</h3>
+        <p class="bc-drawer-demo-note">Placement is a styling hook only: the content publishes it as <code>data-placement</code> and the stylesheet below pins the sheet to that edge — resetting the opposite inset of the native <code>&lt;dialog&gt;</code> to <code>auto</code>, which its built-in centering (all four insets at 0) otherwise wins. Pick an edge, then open.</p>
+        <div class="bc-drawer-demo-row">
+            <button type="button" class="bc-drawer-demo-button" @onclick="() => SetPlacement(0)">Right</button>
+            <button type="button" class="bc-drawer-demo-button" @onclick="() => SetPlacement(1)">Left</button>
+            <button type="button" class="bc-drawer-demo-button" @onclick="() => SetPlacement(2)">Top</button>
+            <button type="button" class="bc-drawer-demo-button" @onclick="() => SetPlacement(3)">Bottom</button>
+            <span class="bc-drawer-demo-note">Placement: @placement. Last open change: @drawerStatus.</span>
+        </div>
+        <Drawer @bind-Open="drawerOpen" OnOpenChange="@ApplyDrawerOpen" Placement="@placement">
+            <DrawerTrigger class="bc-drawer-trigger">Open drawer</DrawerTrigger>
+            <DrawerContent class="bc-drawer-content">
+                <div class="bc-drawer-body">
+                    <div class="bc-drawer-heading">
+                        <DrawerTitle class="bc-drawer-title">Settings</DrawerTitle>
+                        <DrawerDescription class="bc-drawer-description">Shown from the @placement edge. Escape, a backdrop click, the close button — or swiping the panel away — all dismiss it.</DrawerDescription>
+                    </div>
+                    <div class="bc-drawer-actions">
+                        <DrawerClose class="bc-drawer-button-secondary">Close</DrawerClose>
+                    </div>
+                </div>
+            </DrawerContent>
+        </Drawer>
+    </div>
+
+    <div class="bc-drawer-demo-block">
+        <h3 class="bc-drawer-demo-heading">Snap points, swipe to settle</h3>
+        <p class="bc-drawer-demo-note">Drag the bottom sheet and release: it settles at the nearest snap point (0, 0.5 or 1), translated by <code>--nwui-drawer-swipe</code> while <code>data-swipe</code> reports the gesture. Drag it most of the way down to dismiss. The active snap point is controlled here, currently <code>@snapText</code> (published on the content as <code>data-snap-point</code>).</p>
+        <Drawer Placement="bottom" SnapPoints="@snapPoints" @bind-ActiveSnapPoint="activeSnap" OnActiveSnapPointChange="@ApplySnap">
+            <DrawerTrigger class="bc-drawer-trigger">Open snap drawer</DrawerTrigger>
+            <DrawerContent class="bc-drawer-content">
+                <div class="bc-drawer-body">
+                    <div class="bc-drawer-handle" aria-hidden="true"></div>
+                    <div class="bc-drawer-heading">
+                        <DrawerTitle class="bc-drawer-title">Swipe me</DrawerTitle>
+                        <DrawerDescription class="bc-drawer-description">Drag the sheet (not the button) up or down and let go: it settles at closed, half or full.</DrawerDescription>
+                    </div>
+                    <div class="bc-drawer-actions">
+                        <DrawerClose class="bc-drawer-button-secondary">Close</DrawerClose>
+                    </div>
+                </div>
+            </DrawerContent>
+        </Drawer>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> drawerOpen = new(false);
+    private readonly Signal<string> placement = new("right");
+    private readonly Signal<string> drawerStatus = new("none yet");
+    private readonly Signal<DrawerSnapPoint> activeSnap = new(DrawerSnapPoint.Fraction(1));
+    private readonly Signal<string> snapText = new("1");
+    private readonly System.Collections.Generic.IReadOnlyList<DrawerSnapPoint> snapPoints = new DrawerSnapPoint[]
+    {
+        DrawerSnapPoint.Fraction(0),
+        DrawerSnapPoint.Fraction(0.5),
+        DrawerSnapPoint.Fraction(1),
+    };
+
+    private void ApplyDrawerOpen(bool open)
+    {
+        drawerOpen.Value = open;
+        drawerStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void ApplySnap(DrawerSnapPoint value)
+    {
+        activeSnap.Value = value;
+        snapText.Value = value.ToString();
+    }
+
+    private void SetPlacement(int index) =>
+        placement.Value = index == 0 ? "right" : index == 1 ? "left" : index == 2 ? "top" : "bottom";
+}

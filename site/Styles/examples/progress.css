@@ -1,0 +1,73 @@
+/* Example styles for the Progress family. The library publishes the value as data-*
+   attributes on the fill (data-value / data-percentage) and data-progress /
+   data-indeterminate on every part; the fill's width comes from the caller's own inline
+   style, which is exactly the documented consumer pattern (no CSS variable is published). */
+
+.bc-progress {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 28rem;
+}
+
+.bc-progress-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.bc-progress-value-label {
+  font-size: 0.875rem;
+  color: #71717a;
+}
+
+.bc-progress-track {
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #e4e4e7;
+}
+
+.bc-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: #0284c7;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.bc-progress-fill[data-progress="complete"] {
+  background: #059669;
+}
+
+.bc-progress-fill-indeterminate {
+  width: 35%;
+  background: #a1a1aa;
+  animation: bc-progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes bc-progress-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(300%); }
+}
+
+.bc-progress-demo {
+  display: grid;
+  gap: 1rem;
+}
+
+.bc-progress-demo-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bc-progress-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-progress-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

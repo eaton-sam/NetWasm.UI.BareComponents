@@ -1,0 +1,30 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- The browser half: a NetWasm.UI app that showcases the component library. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <!-- NetWasmGC: faster allocation and collection than the default Compact collector, for about 1.6 KB more
+         download (Brotli). Remove this line to keep Compact. -->
+    <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>
+    <!-- No type-names sidecar: the app does not read type names, so Release skips that download. -->
+    <NetWasmTypeNames>false</NetWasmTypeNames>
+    <RootNamespace>BareComponents.Demo</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- NetWasm.UI, its browser host and the .nwui source generator. -->
+    <PackageReference Include="NwUi.Browser" Version="0.21.0" />
+    <ProjectReference Include="..\..\src\NetWasm.UI.BareComponents\NetWasm.UI.BareComponents.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- index.html, app.mjs and the styles, at the root of the published app. -->
+    <Content Include="wwwroot\**" CopyToPublishDirectory="PreserveNewest" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- Builds wwwroot/app.css with the Tailwind CLI installed as a local .NET tool (no npm). -->
+  <Target Name="BuildTailwind" BeforeTargets="Build">
+    <Exec Command="dotnet tool restore" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <Exec Command="dotnet tailwindcss -i Styles/tailwind.css -o wwwroot/app.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+</Project>

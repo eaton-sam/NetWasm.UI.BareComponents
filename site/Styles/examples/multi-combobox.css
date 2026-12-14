@@ -1,0 +1,155 @@
+/* Example styles for the MultiCombobox family. The chips container and input
+   publish data-disabled (the input also data-state="open"|"closed"); items
+   publish data-state="checked"|"unchecked" for the values they toggle,
+   data-highlighted while they are the input's active descendant and
+   data-disabled. The content is a top-layer popover the primitive places (and
+   sizes) next to the input. */
+
+.bc-multi-combobox {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 24rem;
+}
+
+.bc-multi-combobox-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.bc-multi-combobox-label[data-disabled] {
+  color: #a1a1aa;
+}
+
+.bc-multi-combobox-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.bc-multi-combobox-chips[data-disabled] {
+  opacity: 0.6;
+}
+
+.bc-multi-combobox-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: #0284c7;
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.bc-multi-combobox-chip-remove {
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-multi-combobox-chip-remove:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.bc-multi-combobox-chip-remove:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline-offset: 1px;
+}
+
+.bc-multi-combobox-chip-remove[data-disabled],
+.bc-multi-combobox-chip-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.bc-multi-combobox-input {
+  flex: 1;
+  min-width: 8rem;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  outline: none;
+}
+
+.bc-multi-combobox-input::placeholder {
+  color: #a1a1aa;
+}
+
+.bc-multi-combobox-input[data-disabled],
+.bc-multi-combobox-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.bc-multi-combobox-content {
+  padding: 0.25rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #18181b;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  overflow: auto;
+}
+
+.bc-multi-combobox-group-label {
+  padding: 0.375rem 0.75rem 0.125rem;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.bc-multi-combobox-item {
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-multi-combobox-item[data-highlighted] {
+  background: #f0f9ff;
+}
+
+.bc-multi-combobox-item[data-state="checked"] {
+  font-weight: 600;
+}
+
+.bc-multi-combobox-item[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.bc-multi-combobox-empty {
+  padding: 0.375rem 0.75rem;
+  color: #71717a;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.bc-multi-combobox-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-multi-combobox-demo-note {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.875rem;
+}

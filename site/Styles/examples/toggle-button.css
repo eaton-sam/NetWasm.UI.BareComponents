@@ -1,0 +1,70 @@
+/* Example styles for the ToggleButton family. The button publishes
+   data-pressed while pressed and data-disabled while disabled, and always
+   carries aria-pressed. */
+
+.bc-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-toggle-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-toggle-button:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.35);
+  outline-offset: 1px;
+}
+
+.bc-toggle-button[data-pressed] {
+  border-color: #0284c7;
+  background: #0284c7;
+  color: #fff;
+}
+
+.bc-toggle-button[data-disabled],
+.bc-toggle-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.bc-toggle-button-bold {
+  font-weight: 700;
+}
+
+.bc-toggle-button-italic {
+  font-style: italic;
+}
+
+.bc-toggle-button-underline {
+  text-decoration: underline;
+}
+
+.bc-toggle-button-demo {
+  display: grid;
+  gap: 1rem;
+}
+
+.bc-toggle-button-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.bc-toggle-button-demo-note {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.875rem;
+}

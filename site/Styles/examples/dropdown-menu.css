@@ -1,0 +1,213 @@
+/* Example styles for the DropdownMenu family. The content (and each submenu
+   panel) is a native popover="auto" element the primitive places next to its
+   trigger — the submenu panel is placed next to its row by the library — so
+   no display or position is set here; the browser hides a closed popover and
+   :popover-open marks the open moment. Parts publish data-state
+   ("open"/"closed" on root, trigger, content and sub trigger;
+   "checked"/"unchecked" on checkbox and radio items, their indicator and via
+   aria-checked), data-highlighted on the focused item, and data-disabled. */
+
+.bc-dropdown-menu-demo {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.bc-dropdown-menu-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-dropdown-menu-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-dropdown-menu-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-dropdown-menu-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-dropdown-menu-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-dropdown-menu-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-dropdown-menu-demo-button:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-dropdown-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #18181b;
+  border-radius: 0.5rem;
+  background: #18181b;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-dropdown-menu-trigger::after {
+  content: "▾";
+  font-size: 0.75rem;
+}
+
+.bc-dropdown-menu-trigger:hover {
+  background: #27272a;
+}
+
+.bc-dropdown-menu-trigger:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-dropdown-menu-trigger[data-state="open"] {
+  border-color: #0284c7;
+}
+
+.bc-dropdown-menu-content {
+  width: 15rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.375rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #18181b;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  overflow: auto;
+}
+
+.bc-dropdown-menu-sub-content {
+  width: 12rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.375rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #18181b;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  overflow: auto;
+}
+
+.bc-dropdown-menu-content:popover-open,
+.bc-dropdown-menu-sub-content:popover-open {
+  animation: bc-dropdown-menu-in 0.12s ease-out;
+}
+
+@keyframes bc-dropdown-menu-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.bc-dropdown-menu-group,
+.bc-dropdown-menu-radio-group {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.bc-dropdown-menu-label {
+  padding: 0.375rem 0.625rem 0.125rem;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.bc-dropdown-menu-item,
+.bc-dropdown-menu-checkbox-item,
+.bc-dropdown-menu-radio-item,
+.bc-dropdown-menu-sub-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: default;
+}
+
+.bc-dropdown-menu-item[data-highlighted],
+.bc-dropdown-menu-checkbox-item[data-highlighted],
+.bc-dropdown-menu-radio-item[data-highlighted],
+.bc-dropdown-menu-sub-trigger[data-highlighted],
+.bc-dropdown-menu-sub-trigger[data-state="open"] {
+  background: #f4f4f5;
+}
+
+.bc-dropdown-menu-item[data-disabled],
+.bc-dropdown-menu-checkbox-item[data-disabled],
+.bc-dropdown-menu-radio-item[data-disabled],
+.bc-dropdown-menu-sub-trigger[data-disabled] {
+  color: #a1a1aa;
+  cursor: not-allowed;
+}
+
+.bc-dropdown-menu-checkbox-item[data-state="checked"],
+.bc-dropdown-menu-radio-item[data-state="checked"] {
+  font-weight: 600;
+}
+
+.bc-dropdown-menu-item-indicator {
+  display: inline-flex;
+  flex: 0 0 1rem;
+  justify-content: center;
+  font-size: 0.75rem;
+}
+
+.bc-dropdown-menu-item-indicator[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+.bc-dropdown-menu-shortcut {
+  margin-left: auto;
+  color: #a1a1aa;
+  font-size: 0.75rem;
+}
+
+.bc-dropdown-menu-sub-chevron {
+  margin-left: auto;
+  color: #a1a1aa;
+  font-size: 0.75rem;
+}
+
+.bc-dropdown-menu-separator {
+  height: 1px;
+  margin: 0.25rem 0;
+  background: #e4e4e7;
+}

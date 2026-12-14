@@ -1,0 +1,33 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">LiveAnnouncer</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            Two visually hidden live regions — polite (<code>role="status"</code>) and assertive
+            (<code>role="alert"</code>) — that descendants announce into with
+            <code>LiveAnnouncer.Announce(message, politeness)</code>. You will not see the regions:
+            they are clipped to 1px so screen readers pick the messages up and sighted users do not.
+        </p>
+    </div>
+
+    <LiveAnnouncer>
+        <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+            <h2 class="text-sm font-medium text-zinc-500">Announce something</h2>
+            <div class="flex flex-wrap items-center gap-2">
+                <Button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="AnnouncePolite">Announce politely</Button>
+                <Button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="AnnounceAssertive">Announce assertively</Button>
+            </div>
+            <p class="text-sm text-zinc-600">
+                With a screen reader running, the polite message waits for a pause in speech, while the
+                assertive one interrupts — even though nothing appears on screen.
+            </p>
+        </div>
+    </LiveAnnouncer>
+</section>
+
+@code {
+    private void AnnouncePolite() => LiveAnnouncer.Announce("Your changes were saved.", LivePoliteness.Polite);
+
+    private void AnnounceAssertive() => LiveAnnouncer.Announce("Something went wrong and your changes were not saved.", LivePoliteness.Assertive);
+}

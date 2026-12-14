@@ -1,0 +1,121 @@
+@using System
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Toast</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            Status notifications from a queue: <code>ToastProvider.Show(options)</code> adds a
+            toast (title, description, optional action, duration, politeness), which
+            auto-dismisses after its duration - hovering it or moving focus into it pauses the
+            timer, and leaving restarts the full duration. Only the newest 3 stay open (showing
+            more begins closing the oldest). Dismissing animates out through
+            <code>data-state="closing"</code>. Press <code>F8</code> to move focus to the toast
+            region. Drag a toast right (past 50px) to swipe-dismiss it: the gesture publishes
+            <code>--nwui-toast-swipe-x/y</code> and <code>data-swiping</code> for CSS to follow
+            the pointer, pauses the timer while held, and snaps back when released short.
+            <code>ToastProvider.Promise(task, loading, success, error)</code> shows a loading
+            toast and updates that same toast when the task settles; <code>Update(id, options)</code>
+            replaces any toast's content in place.
+        </p>
+    </div>
+
+    <ToastProvider>
+        <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+            <h2 class="text-sm font-medium text-zinc-500">Show some toasts</h2>
+            <p class="text-sm text-zinc-600">
+                They appear at the bottom right with the default rendering (title, description,
+                action, close button and progress fill). Hover one to pause it, drag one right
+                to swipe it away, press F8 and tab to its buttons. The promise toasts show a
+                persistent "pending" toast that updates in place when the fake save settles.
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+                <button class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800" @onclick="ShowSaved">Saved</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="ShowUndo">Saved, with Undo</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="ShowSticky">Sticky (no timer)</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="ShowUrgent">Urgent (assertive)</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="ShowPromiseOk">Promise (saves)</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="ShowPromiseFail">Promise (fails)</button>
+                <span class="text-sm text-zinc-600">Last action: @status</span>
+            </div>
+        </div>
+        <ToastRegion class="fixed bottom-4 right-4 z-50 [&_[data-slot=toast]]:w-80 [&_[data-slot=toast]]:space-y-1 [&_[data-slot=toast]]:rounded-xl [&_[data-slot=toast]]:border [&_[data-slot=toast]]:border-zinc-200 [&_[data-slot=toast]]:bg-white [&_[data-slot=toast]]:p-3 [&_[data-slot=toast]]:text-zinc-900 [&_[data-slot=toast]]:shadow-xl [&_[data-slot=toast]]:transition [&_[data-slot=toast]]:[transform:translate(var(--nwui-toast-swipe-x,0px),var(--nwui-toast-swipe-y,0px))] [&_[data-slot=toast][data-swiping]]:transition-none [&_[data-slot=toast][data-swipe=end]]:[transform:translate(var(--nwui-toast-swipe-end-x,0px),var(--nwui-toast-swipe-end-y,0px))] [&_[data-slot=toast][data-state=closing]]:opacity-0 [&_[data-slot=toast-title]]:text-sm [&_[data-slot=toast-title]]:font-semibold [&_[data-slot=toast-description]]:text-sm [&_[data-slot=toast-description]]:text-zinc-600 [&_[data-slot=toast-action]]:rounded-md [&_[data-slot=toast-action]]:px-2 [&_[data-slot=toast-action]]:py-1 [&_[data-slot=toast-action]]:text-sm [&_[data-slot=toast-action]]:font-medium [&_[data-slot=toast-action]]:text-sky-700 [&_[data-slot=toast-action]]:hover:bg-sky-50 [&_[data-slot=toast-close]]:absolute [&_[data-slot=toast-close]]:right-2 [&_[data-slot=toast-close]]:top-2 [&_[data-slot=toast-close]]:rounded-md [&_[data-slot=toast-close]]:px-1.5 [&_[data-slot=toast-close]]:text-zinc-500 [&_[data-slot=toast-close]]:hover:bg-zinc-100 [&_[data-slot=toast-progress]]:h-1 [&_[data-slot=toast-progress]]:overflow-hidden [&_[data-slot=toast-progress]]:rounded-full [&_[data-slot=toast-progress]]:bg-zinc-200 [&_[data-slot=toast-progress-fill]]:h-full [&_[data-slot=toast-progress-fill]]:[width:var(--toast-progress-fill-width)] [&_[data-slot=toast-progress-fill]]:bg-zinc-900">
+            <ToastList class="flex flex-col gap-2">
+            </ToastList>
+        </ToastRegion>
+    </ToastProvider>
+
+    <ToastProvider Hotkey="">
+        <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+            <h2 class="text-sm font-medium text-zinc-500">Custom rendering</h2>
+            <p class="text-sm text-zinc-600">
+                A <code>ToastContent</code> slot receives each toast's record and renders inside
+                its <code>&lt;li&gt;</code> instead of the default parts - here with a leading
+                badge, the title and description parts, and the close button.
+            </p>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="ShowCustom">Show a custom toast</button>
+            <ToastRegion class="mt-3 [&_[data-slot=toast]]:w-80 [&_[data-slot=toast]]:rounded-xl [&_[data-slot=toast]]:border [&_[data-slot=toast]]:border-zinc-200 [&_[data-slot=toast]]:bg-white [&_[data-slot=toast]]:p-3 [&_[data-slot=toast]]:shadow-sm [&_[data-slot=toast]]:transition [&_[data-slot=toast]]:[transform:translate(var(--nwui-toast-swipe-x,0px),var(--nwui-toast-swipe-y,0px))] [&_[data-slot=toast][data-swiping]]:transition-none [&_[data-slot=toast][data-swipe=end]]:[transform:translate(var(--nwui-toast-swipe-end-x,0px),var(--nwui-toast-swipe-end-y,0px))] [&_[data-slot=toast][data-state=closing]]:opacity-0">
+                <ToastList class="flex flex-col gap-2">
+                    <template slot="ToastContent" context="toast">
+                        <span class="flex items-start gap-2">
+                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700">OK</span>
+                            <span class="min-w-0 flex-1">
+                                <ToastTitle class="block text-sm font-semibold text-zinc-900">@toast.Title</ToastTitle>
+                                <ToastDescription class="block text-sm text-zinc-600">@toast.Description</ToastDescription>
+                            </span>
+                            <ToastClose class="rounded-md px-1.5 text-zinc-500 hover:bg-zinc-100"></ToastClose>
+                        </span>
+                    </template>
+                </ToastList>
+            </ToastRegion>
+        </div>
+    </ToastProvider>
+</section>
+
+@code {
+    private readonly Signal<string> status = new("none yet");
+
+    private void ShowSaved() =>
+        ToastProvider.Show(new ToastOptions { Title = "Saved", Description = "Your changes were saved.", Duration = 4000 });
+
+    private void ShowUndo()
+    {
+        status.Value = "none yet";
+        ToastProvider.Show(new ToastOptions
+        {
+            Title = "Message deleted",
+            Description = "The conversation was moved to trash.",
+            ActionLabel = "Undo",
+            Action = () => status.Value = "Undo was clicked",
+            Duration = 6000,
+        });
+    }
+
+    private void ShowSticky() =>
+        ToastProvider.Show(new ToastOptions { Title = "Still here", Description = "A persistent toast: no timer, dismiss it with the × button or Escape.", Duration = 0 });
+
+    private void ShowUrgent() =>
+        ToastProvider.Show(new ToastOptions { Title = "Upload failed", Description = "Your connection dropped while saving. Please retry.", Politeness = LivePoliteness.Assertive, Duration = 8000 });
+
+    private void ShowCustom() =>
+        ToastProvider.Show(new ToastOptions { Title = "All caught up", Description = "This toast is rendered by the ToastContent slot.", Duration = 5000 });
+
+    private void ShowPromiseOk() => ShowPromise(fail: false);
+
+    private void ShowPromiseFail() => ShowPromise(fail: true);
+
+    // The promise toast: a persistent loading toast that Promise updates in place (same id)
+    // to the success or error options when the fake save settles, with the new duration.
+    private void ShowPromise(bool fail) =>
+        ToastProvider.Promise(SaveAsync(fail),
+            new ToastOptions { Title = "Working", Description = "Saving your changes...", Duration = 0 },
+            data => new ToastOptions { Title = "Saved", Description = data, Duration = 4000 },
+            ex => new ToastOptions { Title = "Could not save", Description = ex.Message, Politeness = LivePoliteness.Assertive, Duration = 8000 });
+
+    private async Task<string> SaveAsync(bool fail)
+    {
+        await Task.Delay(1500);
+        if (fail) throw new InvalidOperationException("The server is unreachable. Your changes are still on this device.");
+        return "Your changes were saved to the server.";
+    }
+}

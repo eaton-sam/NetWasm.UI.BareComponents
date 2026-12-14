@@ -1,0 +1,73 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Dialog</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A modal dialog on the native <code>&lt;dialog&gt;</code> element: while open the
+            browser puts it in the top layer, makes the rest of the page inert, traps focus and
+            returns focus to the trigger on close. There is no Portal or Overlay part — the
+            dialog's <code>::backdrop</code> is the overlay (styled here with
+            <code>backdrop:bg-zinc-900/50</code>). Escape, a backdrop click and the close button
+            dismiss it; focus moves to the first focusable element inside.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Uncontrolled</h2>
+        <p class="text-sm text-zinc-600">
+            The dialog keeps its own open state. The trigger paints
+            <code>data-state="open"</code> while it is open.
+        </p>
+        <Dialog>
+            <DialogTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Edit profile</DialogTrigger>
+            <DialogContent class="fixed inset-0 m-auto h-fit w-full max-w-md rounded-xl bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50">
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <DialogTitle class="text-base font-semibold">Edit profile</DialogTitle>
+                        <DialogDescription class="text-sm text-zinc-600">Change your name and save. Escape or a click outside the box closes the dialog.</DialogDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <DialogClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Close</DialogClose>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+        <p class="text-sm text-zinc-600">
+            The page owns the open signal with <code>bind-Open</code>; writing it from the page
+            buttons opens and closes without firing <code>OnOpenChange</code>, while user actions
+            inside the dialog report through it.
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => controlledOpen.Value = true">Open from the page</button>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => controlledOpen.Value = false">Close from the page</button>
+            <span class="text-sm text-zinc-600">Last change: @controlledStatus</span>
+        </div>
+        <Dialog @bind-Open="controlledOpen" OnOpenChange="@OnControlledOpenChange">
+            <DialogTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Open controlled dialog</DialogTrigger>
+            <DialogContent class="fixed inset-0 m-auto h-fit w-full max-w-md rounded-xl bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50">
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <DialogTitle class="text-base font-semibold">Controlled dialog</DialogTitle>
+                        <DialogDescription class="text-sm text-zinc-600">Close it here, with Escape, or from the page behind it — the page's signal and the log below follow along.</DialogDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <DialogClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Done</DialogClose>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> controlledOpen = new(false);
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void OnControlledOpenChange(bool open) =>
+        controlledStatus.Value = open ? "opened by the user" : "closed by the user";
+}

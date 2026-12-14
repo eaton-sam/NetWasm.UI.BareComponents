@@ -1,0 +1,125 @@
+/* Example styles for the Resizable family. Each panel publishes its percent
+   size as --nwui-panel-size (plus data-size, data-collapsed while collapsed
+   and data-expanded while collapsible and open); the root publishes
+   data-direction/data-orientation, and handles data-state="dragging"|"idle"
+   plus data-dragging while dragging. Layout is consumer CSS: the root is the
+   flex container and each panel takes its flex-basis from the variable. */
+
+.bc-resizable-demo {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.bc-resizable-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: stretch;
+}
+
+.bc-resizable-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-resizable-demo-note {
+  margin: 0;
+  max-width: 38rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-resizable {
+  display: flex;
+  height: 11rem;
+  overflow: hidden;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.bc-resizable[data-direction="vertical"] {
+  flex-direction: column;
+}
+
+.bc-resizable-tall {
+  height: 16rem;
+}
+
+.bc-resizable-nested {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.bc-resizable-panel {
+  flex: 0 0 var(--nwui-panel-size);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.bc-resizable-panel-start {
+  background: #fff;
+}
+
+.bc-resizable-panel-end {
+  background: #fafafa;
+}
+
+.bc-resizable-panel-main {
+  background: #fff;
+}
+
+.bc-resizable-panel[data-collapsed] {
+  border: 0;
+}
+
+.bc-resizable-panel-body {
+  padding: 0.75rem;
+}
+
+.bc-resizable-panel-title {
+  margin: 0 0 0.25rem;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-resizable-panel-text {
+  margin: 0;
+  color: #71717a;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.bc-resizable-handle {
+  flex: 0 0 0.625rem;
+  background: #e4e4e7;
+  touch-action: none;
+  cursor: col-resize;
+}
+
+.bc-resizable-handle[data-orientation="vertical"] {
+  cursor: row-resize;
+}
+
+.bc-resizable-handle:hover {
+  background: #7dd3fc;
+}
+
+.bc-resizable-handle:focus-visible {
+  background: #7dd3fc;
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 1px;
+}
+
+.bc-resizable-handle[data-dragging],
+.bc-resizable-handle[data-state="dragging"] {
+  background: #38bdf8;
+}
+
+.bc-resizable[data-dragging] {
+  user-select: none;
+}

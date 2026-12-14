@@ -1,0 +1,69 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Number Field</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A spinbutton input: typing edits raw text, and blur or Enter commits it — parsed,
+            clamped to the min/max and snapped to the step grid, then formatted. Arrow keys step
+            by <code>Step</code>, PageUp/PageDown by <code>LargeStep</code>, Home/End jump to the
+            bounds, and the spin buttons step too. The value is an ownable triple
+            (<code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code>, null is
+            empty); parsing and formatting are culture-free by default — pass <code>Parse</code>/
+            <code>Format</code> delegates for other cultures.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, min 0, step 2</h2>
+            <NumberField Id="demo-count" Value="@count" OnValueChange="@ApplyCount" Min="@(0.0)" Max="@(100.0)" Step="@(2)" Name="count" class="space-y-1.5">
+                <NumberFieldLabel class="block text-sm font-medium">Count</NumberFieldLabel>
+                <div class="flex items-center gap-1.5">
+                    <NumberFieldDecrement class="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">−</NumberFieldDecrement>
+                    <NumberFieldInput class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                    <NumberFieldIncrement class="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">+</NumberFieldIncrement>
+                </div>
+                <NumberFieldDescription class="text-xs text-zinc-500">Arrow keys step by 2, PageUp by 10. Current value: @countText</NumberFieldDescription>
+            </NumberField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Uncontrolled with a default</h2>
+            <NumberField Id="demo-price" DefaultValue="@(9.5)" Min="@(0.0)" Step="@(0.5)" class="space-y-1.5">
+                <NumberFieldLabel class="block text-sm font-medium">Price</NumberFieldLabel>
+                <NumberFieldInput placeholder="0.00" class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                <NumberFieldDescription class="text-xs text-zinc-500">Fractional steps: type 9.75 and blur — it snaps to 10.</NumberFieldDescription>
+            </NumberField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Read-only and disabled</h2>
+            <NumberField Id="demo-stock" DefaultValue="@(42.0)" ReadOnly="@true" class="space-y-1.5">
+                <NumberFieldLabel class="block text-sm font-medium text-zinc-400">Stock (read-only)</NumberFieldLabel>
+                <NumberFieldInput class="block w-full rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-sm text-zinc-400" />
+            </NumberField>
+            <NumberField Id="demo-limit" DefaultValue="@(5.0)" Disabled="@true" class="space-y-1.5">
+                <NumberFieldLabel class="block text-sm font-medium text-zinc-400">Limit (disabled)</NumberFieldLabel>
+                <NumberFieldInput class="block w-full rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-sm text-zinc-400" />
+            </NumberField>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<double?> count = new(4);
+    private readonly Signal<string> countText = new("4");
+
+    private void ApplyCount(double? value)
+    {
+        count.Value = value;
+        countText.Value = value.HasValue ? FormatCount(value.Value) : "(empty)";
+    }
+
+    private static string FormatCount(double value)
+    {
+        var whole = (int)value;
+        return value - whole == 0 ? whole.ToString() : whole + ".5";
+    }
+}

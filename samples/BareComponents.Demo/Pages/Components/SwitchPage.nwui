@@ -1,0 +1,66 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Switch</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A native <code>&lt;button role="switch"&gt;</code> is the widget — Space and Enter
+            activate it for free — while a hidden native checkbox input carries the value in a
+            form. Every part publishes <code>data-checked</code> or <code>data-unchecked</code>,
+            the control carries <code>aria-checked</code> and is named by the label part. The
+            checked state is an ownable triple — <code>Checked</code> / <code>DefaultChecked</code> /
+            <code>OnCheckedChange</code> — and the thumb slides on the data attribute below.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+            <Switch Id="demo-notifications" @bind-Checked="notify" Name="notifications" class="flex flex-wrap items-center gap-3">
+                <SwitchInput />
+                <SwitchControl class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-zinc-300 bg-zinc-200 px-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[disabled]:opacity-50">
+                    <SwitchThumb class="block h-5 w-5 rounded-full bg-white shadow transition-transform data-[checked]:translate-x-5"></SwitchThumb>
+                </SwitchControl>
+                <SwitchLabel class="text-sm font-medium text-zinc-800 data-[disabled]:text-zinc-400">Email notifications</SwitchLabel>
+                <SwitchDescription class="basis-full text-xs text-zinc-500">A weekly digest, no spam.</SwitchDescription>
+            </Switch>
+            <p class="text-sm text-zinc-600">Notifications are @if (notify.Value) { <span>on</span> } else { <span>off</span> }.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Required, with an error</h2>
+            <Switch Id="demo-marketing" DefaultChecked="@true" Required="@true" Invalid="@marketingInvalid" Name="marketing" class="flex flex-wrap items-center gap-3">
+                <SwitchInput />
+                <SwitchControl class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-zinc-300 bg-zinc-200 px-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[disabled]:opacity-50 data-[invalid]:border-rose-500">
+                    <SwitchThumb class="block h-5 w-5 rounded-full bg-white shadow transition-transform data-[checked]:translate-x-5"></SwitchThumb>
+                </SwitchControl>
+                <SwitchLabel class="block text-sm font-medium text-zinc-800">
+                    Marketing emails
+                    <template slot="RequiredIndicator"><span class="text-rose-600">*</span></template>
+                </SwitchLabel>
+                <div class="basis-full">
+                    @if (marketingInvalid.Value) {
+                        <SwitchError class="text-xs font-medium text-rose-600">Marketing consent is required to continue.</SwitchError>
+                    }
+                </div>
+            </Switch>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => marketingInvalid.Value = !marketingInvalid.Value">Toggle invalid</button>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <Switch Id="demo-sms" Disabled="@true" class="flex flex-wrap items-center gap-3">
+                <SwitchInput />
+                <SwitchControl class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-zinc-300 bg-zinc-200 px-0.5 opacity-50">
+                    <SwitchThumb class="block h-5 w-5 rounded-full bg-white shadow"></SwitchThumb>
+                </SwitchControl>
+                <SwitchLabel class="text-sm font-medium text-zinc-400">SMS notifications (off for your plan)</SwitchLabel>
+            </Switch>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> notify = new(true);
+    private readonly Signal<bool> marketingInvalid = new(true);
+}

@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using BareComponents.Site.Pages;
+using NetWasm.UI;
+using NetWasm.UI.Routing;
+using static NetWasm.UI.Html;
+
+namespace BareComponents.Site;
+
+/// <summary>
+/// The site layout: a header (brand, Components and API links), a sidebar grouped by area
+/// (from <see cref="SiteCatalog"/>), the routed main area and a footer.
+/// </summary>
+public sealed class AppRoot : Component
+{
+    /// <inheritdoc/>
+    protected override Node Build()
+    {
+        return Div(
+            Class("flex min-h-screen flex-col bg-white text-zinc-900"),
+            Header(
+                Class("border-b border-zinc-200"),
+                Div(
+                    Class("mx-auto flex max-w-6xl items-center gap-4 px-4 py-3"),
+                    Link("/", Class("font-semibold hover:text-zinc-700"), "BareComponents"),
+                    Nav(
+                        Class("ml-auto flex items-center gap-1"),
+                        Attr("aria-label", "Main"),
+                        NavLink("/components", "bg-zinc-900 text-white", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "Components"),
+                        NavLink("/api", "bg-zinc-900 text-white", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "API"),
+                        External("https://github.com", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "GitHub")))),
+            Div(
+                Class("mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 md:flex-row md:gap-8"),
+                Sidebar(),
+                Main(
+                    Class("min-w-0 flex-1"),
+                    Routes(
+                        NotFound,
+                        Route("/", () => new HomePage().Render()),
+                        Route("/components", () => new ComponentsIndexPage().Render()),
+                        Route("/components/{slug}", p => new ComponentPage { Slug = p.Get("slug") }.Render()),
+                        Route("/api", () => new ApiIndexPage().Render()),
+                        Route("/api/{slug}", p => new ApiTypePage { Slug = p.Get("slug") }.Render())))),
+            Footer(
+                Class("mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-zinc-500"),
+                P("Unstyled components for NetWasm.UI. This site is a NetWasm.UI app: C# compiled to WebAssembly.")));
+    }
+
+    private static Node Sidebar()
+    {
+        // No text colour here: the active class supplies text-white, inactive links inherit zinc-900.
+        const string linkClass = "rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100";
+        const string activeClass = "bg-zinc-900 font-medium text-white hover:bg-zinc-900";
+        var groups = new List<Content>();
+        foreach (var group in SiteCatalog.Groups)
+        {
+            var entries = SiteCatalog.InGroup(group);
+            if (entries.Length == 0) continue;
+            var links = new List<Content>();
+            foreach (var entry in entries)
+            {
+                links.Add(NavLink(entry.Path, activeClass, Class(linkClass), entry.Name));
+            }
+            groups.Add(Div(
+                Class("space-y-1"),
+                P(Class("px-2.5 pt-3 text-xs font-semibold tracking-widest text-zinc-400 uppercase first:pt-0"), group),
+                Nav(
+                    Class("flex flex-wrap gap-1 md:flex-col md:items-stretch"),
+                    Attr("aria-label", group),
+                    Spread(links.ToArray()))));
+        }
+
+        return El(
+            "aside",
+            Class("shrink-0 md:w-56"),
+            // On small screens the sidebar stacks above the content, so cap its height and
+            // let it scroll instead of pushing every page two screens down; desktop is uncapped.
+            Div(Class("max-h-56 space-y-4 overflow-y-auto pr-1 md:max-h-none md:overflow-visible md:pr-0"), Spread(groups.ToArray())));
+    }
+
+    /// <summary>A link that leaves the site (the router ignores it) and opens in a new tab.</summary>
+    public static Element External(string href, params Content[] content) =>
+        A(Href(href), Attr("target", "_blank"), Attr("rel", "noopener"), Spread(content));
+
+    private static Node NotFound() =>
+        Section(
+            Class("space-y-3"),
+            H1(Class("text-2xl font-semibold"), "404"),
+            P("Nothing lives at ", Html.Code(Text(() => Router.Current!.PathName)), "."),
+            Link("/", Class("text-sm font-medium text-zinc-900 underline"), "Back home"));
+}

@@ -1,0 +1,59 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Resizable</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            Split panes resized by dragging the handle between them (or with the arrow keys: 10% a
+            press, Shift or Home/End to the extremes). Each panel publishes its percent size as
+            <code>--nwui-panel-size</code> plus <code>data-size</code>, and this demo's CSS turns
+            that into a flex basis; a collapsible panel snaps shut when the handle is dragged past
+            its minimum by the threshold — or with Enter/Space on the focused handle — publishing
+            <code>data-collapsed</code>. The handle is a <code>role="separator"</code> window
+            splitter carrying <code>aria-valuenow</code>/<code>aria-valuemin</code>/
+            <code>aria-valuemax</code> and <code>aria-controls</code> at the preceding panel.
+        </p>
+    </div>
+
+    <div class="space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Two panels, the left one collapsible</h2>
+            <Resizable class="flex h-56 overflow-hidden rounded-lg border border-zinc-300">
+                <ResizablePanel DefaultSize="@(55)" MinSize="@(20)" Collapsible="@true" CollapsedSize="@(0)" class="shrink-0 overflow-hidden border-r border-zinc-200 bg-white [&[data-collapsed]]:border-r-0 [flex-basis:var(--nwui-panel-size)]">
+                    <div class="space-y-1 p-3 text-sm">
+                        <p class="font-medium">Panel one</p>
+                        <p class="text-zinc-600">Drag the handle right, or focus it and press Enter to collapse this panel.</p>
+                    </div>
+                </ResizablePanel>
+                <ResizableHandle class="w-2.5 shrink-0 touch-none cursor-col-resize bg-zinc-200 hover:bg-sky-300 focus:bg-sky-300 focus:outline-none [&[data-dragging]]:bg-sky-400" />
+                <ResizablePanel DefaultSize="@(45)" MinSize="@(15)" class="shrink-0 overflow-hidden bg-zinc-50 [flex-basis:var(--nwui-panel-size)]">
+                    <div class="space-y-1 p-3 text-sm">
+                        <p class="font-medium">Panel two</p>
+                        <p class="text-zinc-600">It absorbs whatever the first panel gives up.</p>
+                    </div>
+                </ResizablePanel>
+            </Resizable>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Three panels</h2>
+            <Resizable class="flex h-40 overflow-hidden rounded-lg border border-zinc-300">
+                <ResizablePanel DefaultSize="@(40)" class="shrink-0 overflow-hidden bg-white p-3 text-sm [flex-basis:var(--nwui-panel-size)]">One</ResizablePanel>
+                <ResizableHandle class="w-2.5 shrink-0 touch-none cursor-col-resize bg-zinc-200 hover:bg-sky-300 focus:bg-sky-300 focus:outline-none [&[data-dragging]]:bg-sky-400" />
+                <ResizablePanel DefaultSize="@(35)" class="shrink-0 overflow-hidden bg-zinc-50 p-3 text-sm [flex-basis:var(--nwui-panel-size)]">Two</ResizablePanel>
+                <ResizableHandle class="w-2.5 shrink-0 touch-none cursor-col-resize bg-zinc-200 hover:bg-sky-300 focus:bg-sky-300 focus:outline-none [&[data-dragging]]:bg-sky-400" />
+                <ResizablePanel DefaultSize="@(25)" class="shrink-0 overflow-hidden bg-white p-3 text-sm [flex-basis:var(--nwui-panel-size)]">Three</ResizablePanel>
+            </Resizable>
+            <p class="text-sm text-zinc-600">Each handle resizes only its two neighbouring panels.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Vertical</h2>
+            <Resizable Direction="vertical" class="flex h-64 flex-col overflow-hidden rounded-lg border border-zinc-300">
+                <ResizablePanel DefaultSize="@(60)" class="shrink-0 overflow-hidden bg-white p-3 text-sm [flex-basis:var(--nwui-panel-size)]">Top</ResizablePanel>
+                <ResizableHandle class="h-2.5 shrink-0 touch-none cursor-row-resize bg-zinc-200 hover:bg-sky-300 focus:bg-sky-300 focus:outline-none [&[data-dragging]]:bg-sky-400" />
+                <ResizablePanel DefaultSize="@(40)" class="shrink-0 overflow-hidden bg-zinc-50 p-3 text-sm [flex-basis:var(--nwui-panel-size)]">Bottom</ResizablePanel>
+            </Resizable>
+        </div>
+    </div>
+</section>

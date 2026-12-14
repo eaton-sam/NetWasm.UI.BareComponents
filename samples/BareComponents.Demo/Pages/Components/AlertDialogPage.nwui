@@ -1,0 +1,70 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Alert Dialog</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A modal <code>alertdialog</code> that asks the user to confirm or cancel. A click on
+            the backdrop does not dismiss it — Escape still cancels — and focus starts on the
+            Cancel button, the safe choice. The Action button runs its <code>onclick</code>
+            handler and then closes the dialog.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Uncontrolled</h2>
+        <AlertDialog>
+            <AlertDialogTrigger class="rounded-lg bg-red-700 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-red-800">Delete file</AlertDialogTrigger>
+            <AlertDialogContent class="fixed inset-0 m-auto h-fit w-full max-w-md rounded-xl bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50">
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <AlertDialogTitle class="text-base font-semibold">Delete the file?</AlertDialogTitle>
+                        <AlertDialogDescription class="text-sm text-zinc-600">This cannot be undone. Clicking outside the dialog will not dismiss it — choose an action, or press Escape to cancel.</AlertDialogDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <AlertDialogCancel class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Keep file</AlertDialogCancel>
+                        <AlertDialogAction class="rounded-lg bg-red-700 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-red-800" @onclick="() => deletions.Value++">Delete</AlertDialogAction>
+                    </div>
+                </div>
+            </AlertDialogContent>
+        </AlertDialog>
+        <p class="text-sm text-zinc-600">Deletions confirmed: @deletions</p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+        <p class="text-sm text-zinc-600">
+            The page owns the open signal; Cancel and Action report the choice back through
+            their handlers before the dialog closes.
+        </p>
+        <AlertDialog @bind-Open="confirmOpen" OnOpenChange="@OnConfirmOpenChange">
+            <AlertDialogTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Publish changes</AlertDialogTrigger>
+            <AlertDialogContent class="fixed inset-0 m-auto h-fit w-full max-w-md rounded-xl bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50">
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <AlertDialogTitle class="text-base font-semibold">Publish these changes?</AlertDialogTitle>
+                        <AlertDialogDescription class="text-sm text-zinc-600">They go live for everyone immediately.</AlertDialogDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <AlertDialogCancel class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => Choose(false)">Not now</AlertDialogCancel>
+                        <AlertDialogAction class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800" @onclick="() => Choose(true)">Publish</AlertDialogAction>
+                    </div>
+                </div>
+            </AlertDialogContent>
+        </AlertDialog>
+        <p class="text-sm text-zinc-600">Last choice: @choice · Last open change: @confirmStatus</p>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<int> deletions = new(0);
+    private readonly Signal<bool> confirmOpen = new(false);
+    private readonly Signal<string> choice = new("none yet");
+    private readonly Signal<string> confirmStatus = new("none yet");
+
+    private void OnConfirmOpenChange(bool open) =>
+        confirmStatus.Value = open ? "opened" : "closed";
+
+    private void Choose(bool publish) =>
+        choice.Value = publish ? "published" : "cancelled";
+}

@@ -1,0 +1,67 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-alert-dialog-demo">
+    <div class="bc-alert-dialog-demo-block">
+        <h3 class="bc-alert-dialog-demo-heading">Confirm a deletion, controlled</h3>
+        <p class="bc-alert-dialog-demo-note">A click on the backdrop does not dismiss an alert dialog, and focus starts on Cancel, the safe choice. The page owns the open signal and writes it back in <code>OnOpenChange</code>; Action runs its handler and then closes.</p>
+        <AlertDialog @bind-Open="confirmOpen" OnOpenChange="@ApplyConfirmOpen">
+            <AlertDialogTrigger class="bc-alert-dialog-trigger-danger">Delete project</AlertDialogTrigger>
+            <AlertDialogContent class="bc-alert-dialog-content">
+                <div class="bc-alert-dialog-body">
+                    <div class="bc-alert-dialog-heading">
+                        <AlertDialogTitle class="bc-alert-dialog-title">Delete this project?</AlertDialogTitle>
+                        <AlertDialogDescription class="bc-alert-dialog-description">This cannot be undone. Clicking outside will not dismiss it — choose an action, or press Escape to cancel.</AlertDialogDescription>
+                    </div>
+                    <div class="bc-alert-dialog-actions">
+                        <AlertDialogCancel class="bc-alert-dialog-button-secondary" @onclick="() => Choose(false)">Keep project</AlertDialogCancel>
+                        <AlertDialogAction class="bc-alert-dialog-button-danger" @onclick="() => Choose(true)">Delete project</AlertDialogAction>
+                    </div>
+                </div>
+            </AlertDialogContent>
+        </AlertDialog>
+        <p class="bc-alert-dialog-demo-note">Last choice: @choice. Deletions confirmed: @deletions. Last open change: @confirmStatus.</p>
+    </div>
+
+    <div class="bc-alert-dialog-demo-block">
+        <h3 class="bc-alert-dialog-demo-heading">Uncontrolled publish</h3>
+        <p class="bc-alert-dialog-demo-note">The same parts with no signal: the dialog keeps its own open state.</p>
+        <AlertDialog>
+            <AlertDialogTrigger class="bc-alert-dialog-trigger">Publish changes</AlertDialogTrigger>
+            <AlertDialogContent class="bc-alert-dialog-content">
+                <div class="bc-alert-dialog-body">
+                    <div class="bc-alert-dialog-heading">
+                        <AlertDialogTitle class="bc-alert-dialog-title">Publish these changes?</AlertDialogTitle>
+                        <AlertDialogDescription class="bc-alert-dialog-description">They go live for everyone immediately.</AlertDialogDescription>
+                    </div>
+                    <div class="bc-alert-dialog-actions">
+                        <AlertDialogCancel class="bc-alert-dialog-button-secondary">Not now</AlertDialogCancel>
+                        <AlertDialogAction class="bc-alert-dialog-button-primary" @onclick="Publish">Publish</AlertDialogAction>
+                    </div>
+                </div>
+            </AlertDialogContent>
+        </AlertDialog>
+        <p class="bc-alert-dialog-demo-note">Publishes confirmed: @publishes.</p>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> confirmOpen = new(false);
+    private readonly Signal<string> choice = new("none yet");
+    private readonly Signal<int> deletions = new(0);
+    private readonly Signal<string> confirmStatus = new("none yet");
+    private readonly Signal<int> publishes = new(0);
+
+    private void ApplyConfirmOpen(bool open)
+    {
+        confirmOpen.Value = open;
+        confirmStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void Choose(bool delete)
+    {
+        choice.Value = delete ? "deleted" : "kept";
+        if (delete) deletions.Value++;
+    }
+
+    private void Publish() => publishes.Value++;
+}

@@ -1,0 +1,23 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-search-demo">
+    <Search Id="bc-search-query" @bind-Value="query" OnValueChange="@ApplyQuery" OnSearch="@ApplySearch" class="bc-search">
+        <TextFieldLabel class="bc-search-label">Search components</TextFieldLabel>
+        <div class="bc-search-row">
+            <SearchInput placeholder="Try button" class="bc-search-input" />
+            <SearchClear class="bc-search-clear">Clear</SearchClear>
+        </div>
+        <TextFieldDescription class="bc-search-description">Type, then press Enter to search. Escape or Clear empties the box, and clearing returns focus to the input.</TextFieldDescription>
+    </Search>
+
+    <p class="bc-search-demo-status">Current text: @query · Last search: @lastSearch</p>
+</section>
+
+@code {
+    private readonly Signal<string> query = new("");
+    private readonly Signal<string> lastSearch = new("-");
+
+    private void ApplyQuery(string value) => query.Value = value;
+
+    private void ApplySearch(string value) => lastSearch.Value = value.Length == 0 ? "(empty search)" : value;
+}

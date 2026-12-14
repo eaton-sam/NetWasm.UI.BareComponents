@@ -1,0 +1,27 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-alert-demo">
+    <div class="bc-alert-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => showWarning.Value = !showWarning.Value)">Toggle warning</Button>
+        <span class="bc-alert-demo-status">Warning shown: @(showWarning.Value ? "yes" : "no")</span>
+    </div>
+    @if (showWarning.Value) {
+        <Alert class="bc-alert bc-alert-warning">
+            <AlertTitle class="bc-alert-title">Your trial ends soon</AlertTitle>
+            <AlertDescription class="bc-alert-description">You have 3 days left. Add a payment method to keep your workspace.</AlertDescription>
+        </Alert>
+    } else {
+        <p class="bc-alert-demo-status">The warning alert is hidden.</p>
+    }
+    <Alert class="bc-alert bc-alert-success">
+        <AlertTitle class="bc-alert-title">Changes saved</AlertTitle>
+        <AlertDescription class="bc-alert-description">Your settings were saved and are now live for everyone.</AlertDescription>
+    </Alert>
+    <Alert class="bc-alert bc-alert-error">
+        <AlertDescription class="bc-alert-description">Payment failed. Update your card to avoid losing access.</AlertDescription>
+    </Alert>
+</section>
+
+@code {
+    private readonly Signal<bool> showWarning = new(true);
+}

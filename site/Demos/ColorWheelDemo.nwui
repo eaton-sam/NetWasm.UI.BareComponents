@@ -1,0 +1,47 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="bc-color-wheel-demo">
+    <div class="bc-color-wheel-demo-block">
+        <h3 class="bc-color-wheel-demo-heading">Hue ring, controlled</h3>
+        <p class="bc-color-wheel-demo-note">A circular hue picker: press or drag anywhere on the ring to set the hue from the pointer's angle around the center (east 0°, south 90°, west 180°, north 270°), or focus the thumb and step with the arrow keys — one degree, ten with Shift — wrapping around 360°/0°, with Home/End at the bounds. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; saturation, lightness and alpha are preserved. The thumb publishes <code>--nwui-color-wheel-angle</code> and <code>--nwui-color-wheel-radius</code>, plus the derived <code>--nwui-color-wheel-x</code>/<code>--nwui-color-wheel-y</code> percents this page places it with.</p>
+        <div class="bc-color-wheel-demo-current">
+            <ColorSwatch Color="@swatchColor" class="bc-color-wheel-preview-swatch" />
+            <span>Current: @colorText</span>
+        </div>
+        <ColorWheel @bind-Value="color" OnValueChange="@ApplyColor" Name="hue" class="bc-color-wheel">
+            <div class="bc-color-wheel-label-row">
+                <ColorWheelLabel class="bc-color-wheel-label">Hue</ColorWheelLabel>
+                <ColorWheelValueLabel class="bc-color-wheel-value-label" />
+            </div>
+            <ColorWheelTrack class="bc-color-wheel-track">
+                <ColorWheelThumb class="bc-color-wheel-thumb" />
+            </ColorWheelTrack>
+        </ColorWheel>
+        <p class="bc-color-wheel-demo-note">The ring is painted by this page's CSS (a conic gradient masked to a ring); the thumb rides at the published radius.</p>
+    </div>
+
+    <div class="bc-color-wheel-demo-block">
+        <h3 class="bc-color-wheel-demo-heading">Disabled</h3>
+        <ColorWheel DefaultValue="@locked" Disabled="@true" class="bc-color-wheel">
+            <ColorWheelLabel class="bc-color-wheel-label">Hue (disabled)</ColorWheelLabel>
+            <ColorWheelTrack class="bc-color-wheel-track bc-color-wheel-track-small">
+                <ColorWheelThumb class="bc-color-wheel-thumb" />
+            </ColorWheelTrack>
+        </ColorWheel>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<ColorValue?> swatchColor = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<string> colorText = new("rgb(51, 102, 153)");
+    private readonly ColorValue? locked = new ColorValue(255, 0, 0, 1.0);
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        swatchColor.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

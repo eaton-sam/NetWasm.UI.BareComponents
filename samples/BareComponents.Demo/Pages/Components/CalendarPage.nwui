@@ -1,0 +1,77 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Date
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Calendar</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A single-date month grid on the pure <code>NetWasm.UI.Date</code> core
+            (<code>DateValue</code>: ISO <code>yyyy-MM-dd</code> only, no culture tables).
+            The selection is an ownable triple — <code>Value</code> / <code>DefaultValue</code>
+            / <code>OnValueChange</code> — days publish <code>data-selected</code>,
+            <code>data-today</code>, <code>data-outside-month</code> and
+            <code>data-disabled</code>, and the keyboard follows the APG grid pattern:
+            arrows move by day/week, PageUp/PageDown by month (Shift for a year),
+            Home/End to the week bounds, Enter/Space select. <code>MinValue</code>,
+            <code>MaxValue</code> and <code>IsDateDisabled</code> disable days (skipped
+            by the arrows); <code>Name</code> adds a hidden ISO form input.
+        </p>
+    </div>
+
+    <div class="max-w-2xl space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Basic (uncontrolled)</h2>
+            <p class="text-sm text-zinc-600">Last change: @basicStatus</p>
+            <Calendar DefaultValue="@initialDate" OnValueChange="@OnBasicChange" class="space-y-3 [&_[data-slot=calendar-header]]:flex [&_[data-slot=calendar-header]]:items-center [&_[data-slot=calendar-header]]:justify-between [&_[data-slot=calendar-title]]:text-sm [&_[data-slot=calendar-title]]:font-semibold [&_[data-slot=calendar-weekday]]:px-1 [&_[data-slot=calendar-weekday]]:py-1 [&_[data-slot=calendar-weekday]]:text-center [&_[data-slot=calendar-weekday]]:text-xs [&_[data-slot=calendar-weekday]]:font-medium [&_[data-slot=calendar-weekday]]:text-zinc-500 [&_[data-slot=calendar-day]]:p-0.5 [&_[data-slot=calendar-cell]]:flex [&_[data-slot=calendar-cell]]:h-9 [&_[data-slot=calendar-cell]]:w-9 [&_[data-slot=calendar-cell]]:items-center [&_[data-slot=calendar-cell]]:justify-center [&_[data-slot=calendar-cell]]:rounded-md [&_[data-slot=calendar-cell]]:text-sm hover:[&_[data-slot=calendar-cell]]:bg-zinc-100 [&_[data-slot=calendar-cell][data-selected]]:bg-zinc-900 [&_[data-slot=calendar-cell][data-selected]]:text-white [&_[data-slot=calendar-cell][data-outside-month]]:text-zinc-400 [&_[data-slot=calendar-cell][data-today]]:font-semibold [&_[data-slot=calendar-cell][disabled]]:opacity-30">
+                <CalendarHeader>
+                    <CalendarPrev class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Previous</CalendarPrev>
+                    <CalendarTitle />
+                    <CalendarNext class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Next</CalendarNext>
+                </CalendarHeader>
+                <CalendarGrid class="border-collapse" />
+            </Calendar>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, two months, weekends disabled</h2>
+            <p class="text-sm text-zinc-600">
+                The page owns the signal with <code>bind-Value</code>; the window is
+                clamped to January–June 2024 and Saturdays/Sundays are unavailable via
+                <code>IsDateDisabled</code>. Last change: @controlledStatus
+            </p>
+            <Calendar @bind-Value="controlledDate" NumberOfMonths="@(2)" MinValue="@minDate" MaxValue="@maxDate" IsDateDisabled="@IsWeekend" Name="date" OnValueChange="@OnControlledChange" class="space-y-3 [&_[data-slot=calendar-header]]:flex [&_[data-slot=calendar-header]]:items-center [&_[data-slot=calendar-header]]:justify-between [&_[data-slot=calendar-title]]:text-sm [&_[data-slot=calendar-title]]:font-semibold [&_[data-slot=calendar-weekday]]:px-1 [&_[data-slot=calendar-weekday]]:py-1 [&_[data-slot=calendar-weekday]]:text-center [&_[data-slot=calendar-weekday]]:text-xs [&_[data-slot=calendar-weekday]]:font-medium [&_[data-slot=calendar-weekday]]:text-zinc-500 [&_[data-slot=calendar-day]]:p-0.5 [&_[data-slot=calendar-cell]]:flex [&_[data-slot=calendar-cell]]:h-9 [&_[data-slot=calendar-cell]]:w-9 [&_[data-slot=calendar-cell]]:items-center [&_[data-slot=calendar-cell]]:justify-center [&_[data-slot=calendar-cell]]:rounded-md [&_[data-slot=calendar-cell]]:text-sm hover:[&_[data-slot=calendar-cell]]:bg-zinc-100 [&_[data-slot=calendar-cell][data-selected]]:bg-zinc-900 [&_[data-slot=calendar-cell][data-selected]]:text-white [&_[data-slot=calendar-cell][data-outside-month]]:text-zinc-400 [&_[data-slot=calendar-cell][data-today]]:font-semibold [&_[data-slot=calendar-cell][disabled]]:opacity-30">
+                <CalendarHeader>
+                    <CalendarPrev class="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Previous</CalendarPrev>
+                    <CalendarTitle />
+                    <CalendarNext class="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Next</CalendarNext>
+                </CalendarHeader>
+                <div class="flex flex-wrap gap-6">
+                    <CalendarGrid Offset="@(0)" class="border-collapse" />
+                    <CalendarGrid Offset="@(1)" class="border-collapse" />
+                </div>
+            </Calendar>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly DateValue? initialDate = new DateValue(2024, 1, 15);
+    private readonly DateValue? minDate = new DateValue(2024, 1, 1);
+    private readonly DateValue? maxDate = new DateValue(2024, 6, 30);
+    private readonly Signal<DateValue?> controlledDate = new(new DateValue(2024, 1, 15));
+    private readonly Signal<string> basicStatus = new("none yet (January 15, 2024 is selected)");
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private static bool IsWeekend(DateValue date) => date.DayOfWeek == 0 || date.DayOfWeek == 6;
+
+    private void OnBasicChange(DateValue? value) =>
+        basicStatus.Value = value.HasValue ? "changed by the user to " + value.Value.ToString() : "cleared";
+
+    private void OnControlledChange(DateValue? value)
+    {
+        controlledDate.Value = value;
+        controlledStatus.Value = value.HasValue
+            ? "changed by the user to " + value.Value.ToString()
+            : "cleared";
+    }
+}

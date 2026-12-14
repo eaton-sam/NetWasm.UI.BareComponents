@@ -1,0 +1,88 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Checkbox Group</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A set of checkboxes sharing one value: the list of the checked items' values.
+            A <code>Checkbox</code> with a <code>Value</code> inside the group is owned by the
+            group — its checked state is membership in the list, and toggling it updates the
+            list. The select-all checkbox is checked when every item is, indeterminate when
+            some are, and toggles all or none. The value is an ownable triple —
+            <code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code> — and the
+            group's <code>Name</code> is what every checked item submits under.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, with select all</h2>
+            <CheckboxGroup @bind-Value="fruits" OnValueChange="@ApplyFruits" Name="fruits" class="space-y-2">
+                <CheckboxGroupLabel class="block text-sm font-medium text-zinc-800">Fruits</CheckboxGroupLabel>
+                <CheckboxGroupSelectAll class="flex items-center gap-2">
+                    <CheckboxInput class="peer sr-only" />
+                    <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white data-[indeterminate]:border-sky-600 data-[indeterminate]:bg-sky-600 data-[indeterminate]:text-white">
+                        <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                    </CheckboxControl>
+                    <CheckboxLabel class="text-sm font-medium text-zinc-800">Select all</CheckboxLabel>
+                </CheckboxGroupSelectAll>
+                <Checkbox Id="demo-fruit-apple" Value="apple" class="flex items-center gap-2">
+                    <CheckboxInput class="peer sr-only" />
+                    <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white">
+                        <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                    </CheckboxControl>
+                    <CheckboxLabel class="text-sm font-medium text-zinc-800">Apple</CheckboxLabel>
+                </Checkbox>
+                <Checkbox Id="demo-fruit-banana" Value="banana" class="flex items-center gap-2">
+                    <CheckboxInput class="peer sr-only" />
+                    <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white">
+                        <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                    </CheckboxControl>
+                    <CheckboxLabel class="text-sm font-medium text-zinc-800">Banana</CheckboxLabel>
+                </Checkbox>
+                <Checkbox Id="demo-fruit-cherry" Value="cherry" class="flex items-center gap-2">
+                    <CheckboxInput class="peer sr-only" />
+                    <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white">
+                        <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                    </CheckboxControl>
+                    <CheckboxLabel class="text-sm font-medium text-zinc-800">Cherry</CheckboxLabel>
+                </Checkbox>
+                <CheckboxGroupDescription class="text-xs text-zinc-500">Pick any combination — or use select all.</CheckboxGroupDescription>
+            </CheckboxGroup>
+            <p class="text-sm text-zinc-600">Selected: @fruitsText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <CheckboxGroup DefaultValue="@lockedFruits" Disabled="@true" class="space-y-2">
+                <CheckboxGroupLabel class="block text-sm font-medium text-zinc-400">Toppings (locked)</CheckboxGroupLabel>
+                <Checkbox Id="demo-topping-cheese" Value="cheese" class="flex items-center gap-2">
+                    <CheckboxInput class="peer sr-only" />
+                    <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent opacity-50 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white">
+                        <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                    </CheckboxControl>
+                    <CheckboxLabel class="text-sm font-medium text-zinc-400">Cheese</CheckboxLabel>
+                </Checkbox>
+                <Checkbox Id="demo-topping-bacon" Value="bacon" class="flex items-center gap-2">
+                    <CheckboxInput class="peer sr-only" />
+                    <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent opacity-50 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white">
+                        <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                    </CheckboxControl>
+                    <CheckboxLabel class="text-sm font-medium text-zinc-400">Bacon</CheckboxLabel>
+                </Checkbox>
+            </CheckboxGroup>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<IReadOnlyList<string>> fruits = new(new[] { "banana" });
+    private readonly Signal<string> fruitsText = new("banana");
+    private readonly IReadOnlyList<string> lockedFruits = new[] { "cheese" };
+
+    private void ApplyFruits(IReadOnlyList<string> values)
+    {
+        fruits.Value = values;
+        fruitsText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
+    }
+}

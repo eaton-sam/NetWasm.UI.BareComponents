@@ -1,0 +1,110 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Primitives
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Context Menu</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A menu opened by right-clicking its trigger area, by a touch or pen long press
+            (500&nbsp;ms), or with the keyboard: focus the area, then press the ContextMenu key
+            or Shift+F10. It opens at the pointer — right-click or long-press a spot and the menu
+            appears at that spot (published as <code>data-anchor-x</code>/<code>data-anchor-y</code>
+            on the content); a keyboard opening anchors at the trigger area's top-left corner.
+            Once open it behaves like a dropdown menu.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Uncontrolled</h2>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            The menu keeps its own open state. Right-click a spot in the area below (the browser
+            menu is suppressed) and the menu opens at that spot, long-press it on touch, or tab
+            to it and press Shift+F10. The
+            <b>Share</b> row opens a submenu like a dropdown menu's: click it, hover it, or press
+            Enter or ArrowRight on it; ArrowLeft or Escape closes the submenu back to the row,
+            and selecting inside it closes the whole menu.
+        </p>
+        <ContextMenu>
+            <ContextMenuTrigger class="block w-full max-w-md rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50 px-4 py-10 text-sm text-zinc-600">Right-click, long-press, or Shift+F10 here</ContextMenuTrigger>
+            <ContextMenuContent Side="bottom" Align="start" SideOffset="@(4.0)" class="w-56 space-y-0.5 rounded-xl border border-zinc-200 bg-white p-1.5 text-zinc-900 shadow-xl">
+                <ContextMenuItem TextValue="New" OnSelect="@OnNew" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">
+                    New
+                    <ContextMenuShortcut class="ml-auto text-xs text-zinc-400">Ctrl+N</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuItem TextValue="Save" OnSelect="@OnSave" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">Save</ContextMenuItem>
+                <ContextMenuSub>
+                    <ContextMenuSubTrigger TextValue="Share" class="flex cursor-default items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=open]:bg-zinc-100">
+                        Share
+                        <span aria-hidden="true" class="text-xs text-zinc-400">›</span>
+                    </ContextMenuSubTrigger>
+                    <ContextMenuSubContent Side="right" Align="start" class="w-48 space-y-0.5 rounded-xl border border-zinc-200 bg-white p-1.5 text-zinc-900 shadow-xl">
+                        <ContextMenuItem TextValue="Email link" OnSelect="@OnEmail" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">Email link</ContextMenuItem>
+                        <ContextMenuItem TextValue="Copy link" OnSelect="@OnCopyLink" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">Copy link</ContextMenuItem>
+                    </ContextMenuSubContent>
+                </ContextMenuSub>
+                <ContextMenuSeparator class="my-1 h-px bg-zinc-200" />
+                <ContextMenuCheckboxItem TextValue="Word wrap" DefaultChecked="@true" OnCheckedChange="@OnWrapChange" OnSelect="@KeepOpenSelect" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">
+                    <ContextMenuItemIndicator class="text-xs">✓</ContextMenuItemIndicator>
+                    Word wrap
+                </ContextMenuCheckboxItem>
+                <ContextMenuRadioGroup DefaultValue="100" OnValueChange="@OnZoomChange" aria-label="Zoom" class="space-y-0.5">
+                    <ContextMenuRadioItem Value="100" TextValue="100 percent" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">
+                        <ContextMenuItemIndicator class="text-xs">✓</ContextMenuItemIndicator>
+                        100%
+                    </ContextMenuRadioItem>
+                    <ContextMenuRadioItem Value="200" TextValue="200 percent" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">
+                        <ContextMenuItemIndicator class="text-xs">✓</ContextMenuItemIndicator>
+                        200%
+                    </ContextMenuRadioItem>
+                </ContextMenuRadioGroup>
+            </ContextMenuContent>
+        </ContextMenu>
+        <p class="text-sm text-zinc-600">Last action: @status</p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            The page owns the open signal with <code>bind-Open</code>; the page buttons write it
+            without firing <code>OnOpenChange</code>, while a right-click on the area reports
+            through it.
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => controlledOpen.Value = true">Open from the page</button>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => controlledOpen.Value = false">Close from the page</button>
+            <span class="text-sm text-zinc-600">Last change: @controlledStatus</span>
+        </div>
+        <ContextMenu @bind-Open="controlledOpen" OnOpenChange="@OnControlledOpenChange">
+            <ContextMenuTrigger class="block w-full max-w-md rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50 px-4 py-10 text-sm text-zinc-600">Controlled area — right-click here</ContextMenuTrigger>
+            <ContextMenuContent Side="bottom" Align="start" SideOffset="@(4.0)" class="w-56 space-y-0.5 rounded-xl border border-zinc-200 bg-white p-1.5 text-zinc-900 shadow-xl">
+                <ContextMenuItem TextValue="Refresh" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">Refresh</ContextMenuItem>
+                <ContextMenuItem TextValue="Settings" class="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100">Settings</ContextMenuItem>
+            </ContextMenuContent>
+        </ContextMenu>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> controlledOpen = new(false);
+    private readonly Signal<string> status = new("none yet");
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void Pick(string what) => status.Value = what;
+
+    private void OnNew(MenuSelectEventArgs e) => Pick("New");
+
+    private void OnSave(MenuSelectEventArgs e) => Pick("Save");
+
+    private void OnEmail(MenuSelectEventArgs e) => Pick("Email link (from the Share submenu)");
+
+    private void OnCopyLink(MenuSelectEventArgs e) => Pick("Link copied (from the Share submenu)");
+
+    private void KeepOpenSelect(MenuSelectEventArgs e) => e.KeepOpen = true;
+
+    private void OnWrapChange(bool wrapped) => Pick(wrapped ? "Word wrap on" : "Word wrap off");
+
+    private void OnZoomChange(string zoom) => Pick("Zoom " + zoom + "%");
+
+    private void OnControlledOpenChange(bool open) =>
+        controlledStatus.Value = open ? "opened by the user" : "closed by the user";
+}

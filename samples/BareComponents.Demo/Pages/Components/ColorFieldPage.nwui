@@ -1,0 +1,70 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Color Field</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A text field for a <code>ColorValue</code>: typing keeps the raw text, and Enter or blur
+            commits it — every accepted form parses (<code>#rrggbb</code>, <code>rgb(...)</code>,
+            <code>rgba(...)</code>, <code>hsl(...)</code>) and the display normalizes into the
+            chosen <code>Format</code>. Unparseable text stays raw and publishes
+            <code>data-invalid</code> without changing the value; Escape reverts. The value is an
+            ownable triple, and <code>Name</code> adds a hidden input carrying the CSS string.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, hex display</h2>
+            <ColorField Id="demo-brand" Value="@brand" OnValueChange="@ApplyBrand" Name="brand-color" class="space-y-1.5">
+                <ColorFieldLabel class="block text-sm font-medium">Brand color</ColorFieldLabel>
+                <div class="flex items-center gap-2">
+                    <ColorFieldInput placeholder="#FF0000" class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                    <ColorSwatch Color="@brand" class="block h-10 w-12 shrink-0 rounded-lg border border-zinc-300 [background:var(--nwui-color)]" />
+                </div>
+                <ColorFieldDescription class="block text-xs text-zinc-500">Type any color form and blur. Last commit: @brandText</ColorFieldDescription>
+            </ColorField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Rgb and hsl display formats</h2>
+            <ColorField Id="demo-accent" DefaultValue="@accent" Format="@(ColorFormat.Rgb)" class="space-y-1.5">
+                <ColorFieldLabel class="block text-sm font-medium">Accent</ColorFieldLabel>
+                <ColorFieldInput class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                <ColorFieldDescription class="block text-xs text-zinc-500">Commits normalize to <code>rgb(...)</code>, whatever was typed.</ColorFieldDescription>
+            </ColorField>
+            <ColorField Id="demo-muted" DefaultValue="@accent" Format="@(ColorFormat.Hsl)" class="space-y-1.5">
+                <ColorFieldLabel class="block text-sm font-medium">Muted</ColorFieldLabel>
+                <ColorFieldInput class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+            </ColorField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Invalid state (reactive)</h2>
+            <ColorField Id="demo-status" DefaultValue="@accent" Invalid="@invalid" class="space-y-1.5 [&_[data-slot=color-field-input][data-invalid]]:border-rose-500">
+                <ColorFieldLabel class="block text-sm font-medium">Status color</ColorFieldLabel>
+                <ColorFieldInput class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                <div>
+                    @if (invalid.Value) {
+                        <ColorFieldError class="text-xs font-medium text-rose-600">That shade is no longer available.</ColorFieldError>
+                    }
+                </div>
+            </ColorField>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => invalid.Value = !invalid.Value">Toggle invalid</button>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue?> brand = new(new ColorValue(255, 0, 0, 1.0));
+    private readonly Signal<string> brandText = new("none yet");
+    private readonly Signal<bool> invalid = new(false);
+    private readonly ColorValue? accent = new ColorValue(51, 102, 153, 1.0);
+
+    private void ApplyBrand(ColorValue? value)
+    {
+        brand.Value = value;
+        brandText.Value = value.HasValue ? value.Value.ToCssString() : "cleared";
+    }
+}

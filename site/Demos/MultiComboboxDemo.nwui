@@ -1,0 +1,114 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-multi-combobox-demo">
+    <MultiCombobox Query="@query" @bind-Values="langs" OnValuesChange="@ApplyLangs" Name="langs" class="bc-multi-combobox">
+        <MultiComboboxLabel class="bc-multi-combobox-label">Languages</MultiComboboxLabel>
+        <MultiComboboxChips class="bc-multi-combobox-chips">
+            @foreach (var value in langs.Value) {
+                <MultiComboboxChip @key="value" Value="@value" class="bc-multi-combobox-chip">
+                    @TextOf(value)
+                    <MultiComboboxChipRemove aria-label="@("Remove " + TextOf(value))" class="bc-multi-combobox-chip-remove">×</MultiComboboxChipRemove>
+                </MultiComboboxChip>
+            }
+            <MultiComboboxInput placeholder="Add a language" class="bc-multi-combobox-input" />
+        </MultiComboboxChips>
+        <MultiComboboxContent SideOffset="@(4.0)" class="bc-multi-combobox-content">
+            @foreach (var lang in matching.Value) {
+                <MultiComboboxItem @key="(query.Value, lang.Value)" Value="@lang.Value" TextValue="@lang.Text" Disabled="@lang.Disabled" class="bc-multi-combobox-item">@lang.Text</MultiComboboxItem>
+            }
+            <MultiComboboxEmpty class="bc-multi-combobox-empty">No language matches your search</MultiComboboxEmpty>
+        </MultiComboboxContent>
+    </MultiCombobox>
+    <p class="bc-multi-combobox-demo-note">Values: @langsText. Picking an option toggles it as a chip and keeps the list open; Backspace in an empty input removes the last value.</p>
+</section>
+
+@code {
+    private sealed record Lang(string Value, string Text, bool Disabled = false);
+
+    private static readonly Lang[] Languages =
+    [
+        new("cs", "C#"),
+        new("fs", "F#", Disabled: true),
+        new("go", "Go"),
+        new("rs", "Rust"),
+        new("ts", "TypeScript"),
+    ];
+
+    private readonly Signal<string> query = new("");
+    private readonly Signal<IReadOnlyList<string>> langs = new(new[] { "cs" });
+    private readonly Signal<string> langsText = new("C#");
+
+    private Computed<IReadOnlyList<Lang>> matching = null!;
+
+    partial void OnInit() =>
+        matching = new Computed<IReadOnlyList<Lang>>(() => MatchingLanguages(query.Value));
+
+    private void ApplyLangs(IReadOnlyList<string> values)
+    {
+        langs.Value = values;
+        langsText.Value = JoinValues(values);
+    }
+
+    private static string JoinValues(IReadOnlyList<string> values)
+    {
+        if (values.Count == 0) return "(none)";
+        var text = TextOf(values[0]);
+        for (var i = 1; i < values.Count; i++)
+        {
+            text += ", " + TextOf(values[i]);
+        }
+
+        return text;
+    }
+
+    private static string TextOf(string value)
+    {
+        foreach (var lang in Languages)
+        {
+            if (lang.Value == value)
+            {
+                return lang.Text;
+            }
+        }
+
+        return value;
+    }
+
+    private static List<Lang> MatchingLanguages(string text)
+    {
+        var result = new List<Lang>();
+        foreach (var lang in Languages)
+        {
+            if (ContainsIgnoringCase(lang.Text, text))
+            {
+                result.Add(lang);
+            }
+        }
+
+        return result;
+    }
+
+    // ASCII case folding: OrdinalIgnoreCase and ToLowerInvariant would pull the Unicode
+    // tables into the Wasm, so fold 'A'-'Z' by hand (a plain contains, no substring search
+    // beyond that).
+    private static bool ContainsIgnoringCase(string text, string query)
+    {
+        for (var start = 0; start + query.Length <= text.Length; start++)
+        {
+            var i = 0;
+            while (i < query.Length && Fold(text[start + i]) == Fold(query[i]))
+            {
+                i++;
+            }
+
+            if (i == query.Length)
+            {
+                return true;
+            }
+        }
+
+        return query.Length == 0;
+    }
+
+    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
+}

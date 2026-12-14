@@ -1,0 +1,33 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-tooltip-demo">
+    <div class="bc-tooltip-demo-block">
+        <h3 class="bc-tooltip-demo-heading">A provider toolbar</h3>
+        <p class="bc-tooltip-demo-note">Rest the pointer on a button, or tab to it — keyboard focus opens at once. The <code>TooltipProvider</code> shares its 300&nbsp;ms delay with every tooltip inside it, and after one has been open the next opens without delay for a short skip window, so moving along the toolbar does not wait on every button.</p>
+        <TooltipProvider DelayMs="@(300)" SkipDelayMs="@(300)">
+            <div class="bc-tooltip-toolbar">
+                <Tooltip>
+                    <TooltipTrigger aria-label="Bold" class="bc-tooltip-trigger-icon">B</TooltipTrigger>
+                    <TooltipContent SideOffset="@(6.0)" class="bc-tooltip-content">Bold</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger aria-label="Italic" class="bc-tooltip-trigger-icon bc-tooltip-trigger-icon-italic">I</TooltipTrigger>
+                    <TooltipContent SideOffset="@(6.0)" class="bc-tooltip-content">Italic</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger aria-label="Underline" class="bc-tooltip-trigger-icon bc-tooltip-trigger-icon-underline">U</TooltipTrigger>
+                    <TooltipContent Side="bottom" SideOffset="@(6.0)" class="bc-tooltip-content">Underline</TooltipContent>
+                </Tooltip>
+            </div>
+        </TooltipProvider>
+    </div>
+
+    <div class="bc-tooltip-demo-block">
+        <h3 class="bc-tooltip-demo-heading">One quick tooltip, no provider</h3>
+        <p class="bc-tooltip-demo-note">Without a provider a tooltip uses the defaults (700&nbsp;ms), unless its own <code>DelayMs</code> says otherwise — this one opens after 150&nbsp;ms. The pointer can move into the text to keep reading it, and Escape dismisses it. Touch never opens a tooltip.</p>
+        <Tooltip DelayMs="@(150)">
+            <TooltipTrigger class="bc-tooltip-trigger">Hover or tab to me</TooltipTrigger>
+            <TooltipContent Side="right" SideOffset="@(8.0)" class="bc-tooltip-content">A quick tooltip to the right</TooltipContent>
+        </Tooltip>
+    </div>
+</section>

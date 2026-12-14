@@ -1,0 +1,66 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-radio-group-demo">
+    <RadioGroup @bind-Value="favorite" OnValueChange="@ApplyFavorite" Name="pet" class="bc-radio-group">
+        <RadioGroupLabel class="bc-radio-group-label">Favorite pet</RadioGroupLabel>
+        <RadioGroupItem Id="bc-pet-dogs" Value="dogs" class="bc-radio-item">
+            <RadioGroupItemInput class="bc-radio-input" />
+            <RadioGroupItemControl class="bc-radio-control">
+                <RadioGroupItemIndicator class="bc-radio-indicator" />
+            </RadioGroupItemControl>
+            <RadioGroupItemLabel class="bc-radio-item-label">Dogs</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem Id="bc-pet-cats" Value="cats" class="bc-radio-item">
+            <RadioGroupItemInput class="bc-radio-input" />
+            <RadioGroupItemControl class="bc-radio-control">
+                <RadioGroupItemIndicator class="bc-radio-indicator" />
+            </RadioGroupItemControl>
+            <RadioGroupItemLabel class="bc-radio-item-label">Cats</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem Id="bc-pet-dragons" Value="dragons" class="bc-radio-item">
+            <RadioGroupItemInput class="bc-radio-input" />
+            <RadioGroupItemControl class="bc-radio-control">
+                <RadioGroupItemIndicator class="bc-radio-indicator" />
+            </RadioGroupItemControl>
+            <RadioGroupItemLabel class="bc-radio-item-label">Dragons</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupDescription class="bc-radio-group-description">Be honest. Arrow keys move focus and change the selection.</RadioGroupDescription>
+    </RadioGroup>
+    <p class="bc-radio-group-demo-note">Favorite: @favoriteText</p>
+
+    <RadioGroup Orientation="horizontal" DefaultValue="small" Name="size" class="bc-radio-group bc-radio-group-horizontal">
+        <RadioGroupLabel class="bc-radio-group-label">Size</RadioGroupLabel>
+        <RadioGroupItem Id="bc-size-small" Value="small" class="bc-radio-item">
+            <RadioGroupItemInput class="bc-radio-input" />
+            <RadioGroupItemControl class="bc-radio-control">
+                <RadioGroupItemIndicator class="bc-radio-indicator" />
+            </RadioGroupItemControl>
+            <RadioGroupItemLabel class="bc-radio-item-label">Small</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem Id="bc-size-medium" Value="medium" class="bc-radio-item">
+            <RadioGroupItemInput class="bc-radio-input" />
+            <RadioGroupItemControl class="bc-radio-control">
+                <RadioGroupItemIndicator class="bc-radio-indicator" />
+            </RadioGroupItemControl>
+            <RadioGroupItemLabel class="bc-radio-item-label">Medium</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem Id="bc-size-large" Value="large" Disabled="@true" class="bc-radio-item">
+            <RadioGroupItemInput class="bc-radio-input" />
+            <RadioGroupItemControl class="bc-radio-control">
+                <RadioGroupItemIndicator class="bc-radio-indicator" />
+            </RadioGroupItemControl>
+            <RadioGroupItemLabel class="bc-radio-item-label">Large (sold out)</RadioGroupItemLabel>
+        </RadioGroupItem>
+    </RadioGroup>
+</section>
+
+@code {
+    private readonly Signal<string?> favorite = new("cats");
+    private readonly Signal<string> favoriteText = new("cats");
+
+    private void ApplyFavorite(string? value)
+    {
+        favorite.Value = value;
+        favoriteText.Value = value ?? "none";
+    }
+}

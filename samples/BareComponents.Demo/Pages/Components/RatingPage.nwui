@@ -1,0 +1,57 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Rating</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A rating control with Kobalte's radiogroup ARIA: item buttons with
+            <code>role="radio"</code>, one checked at the rating's ceiling, and a hidden input
+            carrying the value in a form. Hovering previews a value (<code>data-preview</code> on
+            the root, <code>data-filled</code>/<code>data-highlighted</code> on the items);
+            leaving restores the rating. Keyboard: arrow keys change the rating by
+            <code>Step</code> (0.5 gives half ratings, published as <code>data-half</code>), Home
+            selects the minimum rating and End the maximum, each moving focus to the checked item.
+            The value is an ownable triple —
+            <code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code>.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, with a custom item</h2>
+            <Rating @bind-Value="score" OnValueChange="@ApplyScore" Name="satisfaction" class="flex items-center gap-1 text-2xl leading-none text-zinc-300 [&_[data-slot=rating-item][data-filled]]:text-amber-500">
+                <template slot="Item" context="itemValue"><span>★</span></template>
+            </Rating>
+            <p class="text-sm text-zinc-600">Score: @scoreText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Half steps, uncontrolled</h2>
+            <Rating DefaultValue="@(2.5)" Step="@(0.5)" Name="quality" class="flex items-center gap-1 text-2xl leading-none text-zinc-300 [&_[data-slot=rating-item][data-filled]]:text-amber-500 [&_[data-slot=rating-item][data-half]]:text-amber-500/60" />
+            <p class="text-sm text-zinc-600">Steps by half with the arrow keys; Home selects 0.5.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Read-only and disabled</h2>
+            <Rating DefaultValue="@(4)" ReadOnly="@true" class="flex items-center gap-1 text-2xl leading-none text-zinc-300 [&_[data-slot=rating-item][data-filled]]:text-amber-500" />
+            <Rating DefaultValue="@(2)" Disabled="@true" class="flex items-center gap-1 text-2xl leading-none text-zinc-300 opacity-50 [&_[data-slot=rating-item][data-filled]]:text-amber-500" />
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<double> score = new(3);
+    private readonly Signal<string> scoreText = new("3");
+
+    private void ApplyScore(double value)
+    {
+        score.Value = value;
+        scoreText.Value = FormatRating(value);
+    }
+
+    private static string FormatRating(double value)
+    {
+        var whole = (int)value;
+        return value - whole == 0 ? whole.ToString() : whole + ".5";
+    }
+}

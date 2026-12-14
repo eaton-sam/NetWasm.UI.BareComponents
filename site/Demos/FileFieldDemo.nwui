@@ -1,0 +1,61 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-file-field-demo">
+    <FileField Id="bc-file-attachments" Files="@files" OnFilesChange="@ApplyFiles" Multiple="@true" Accept=".txt,.png,.pdf" Name="attachments" class="bc-file-field">
+        <FileFieldLabel class="bc-file-field-label">Attachments</FileFieldLabel>
+        <FileFieldInput />
+        <div class="bc-file-field-row">
+            <FileFieldTrigger class="bc-file-field-trigger">Choose files</FileFieldTrigger>
+            <FileFieldClear class="bc-file-field-clear">Clear all</FileFieldClear>
+        </div>
+        <FileFieldDropZone class="bc-file-field-dropzone">Drag files here, or use Choose files above.</FileFieldDropZone>
+        <FileFieldList class="bc-file-field-list">
+            <template slot="Item" context="file"><span class="bc-file-field-item-text">@file.Name - @file.Size bytes</span></template>
+        </FileFieldList>
+        <FileFieldDescription class="bc-file-field-description">Currently held: @fileCount</FileFieldDescription>
+    </FileField>
+
+    <FileField Id="bc-file-avatar" DefaultFiles="@oneDefault" class="bc-file-field">
+        <FileFieldLabel class="bc-file-field-label">Avatar (single file)</FileFieldLabel>
+        <FileFieldInput />
+        <FileFieldTrigger class="bc-file-field-trigger">Choose avatar</FileFieldTrigger>
+        <FileFieldList class="bc-file-field-list" />
+    </FileField>
+
+    <p class="bc-file-field-demo-status">Note: on NwUi 0.21 browser events carry no picked files yet, so Choose files and dropping are inert in this build. The lists above flow through the controlled Files signal and the default-files path instead, and Clear all is a real user change: it empties the list through OnFilesChange.</p>
+</section>
+
+@code {
+    private readonly Signal<IReadOnlyList<BrowserFile>> files =
+        new(new BrowserFile[]
+        {
+            new BrowserFile("notes.txt", 2048, "text/plain"),
+            new BrowserFile("photo.png", 1536000, "image/png"),
+        });
+    private readonly Signal<string> fileCount = new("2 files");
+    private readonly IReadOnlyList<BrowserFile> oneDefault =
+        new BrowserFile[] { new BrowserFile("avatar.png", 48213, "image/png") };
+
+    private void ApplyFiles(IReadOnlyList<BrowserFile> value)
+    {
+        files.Value = value;
+        fileCount.Value = value.Count == 1 ? "1 file" : FormatInt(value.Count) + " files";
+    }
+
+    private static string FormatInt(int value)
+    {
+        if (value == 0) return "0";
+        var negative = value < 0;
+        var remaining = negative ? -(long)value : value;
+        var digits = new char[11];
+        var at = digits.Length;
+        while (remaining > 0)
+        {
+            digits[--at] = (char)('0' + (int)(remaining % 10));
+            remaining /= 10;
+        }
+
+        if (negative) digits[--at] = '-';
+        return new string(digits, at, digits.Length - at);
+    }
+}

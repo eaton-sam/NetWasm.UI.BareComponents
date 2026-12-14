@@ -1,0 +1,53 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-number-field-demo">
+    <NumberField Id="bc-number-count" Value="@count" OnValueChange="@ApplyCount" Min="@(0.0)" Max="@(100.0)" Step="@(2)" Name="count" class="bc-number-field">
+        <NumberFieldLabel class="bc-number-field-label">Count</NumberFieldLabel>
+        <div class="bc-number-field-row">
+            <NumberFieldDecrement class="bc-number-field-step">-</NumberFieldDecrement>
+            <NumberFieldInput class="bc-number-field-input" />
+            <NumberFieldIncrement class="bc-number-field-step">+</NumberFieldIncrement>
+        </div>
+        <NumberFieldDescription class="bc-number-field-description">Arrow keys step by 2, PageUp by 10, Home and End jump to the bounds. Type 250 and blur: it clamps to 100. Current value: @countText</NumberFieldDescription>
+    </NumberField>
+
+    <NumberField Id="bc-number-price" DefaultValue="@(9.5)" Min="@(0.0)" Step="@(0.5)" class="bc-number-field">
+        <NumberFieldLabel class="bc-number-field-label">Price</NumberFieldLabel>
+        <NumberFieldInput placeholder="0.00" class="bc-number-field-input" />
+        <NumberFieldDescription class="bc-number-field-description">Fractional steps: type 9.75 and blur, and it snaps to the 0.5 grid.</NumberFieldDescription>
+    </NumberField>
+
+    <p class="bc-number-field-demo-status">The spin buttons disable at 0 and 100, where stepping would not move the value.</p>
+</section>
+
+@code {
+    private readonly Signal<double?> count = new(4);
+    private readonly Signal<string> countText = new("4");
+
+    private void ApplyCount(double? value)
+    {
+        count.Value = value;
+        countText.Value = value.HasValue ? FormatCount(value.Value) : "(empty)";
+    }
+
+    // Values in this demo land on whole numbers (step 2 from a 0 minimum), so an
+    // ASCII digit loop over the integer part is enough — no culture tables.
+    private static string FormatCount(double value) => FormatInt((int)value);
+
+    private static string FormatInt(int value)
+    {
+        if (value == 0) return "0";
+        var negative = value < 0;
+        var remaining = negative ? -(long)value : value;
+        var digits = new char[11];
+        var at = digits.Length;
+        while (remaining > 0)
+        {
+            digits[--at] = (char)('0' + (int)(remaining % 10));
+            remaining /= 10;
+        }
+
+        if (negative) digits[--at] = '-';
+        return new string(digits, at, digits.Length - at);
+    }
+}

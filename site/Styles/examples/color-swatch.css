@@ -1,0 +1,105 @@
+/* Example styles for the ColorSwatch family. The swatch paints itself from
+   --nwui-color (and --nwui-color-alpha while translucent); with no color it
+   publishes no data-color and the variables read transparent. While
+   Checkerboard is set it publishes data-checkerboard, the hint to draw a
+   transparency checkerboard behind the fill. */
+
+.bc-color-swatch-demo {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 28rem;
+}
+
+.bc-color-swatch-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-color-swatch-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-color-swatch-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-color-swatch-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.bc-color-swatch-demo-item {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+
+.bc-color-swatch {
+  display: block;
+  width: 6rem;
+  height: 4rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: var(--nwui-color);
+}
+
+.bc-color-swatch[data-checkerboard] {
+  background-color: var(--nwui-color);
+  background-image: conic-gradient(
+    rgb(0 0 0 / 0.18) 25%,
+    transparent 0 50%,
+    rgb(0 0 0 / 0.18) 0 75%,
+    transparent 0
+  );
+  background-size: 16px 16px;
+}
+
+.bc-color-swatch:not([data-color]) {
+  border-style: dashed;
+  background: transparent;
+}
+
+.bc-color-swatch-demo-caption {
+  margin: 0;
+  color: #71717a;
+  font-size: 0.75rem;
+}
+
+.bc-color-swatch-demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-color-swatch-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-color-swatch-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-color-swatch-demo-button:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}

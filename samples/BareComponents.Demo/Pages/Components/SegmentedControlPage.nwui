@@ -1,0 +1,50 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Segmented Control</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A single-selection group of segments, modeled on Kobalte's segmented control (a radio
+            group): each item is a native button with <code>role="radio"</code> and
+            <code>aria-checked</code>, publishing <code>data-state="active"</code> while selected.
+            One item is in the tab order at a time; arrow keys move focus <em>and select</em> —
+            left/right, or up/down in a vertical control — wrapping around and skipping disabled
+            items, and Home/End jump to the ends. Clicking, Space or Enter selects, and the
+            selected item stays selected. The value is an ownable triple —
+            <code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code>.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+            <SegmentedControl @bind-Value="view" OnValueChange="@ApplyView" class="inline-flex overflow-hidden rounded-lg border border-zinc-300">
+                <SegmentedControlItem Value="list" class="bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[checked]:bg-sky-600 data-[checked]:text-white">List</SegmentedControlItem>
+                <SegmentedControlItem Value="grid" class="border-l border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[checked]:bg-sky-600 data-[checked]:text-white">Grid</SegmentedControlItem>
+                <SegmentedControlItem Value="board" class="border-l border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[checked]:bg-sky-600 data-[checked]:text-white">Board</SegmentedControlItem>
+            </SegmentedControl>
+            <p class="text-sm text-zinc-600">View: @viewText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Vertical, uncontrolled</h2>
+            <SegmentedControl Orientation="vertical" DefaultValue="compact" class="flex w-44 flex-col overflow-hidden rounded-lg border border-zinc-300">
+                <SegmentedControlItem Value="comfortable" class="bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[checked]:bg-sky-600 data-[checked]:text-white">Comfortable</SegmentedControlItem>
+                <SegmentedControlItem Value="compact" class="border-t border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[checked]:bg-sky-600 data-[checked]:text-white">Compact</SegmentedControlItem>
+                <SegmentedControlItem Value="spacious" Disabled="@true" class="border-t border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium opacity-50">Spacious (unavailable)</SegmentedControlItem>
+            </SegmentedControl>
+            <p class="text-sm text-zinc-600">Up/down arrows move — and select — between the items here.</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string?> view = new("list");
+    private readonly Signal<string> viewText = new("list");
+
+    private void ApplyView(string? value)
+    {
+        view.Value = value;
+        viewText.Value = value ?? "none";
+    }
+}

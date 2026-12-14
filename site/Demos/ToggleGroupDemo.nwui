@@ -1,0 +1,62 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-toggle-group-demo">
+    <ToggleGroup @bind-Value="alignment" OnValueChange="@ApplyAlignment" class="bc-toggle-group">
+        <ToggleGroupItem Value="left" class="bc-toggle-group-item">Left</ToggleGroupItem>
+        <ToggleGroupItem Value="center" class="bc-toggle-group-item">Center</ToggleGroupItem>
+        <ToggleGroupItem Value="right" class="bc-toggle-group-item">Right</ToggleGroupItem>
+    </ToggleGroup>
+    <p class="bc-toggle-group-demo-note">Selected: @alignmentText. Arrow keys move focus; clicking again releases it.</p>
+
+    <ToggleGroup Multiple="@true" @bind-Value="formatting" OnValueChange="@ApplyFormatting" class="bc-toggle-group">
+        <ToggleButton Value="bold" class="bc-toggle-group-item bc-toggle-group-item-bold">B</ToggleButton>
+        <ToggleButton Value="italic" class="bc-toggle-group-item bc-toggle-group-item-italic">I</ToggleButton>
+        <ToggleButton Value="underline" Disabled="@true" class="bc-toggle-group-item bc-toggle-group-item-underline">U</ToggleButton>
+    </ToggleGroup>
+    <p class="bc-toggle-group-demo-note">Pressed: @formattingText. Several items can stay pressed at once.</p>
+
+    <ToggleGroup Orientation="vertical" @bind-Value="reading" OnValueChange="@ApplyReading" class="bc-toggle-group bc-toggle-group-vertical">
+        <ToggleGroupItem Value="list" class="bc-toggle-group-item">List</ToggleGroupItem>
+        <ToggleGroupItem Value="grid" class="bc-toggle-group-item">Grid</ToggleGroupItem>
+    </ToggleGroup>
+    <p class="bc-toggle-group-demo-note">Layout: @readingText. Up and down arrows move between the items here.</p>
+</section>
+
+@code {
+    private readonly Signal<IReadOnlyList<string>> alignment = new(new[] { "center" });
+    private readonly Signal<string> alignmentText = new("center");
+    private readonly Signal<IReadOnlyList<string>> formatting = new(new[] { "bold" });
+    private readonly Signal<string> formattingText = new("bold");
+    private readonly Signal<IReadOnlyList<string>> reading = new(new string[0]);
+    private readonly Signal<string> readingText = new("none");
+
+    private void ApplyAlignment(IReadOnlyList<string> values)
+    {
+        alignment.Value = values;
+        alignmentText.Value = JoinValues(values);
+    }
+
+    private void ApplyFormatting(IReadOnlyList<string> values)
+    {
+        formatting.Value = values;
+        formattingText.Value = JoinValues(values);
+    }
+
+    private void ApplyReading(IReadOnlyList<string> values)
+    {
+        reading.Value = values;
+        readingText.Value = JoinValues(values);
+    }
+
+    private static string JoinValues(IReadOnlyList<string> values)
+    {
+        if (values.Count == 0) return "none";
+        var text = values[0];
+        for (var i = 1; i < values.Count; i++)
+        {
+            text += ", " + values[i];
+        }
+
+        return text;
+    }
+}

@@ -1,0 +1,74 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Toggle Group</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A group of toggle buttons where one — or, with <code>Multiple</code>, several — may
+            be pressed at a time. The value is always a list of pressed items' values (in single
+            mode zero or one entry), owned through <code>Value</code> / <code>DefaultValue</code> /
+            <code>OnValueChange</code>. Keyboard: one tab stop (the first enabled item, or the
+            last focused one); arrow keys move focus and the tab stop — left/right, or up/down
+            in a vertical group — and Home/End jump to the ends, always skipping disabled
+            items. Arrows only move focus; clicking, Space or Enter toggles.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Single selection</h2>
+            <ToggleGroup @bind-Value="alignment" OnValueChange="@ApplyAlignment" class="inline-flex overflow-hidden rounded-lg border border-zinc-300">
+                <ToggleGroupItem Value="left" class="bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[pressed]:bg-sky-600 data-[pressed]:text-white">Left</ToggleGroupItem>
+                <ToggleGroupItem Value="center" class="border-l border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[pressed]:bg-sky-600 data-[pressed]:text-white">Center</ToggleGroupItem>
+                <ToggleGroupItem Value="right" class="border-l border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[pressed]:bg-sky-600 data-[pressed]:text-white">Right</ToggleGroupItem>
+            </ToggleGroup>
+            <p class="text-sm text-zinc-600">Selected: @alignmentText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Multiple selection, with a disabled item</h2>
+            <ToggleGroup Multiple="@true" @bind-Value="formatting" OnValueChange="@ApplyFormatting" class="inline-flex overflow-hidden rounded-lg border border-zinc-300">
+                <ToggleButton Value="bold" class="border-r border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-bold hover:bg-zinc-100 data-[pressed]:bg-sky-600 data-[pressed]:text-white">B</ToggleButton>
+                <ToggleButton Value="italic" class="border-r border-zinc-300 bg-white px-3.5 py-1.5 text-sm italic hover:bg-zinc-100 data-[pressed]:bg-sky-600 data-[pressed]:text-white">I</ToggleButton>
+                <ToggleButton Value="underline" Disabled="@true" class="bg-white px-3.5 py-1.5 text-sm underline opacity-50">U</ToggleButton>
+            </ToggleGroup>
+            <p class="text-sm text-zinc-600">Pressed: @formattingText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Vertical</h2>
+            <ToggleGroup Orientation="vertical" @bind-Value="reading" OnValueChange="@ApplyReading" class="flex flex-col overflow-hidden rounded-lg border border-zinc-300">
+                <ToggleGroupItem Value="list" class="bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[pressed]:bg-sky-600 data-[pressed]:text-white">List</ToggleGroupItem>
+                <ToggleGroupItem Value="grid" class="border-t border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 data-[pressed]:bg-sky-600 data-[pressed]:text-white">Grid</ToggleGroupItem>
+            </ToggleGroup>
+            <p class="text-sm text-zinc-600">Layout: @readingText. Up/down arrows move between the items here.</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<IReadOnlyList<string>> alignment = new(new[] { "center" });
+    private readonly Signal<string> alignmentText = new("center");
+    private readonly Signal<IReadOnlyList<string>> formatting = new(new[] { "bold" });
+    private readonly Signal<string> formattingText = new("bold");
+    private readonly Signal<IReadOnlyList<string>> reading = new(new string[0]);
+    private readonly Signal<string> readingText = new("none");
+
+    private void ApplyAlignment(IReadOnlyList<string> values)
+    {
+        alignment.Value = values;
+        alignmentText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
+    }
+
+    private void ApplyFormatting(IReadOnlyList<string> values)
+    {
+        formatting.Value = values;
+        formattingText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
+    }
+
+    private void ApplyReading(IReadOnlyList<string> values)
+    {
+        reading.Value = values;
+        readingText.Value = values.Count == 0 ? "none" : string.Join(", ", values);
+    }
+}

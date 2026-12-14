@@ -1,0 +1,68 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-form-control-demo">
+    <FormControl Id="bc-fc-name" Required="@true" class="bc-form-control">
+        <FormControlLabel class="bc-form-control-label">
+            Full name
+            <template slot="RequiredIndicator"><span class="bc-form-control-required-mark">*</span></template>
+        </FormControlLabel>
+        <input id="bc-fc-name" type="text" placeholder="Ada Lovelace" required="@true" aria-describedby="bc-fc-name-description" class="bc-form-control-input" />
+        <FormControlDescription class="bc-form-control-description">As it appears on your passport.</FormControlDescription>
+    </FormControl>
+
+    <FormControl Id="bc-fc-email" Invalid="@emailInvalid" class="bc-form-control">
+        <FormControlLabel class="bc-form-control-label">Email</FormControlLabel>
+        <input @bind="email" id="bc-fc-email" type="email" placeholder="ada@example.com" aria-invalid="@(emailInvalid.Value ? "true" : "false")" aria-describedby="@(emailInvalid.Value ? "bc-fc-email-description bc-fc-email-error" : "bc-fc-email-description")" class="bc-form-control-input" />
+        <FormControlDescription class="bc-form-control-description">We never share it. The address starts invalid: fix it and the error clears live.</FormControlDescription>
+        <div class="bc-form-control-error-slot">
+            @if (emailInvalid.Value) {
+                <FormControlError class="bc-form-control-error">Enter a valid email address.</FormControlError>
+            }
+        </div>
+    </FormControl>
+
+    <FormControl Id="bc-fc-company" Disabled="@true" class="bc-form-control">
+        <FormControlLabel class="bc-form-control-label">Company</FormControlLabel>
+        <input id="bc-fc-company" type="text" value="Analytical Engines Ltd" disabled="@true" aria-describedby="bc-fc-company-description" class="bc-form-control-input" />
+        <FormControlDescription class="bc-form-control-description">Set by your workspace admin.</FormControlDescription>
+    </FormControl>
+
+    <p class="bc-form-control-demo-status">@(emailInvalid.Value ? "Email is invalid: the error part is rendered and referenced by aria-describedby." : "Email looks valid: the error part left the tree.")</p>
+</section>
+
+@code {
+    private readonly Signal<string> email = new("ada@example");
+    private readonly Signal<bool> emailInvalid = new(true);
+
+    partial void OnInit()
+    {
+        _ = new Effect(() =>
+        {
+            emailInvalid.Value = email.Value.Length > 0 && !IsValidEmail(email.Value);
+        });
+    }
+
+    // ASCII-only check (no culture tables): one @ with text before it, a dot after
+    // the @ with text on both sides, and no spaces or tabs.
+    private static bool IsValidEmail(string value)
+    {
+        var at = -1;
+        var dotAfterAt = false;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var c = value[i];
+            if (c == ' ' || c == '\t') return false;
+            if (c == '@')
+            {
+                if (at >= 0) return false;
+                at = i;
+            }
+            else if (c == '.' && at >= 0 && i > at + 1 && i < value.Length - 1)
+            {
+                dotAfterAt = true;
+            }
+        }
+
+        return at > 0 && dotAfterAt;
+    }
+}

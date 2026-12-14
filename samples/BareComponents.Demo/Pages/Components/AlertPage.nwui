@@ -1,0 +1,28 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Alert</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            An important message that does not interrupt the task: a <code>div</code> with
+            <code>role="alert"</code>. The title and description parts are plain markup — the demo
+            classes below are what make each variant look different.
+        </p>
+    </div>
+
+    <div class="space-y-3">
+        <Alert class="space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+            <AlertTitle class="text-sm font-semibold">Your trial ends soon</AlertTitle>
+            <AlertDescription class="text-sm">You have 3 days left. Add a payment method to keep your workspace.</AlertDescription>
+        </Alert>
+
+        <Alert class="space-y-1 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-900">
+            <AlertTitle class="text-sm font-semibold">Changes saved</AlertTitle>
+            <AlertDescription class="text-sm">Your settings were saved and are now live for everyone.</AlertDescription>
+        </Alert>
+
+        <Alert class="rounded-xl border border-rose-300 bg-rose-50 p-4 text-rose-900">
+            <AlertDescription class="text-sm">Payment failed. Update your card to avoid losing access.</AlertDescription>
+        </Alert>
+    </div>
+</section>

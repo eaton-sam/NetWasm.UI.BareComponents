@@ -1,0 +1,83 @@
+/* Docs-site stylesheet.
+   Layer 1 (this file's Tailwind utilities, used in the site chrome: header, sidebar, page
+   layout, prose, API tables) plus layer 2: the per-family example stylesheets imported below,
+   which style the live demos through semantic bc-* classes. Built into wwwroot/app.css by the
+   BuildTailwind target; the library itself ships no CSS. */
+@import "tailwindcss";
+@import "./examples/button.css";
+@import "./examples/link.css";
+@import "./examples/separator.css";
+@import "./examples/divider.css";
+@import "./examples/badge.css";
+@import "./examples/card.css";
+@import "./examples/skeleton.css";
+@import "./examples/alert.css";
+@import "./examples/breadcrumbs.css";
+@import "./examples/progress.css";
+@import "./examples/meter.css";
+@import "./examples/statistic.css";
+@import "./examples/image.css";
+@import "./examples/form-control.css";
+@import "./examples/text-field.css";
+@import "./examples/password-input.css";
+@import "./examples/search.css";
+@import "./examples/number-field.css";
+@import "./examples/otp-field.css";
+@import "./examples/file-field.css";
+@import "./examples/checkbox.css";
+@import "./examples/checkbox-group.css";
+@import "./examples/switch.css";
+@import "./examples/toggle-button.css";
+@import "./examples/toggle-group.css";
+@import "./examples/radio-group.css";
+@import "./examples/segmented-control.css";
+@import "./examples/rating.css";
+@import "./examples/tabs.css";
+@import "./examples/accordion.css";
+@import "./examples/select.css";
+@import "./examples/combobox.css";
+@import "./examples/multi-combobox.css";
+@import "./examples/pagination.css";
+@import "./examples/steps.css";
+@import "./examples/dialog.css";
+@import "./examples/alert-dialog.css";
+@import "./examples/drawer.css";
+@import "./examples/popover.css";
+@import "./examples/tooltip.css";
+@import "./examples/hover-card.css";
+@import "./examples/collapsible.css";
+@import "./examples/dropdown-menu.css";
+@import "./examples/context-menu.css";
+@import "./examples/menubar.css";
+@import "./examples/navigation-menu.css";
+@import "./examples/toast.css";
+@import "./examples/live-announcer.css";
+@import "./examples/slider.css";
+@import "./examples/resizable.css";
+@import "./examples/calendar.css";
+@import "./examples/date-field.css";
+@import "./examples/time-field.css";
+@import "./examples/date-picker.css";
+@import "./examples/color-swatch.css";
+@import "./examples/color-area.css";
+@import "./examples/color-slider.css";
+@import "./examples/color-wheel.css";
+@import "./examples/color-channel-field.css";
+@import "./examples/color-field.css";
+@import "./examples/color-swatch-picker.css";
+@import "./examples/color-picker.css";
+@import "./examples/i18n-provider.css";
+
+@source "..";
+@source not "../bin";
+@source not "../obj";
+
+/* Syntax-highlight token colours (see Code/Highlighter.cs), for the dark code blocks. */
+.tk-kw { color: #c792ea; }
+.tk-ty { color: #82aaff; }
+.tk-str { color: #c3e88d; }
+.tk-num { color: #f78c6c; }
+.tk-com { color: #8a8aa8; font-style: italic; }
+.tk-dir { color: #ffcb6b; }
+.tk-tag { color: #f07178; }
+.tk-cmp { color: #2fd5c5; }

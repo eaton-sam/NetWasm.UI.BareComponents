@@ -1,0 +1,66 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="bc-color-swatch-demo">
+    <div class="bc-color-swatch-demo-block">
+        <h3 class="bc-color-swatch-demo-heading">Opaque colors, and no color</h3>
+        <p class="bc-color-swatch-demo-note">A span presenting one color from the culture-free <code>ColorValue</code> core. It publishes <code>data-color</code> (hex), <code>data-alpha</code> while translucent, and the <code>--nwui-color</code> / <code>--nwui-color-alpha</code> custom properties — this page's CSS paints the swatches from those variables. With no color it publishes no data attributes and the variables read transparent.</p>
+        <div class="bc-color-swatch-demo-row">
+            <div class="bc-color-swatch-demo-item">
+                <ColorSwatch Color="@red" class="bc-color-swatch" />
+                <p class="bc-color-swatch-demo-caption">#FF0000</p>
+            </div>
+            <div class="bc-color-swatch-demo-item">
+                <ColorSwatch Color="@steel" class="bc-color-swatch" />
+                <p class="bc-color-swatch-demo-caption">#336699</p>
+            </div>
+            <div class="bc-color-swatch-demo-item">
+                <ColorSwatch class="bc-color-swatch" />
+                <p class="bc-color-swatch-demo-caption">No color</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bc-color-swatch-demo-block">
+        <h3 class="bc-color-swatch-demo-heading">Translucent, with the checkerboard hint</h3>
+        <p class="bc-color-swatch-demo-note">The swatch's <code>Color</code> is a <code>Prop</code>, so it follows the signal below: <code>data-alpha</code> appears while the color is translucent, and <code>Checkerboard</code> publishes <code>data-checkerboard</code> so CSS can draw a checkerboard behind the fill. Current: @pickedText</p>
+        <div class="bc-color-swatch-demo-row">
+            <div class="bc-color-swatch-demo-item">
+                <ColorSwatch Color="@picked" Checkerboard="@true" class="bc-color-swatch" />
+                <p class="bc-color-swatch-demo-caption">@pickedText</p>
+            </div>
+            <div class="bc-color-swatch-demo-buttons">
+                <button type="button" class="bc-color-swatch-demo-button" @onclick="PickRed">Red</button>
+                <button type="button" class="bc-color-swatch-demo-button" @onclick="PickFadedBlue">Faded blue</button>
+                <button type="button" class="bc-color-swatch-demo-button" @onclick="PickClear">Clear</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue?> picked = new(new ColorValue(255, 0, 0, 0.5));
+    private readonly Signal<string> pickedText = new("rgba(255, 0, 0, 0.5)");
+    private readonly ColorValue? red = new ColorValue(255, 0, 0, 1.0);
+    private readonly ColorValue? steel = new ColorValue(51, 102, 153, 1.0);
+
+    private void PickRed()
+    {
+        var color = new ColorValue(255, 0, 0, 1.0);
+        picked.Value = color;
+        pickedText.Value = color.ToCssString();
+    }
+
+    private void PickFadedBlue()
+    {
+        var color = new ColorValue(51, 102, 153, 0.5);
+        picked.Value = color;
+        pickedText.Value = color.ToCssString();
+    }
+
+    private void PickClear()
+    {
+        picked.Value = null;
+        pickedText.Value = "none (transparent)";
+    }
+}

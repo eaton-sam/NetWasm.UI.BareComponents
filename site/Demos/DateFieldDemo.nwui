@@ -1,0 +1,55 @@
+@using NetWasm.UI.BareComponents.Forms
+@using NetWasm.UI.Date
+
+<section class="bc-date-field-demo">
+    <div class="bc-date-field-demo-block">
+        <h3 class="bc-date-field-demo-heading">Birth date, controlled and clamped to 2024</h3>
+        <p class="bc-date-field-demo-note">Three spinbutton segments (month, day, year) with a roving tab stop: type to fill and advance, ArrowLeft/ArrowRight move between segments, ArrowUp/ArrowDown step (the day clamps to its month), Backspace retreats. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the value composes only when every segment is a real date inside the 2024 bounds — anything else commits null and publishes <code>data-invalid</code>. Last change: @birthStatus</p>
+        <DateField Id="bc-date-birth" @bind-Value="birth" OnValueChange="@ApplyBirth" MinValue="@minDate" MaxValue="@maxDate" Name="birthdate" class="bc-date-field">
+            <DateFieldLabel class="bc-date-field-label">Birth date</DateFieldLabel>
+            <DateFieldInput class="bc-date-field-input" />
+            <DateFieldDescription class="bc-date-field-description">Type 03 / 14 / 2024, or arrow up on a segment. Try a date in 2025: it is out of bounds and the field turns invalid.</DateFieldDescription>
+        </DateField>
+    </div>
+
+    <div class="bc-date-field-demo-block">
+        <h3 class="bc-date-field-demo-heading">Invalid by the caller</h3>
+        <p class="bc-date-field-demo-note">The <code>Invalid</code> prop ORs with the segments' own invalid state and publishes <code>data-invalid</code> on every part, so the error below appears exactly while the field is invalid.</p>
+        <DateField Id="bc-date-trip" DefaultValue="@initialDate" Invalid="@invalid" class="bc-date-field">
+            <DateFieldLabel class="bc-date-field-label">Trip start</DateFieldLabel>
+            <DateFieldInput class="bc-date-field-input" />
+            <DateFieldDescription class="bc-date-field-description">The outward flight must be rebooked.</DateFieldDescription>
+            <div>
+                @if (invalid.Value) {
+                    <DateFieldError class="bc-date-field-error">That date is no longer available.</DateFieldError>
+                }
+            </div>
+        </DateField>
+        <button type="button" class="bc-date-field-demo-button" @onclick="ToggleInvalid">Toggle invalid</button>
+    </div>
+
+    <div class="bc-date-field-demo-block">
+        <h3 class="bc-date-field-demo-heading">Disabled</h3>
+        <DateField Id="bc-date-locked" DefaultValue="@initialDate" Disabled="@true" class="bc-date-field">
+            <DateFieldLabel class="bc-date-field-label">Locked date</DateFieldLabel>
+            <DateFieldInput class="bc-date-field-input" />
+        </DateField>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<DateValue?> birth = new(new DateValue(2024, 1, 15));
+    private readonly Signal<string> birthStatus = new("none yet");
+    private readonly Signal<bool> invalid = new(false);
+    private readonly DateValue? initialDate = new DateValue(2024, 1, 15);
+    private readonly DateValue? minDate = new DateValue(2024, 1, 1);
+    private readonly DateValue? maxDate = new DateValue(2024, 12, 31);
+
+    private void ApplyBirth(DateValue? value)
+    {
+        birth.Value = value;
+        birthStatus.Value = value.HasValue ? value.Value.ToString() : "cleared or incomplete";
+    }
+
+    private void ToggleInvalid() => invalid.Value = !invalid.Value;
+}

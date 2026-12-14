@@ -1,0 +1,100 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-i18n-provider-demo">
+    <div class="bc-i18n-provider-demo-block">
+        <h3 class="bc-i18n-provider-demo-heading">English defaults, or a pseudo-locale dictionary</h3>
+        <p class="bc-i18n-provider-demo-note">A plain string dictionary — no culture tables, no ICU. Components resolve their built-in default labels through the nearest <code>I18nProvider</code> under <code>I18nKeys</code> keys, falling back to built-in English per key, so the same composition works with no provider at all. A provider's dictionary is read once while building, so switching rebuilds the example below under the chosen provider (the conditional branches). The Steps buttons carry no content, so their visible Previous/Next text switches here; the rating, password toggle and breadcrumbs labels are accessible names — inspect them in devtools or with a screen reader. Current mode: @modeText</p>
+        <div class="bc-i18n-provider-demo-row">
+            <button type="button" class="bc-i18n-provider-demo-button" @onclick="UseEnglish">English</button>
+            <button type="button" class="bc-i18n-provider-demo-button" @onclick="UsePseudo">Pseudo-locale (~x)</button>
+        </div>
+        @if (pseudo.Value) {
+            <I18nProvider Locale="x-pseudo" Messages="@pseudoMessages">
+                <div class="bc-i18n-provider-demo-box">
+                    <Breadcrumbs>
+                        <BreadcrumbsList class="bc-i18n-provider-breadcrumbs-list">
+                            <BreadcrumbsItem class="bc-i18n-provider-breadcrumbs-item">
+                                <BreadcrumbsLink Href="/components" class="bc-i18n-provider-breadcrumbs-link">Components</BreadcrumbsLink>
+                                <BreadcrumbsSeparator class="bc-i18n-provider-breadcrumbs-separator" />
+                            </BreadcrumbsItem>
+                            <BreadcrumbsItem class="bc-i18n-provider-breadcrumbs-item">
+                                <BreadcrumbsLink Current="@true" class="bc-i18n-provider-breadcrumbs-link bc-i18n-provider-breadcrumbs-link-current">I18nProvider</BreadcrumbsLink>
+                            </BreadcrumbsItem>
+                        </BreadcrumbsList>
+                    </Breadcrumbs>
+                    <Rating DefaultValue="@(3)" Name="i18n-satisfaction" class="bc-i18n-provider-rating" />
+                    <PasswordInput Id="bc-i18n-password" class="bc-i18n-provider-password">
+                        <TextFieldLabel class="bc-i18n-provider-password-label">Password</TextFieldLabel>
+                        <div class="bc-i18n-provider-password-row">
+                            <PasswordInputInput class="bc-i18n-provider-password-field" />
+                            <PasswordInputToggle class="bc-i18n-provider-password-toggle">Toggle</PasswordInputToggle>
+                        </div>
+                    </PasswordInput>
+                    <Steps DefaultStep="@(2)" Count="@(3)">
+                        <div class="bc-i18n-provider-steps-nav">
+                            <StepsPrev class="bc-i18n-provider-steps-prev" />
+                            <StepsNext class="bc-i18n-provider-steps-next" />
+                        </div>
+                    </Steps>
+                </div>
+            </I18nProvider>
+        } else {
+            <div class="bc-i18n-provider-demo-box">
+                <Breadcrumbs>
+                    <BreadcrumbsList class="bc-i18n-provider-breadcrumbs-list">
+                        <BreadcrumbsItem class="bc-i18n-provider-breadcrumbs-item">
+                            <BreadcrumbsLink Href="/components" class="bc-i18n-provider-breadcrumbs-link">Components</BreadcrumbsLink>
+                            <BreadcrumbsSeparator class="bc-i18n-provider-breadcrumbs-separator" />
+                        </BreadcrumbsItem>
+                        <BreadcrumbsItem class="bc-i18n-provider-breadcrumbs-item">
+                            <BreadcrumbsLink Current="@true" class="bc-i18n-provider-breadcrumbs-link bc-i18n-provider-breadcrumbs-link-current">I18nProvider</BreadcrumbsLink>
+                        </BreadcrumbsItem>
+                    </BreadcrumbsList>
+                </Breadcrumbs>
+                <Rating DefaultValue="@(3)" Name="i18n-satisfaction" class="bc-i18n-provider-rating" />
+                <PasswordInput Id="bc-i18n-password" class="bc-i18n-provider-password">
+                    <TextFieldLabel class="bc-i18n-provider-password-label">Password</TextFieldLabel>
+                    <div class="bc-i18n-provider-password-row">
+                        <PasswordInputInput class="bc-i18n-provider-password-field" />
+                        <PasswordInputToggle class="bc-i18n-provider-password-toggle">Toggle</PasswordInputToggle>
+                    </div>
+                </PasswordInput>
+                <Steps DefaultStep="@(2)" Count="@(3)">
+                    <div class="bc-i18n-provider-steps-nav">
+                        <StepsPrev class="bc-i18n-provider-steps-prev" />
+                        <StepsNext class="bc-i18n-provider-steps-next" />
+                    </div>
+                </Steps>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> pseudo = new(false);
+    private readonly Signal<string> modeText = new("English defaults (no provider)");
+    private readonly System.Collections.Generic.IReadOnlyDictionary<string, string> pseudoMessages =
+        new System.Collections.Generic.Dictionary<string, string>
+        {
+            { I18nKeys.RatingStar, "{0} star~x" },
+            { I18nKeys.RatingStars, "{0} stars~x" },
+            { I18nKeys.PasswordShow, "Show password~x" },
+            { I18nKeys.PasswordHide, "Hide password~x" },
+            { I18nKeys.BreadcrumbsLabel, "Breadcrumbs~x" },
+            { I18nKeys.StepsPrevious, "Previous~x" },
+            { I18nKeys.StepsNext, "Next~x" },
+        };
+
+    private void UseEnglish()
+    {
+        pseudo.Value = false;
+        modeText.Value = "English defaults (no provider)";
+    }
+
+    private void UsePseudo()
+    {
+        pseudo.Value = true;
+        modeText.Value = "x-pseudo dictionary (entries end in ~x)";
+    }
+}

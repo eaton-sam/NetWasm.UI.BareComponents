@@ -1,0 +1,76 @@
+/* Example styles for the Skeleton family: sizes are consumer classes, animation is keyed
+   on the published data-animate flag (present while animating, absent while static). */
+
+.bc-skeleton {
+  background: #e4e4e7;
+  border-radius: 0.25rem;
+}
+
+.bc-skeleton[data-animate] {
+  animation: bc-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes bc-skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.bc-skeleton-avatar {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.bc-skeleton-line {
+  height: 1rem;
+}
+
+.bc-skeleton-line-short {
+  width: 40%;
+}
+
+.bc-skeleton-line-medium {
+  width: 66%;
+}
+
+.bc-skeleton-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-skeleton-demo-profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.bc-skeleton-demo-lines {
+  display: grid;
+  flex: 1;
+  gap: 0.5rem;
+}
+
+.bc-skeleton-demo-lines .bc-skeleton-line {
+  width: 100%;
+}
+
+.bc-skeleton-demo-lines .bc-skeleton-line-short {
+  width: 40%;
+}
+
+.bc-skeleton-demo-lines .bc-skeleton-line-medium {
+  width: 75%;
+}
+
+.bc-skeleton-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-skeleton-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

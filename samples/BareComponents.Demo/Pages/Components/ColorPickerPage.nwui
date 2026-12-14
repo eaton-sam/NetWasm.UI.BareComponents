@@ -1,0 +1,131 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Color Picker</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A trigger button opening a popover panel that composes the color widgets — area, sliders,
+            hex and channel fields, and a swatch picker — around one shared color: edit any of them
+            and the others follow. The root publishes the current color as <code>data-color</code> and
+            <code>--nwui-color-picker-value</code>, Escape and an outside click dismiss the panel, and
+            <code>Name</code> adds a hidden form input carrying the CSS string. Widgets placed inside
+            the picker with no value of their own bind to the picker's color; the swatch picker picks
+            presets the same way.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Composed picker</h2>
+            <ColorPicker Value="@color" OnValueChange="@ApplyColor" Name="fill">
+                <ColorPickerTrigger class="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100">
+                    <ColorPickerValueSwatch Checkerboard="@true" class="block h-6 w-10 rounded border border-zinc-300 [background-color:var(--nwui-color)] [background-image:conic-gradient(rgba(0,0,0,0.15)_25%,transparent_0_50%,rgba(0,0,0,0.15)_0_75%,transparent_0)] [background-size:8px_8px]" />
+                    <ColorPickerValueText />
+                </ColorPickerTrigger>
+                <ColorPickerContent Side="bottom" Align="start" SideOffset="@(8.0)" aria-label="Color picker" class="w-80 space-y-4 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl">
+                    <ColorArea class="space-y-1.5">
+                        <ColorAreaLabel class="block text-sm font-medium">Color</ColorAreaLabel>
+                        <ColorAreaBackground class="relative h-40 touch-none rounded-xl border border-zinc-300 [background-image:linear-gradient(to_top,black,transparent,white),linear-gradient(to_right,hsl(var(--nwui-color-area-hue)_0%_50%),hsl(var(--nwui-color-area-hue)_100%_50%))]">
+                            <ColorAreaThumb class="absolute h-6 w-6 touch-none rounded-full border-2 border-white shadow [left:var(--nwui-color-area-x)] [top:var(--nwui-color-area-y)] [transform:translate(-50%,-50%)]" />
+                        </ColorAreaBackground>
+                    </ColorArea>
+
+                    <ColorSlider Channel="@(ColorChannel.Hue)" class="space-y-1.5">
+                        <div class="flex items-center justify-between text-sm">
+                            <ColorSliderLabel class="font-medium">Hue</ColorSliderLabel>
+                            <ColorSliderValueLabel class="text-zinc-500" />
+                        </div>
+                        <ColorSliderTrack class="relative h-6 touch-none rounded-full border border-zinc-300 [background:var(--nwui-color-slider-gradient)]">
+                            <ColorSliderThumb class="absolute top-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                        </ColorSliderTrack>
+                    </ColorSlider>
+
+                    <ColorSlider Channel="@(ColorChannel.Alpha)" class="space-y-1.5">
+                        <div class="flex items-center justify-between text-sm">
+                            <ColorSliderLabel class="font-medium">Alpha</ColorSliderLabel>
+                            <ColorSliderValueLabel class="text-zinc-500" />
+                        </div>
+                        <ColorSliderTrack class="relative h-6 touch-none rounded-full border border-zinc-300 [background:var(--nwui-color-slider-gradient)]">
+                            <ColorSliderThumb class="absolute top-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                        </ColorSliderTrack>
+                    </ColorSlider>
+
+                    <ColorField class="space-y-1.5">
+                        <ColorFieldLabel class="block text-sm font-medium">Hex</ColorFieldLabel>
+                        <ColorFieldInput placeholder="#336699" class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                    </ColorField>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <ColorChannelField Channel="@(ColorChannel.Hue)" class="space-y-1">
+                            <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Hue</ColorChannelFieldLabel>
+                            <ColorChannelFieldInput class="block w-full rounded-lg border border-zinc-300 px-2 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+                        </ColorChannelField>
+                        <ColorChannelField Channel="@(ColorChannel.Saturation)" class="space-y-1">
+                            <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Saturation</ColorChannelFieldLabel>
+                            <ColorChannelFieldInput class="block w-full rounded-lg border border-zinc-300 px-2 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+                        </ColorChannelField>
+                        <ColorChannelField Channel="@(ColorChannel.Lightness)" class="space-y-1">
+                            <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Lightness</ColorChannelFieldLabel>
+                            <ColorChannelFieldInput class="block w-full rounded-lg border border-zinc-300 px-2 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+                        </ColorChannelField>
+                    </div>
+
+                    <ColorSwatchPicker aria-label="Presets" class="grid grid-cols-5 gap-2">
+                        @foreach (var preset in presets) {
+                            <ColorSwatchPickerItem Color="@preset" class="relative block h-9 w-9 rounded-lg border border-zinc-300 [background:var(--nwui-color-swatch-picker-item-color)] [&[data-selected]]:ring-2 [&[data-selected]]:ring-zinc-900 [&[data-highlighted]]:ring-2 [&[data-highlighted]]:ring-sky-500 focus:outline-none">
+                                <ColorSwatchPickerItemIndicator class="absolute inset-0 grid place-items-center text-sm font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">✓</ColorSwatchPickerItemIndicator>
+                            </ColorSwatchPickerItem>
+                        }
+                    </ColorSwatchPicker>
+                </ColorPickerContent>
+            </ColorPicker>
+            <p class="text-sm text-zinc-600">Current: @colorText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Presets only, closes on pick</h2>
+            <ColorPicker DefaultValue="@presetDefault" CloseOnSelect="@true">
+                <ColorPickerTrigger class="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100">
+                    <ColorPickerValueSwatch class="block h-6 w-10 rounded border border-zinc-300 [background:var(--nwui-color)]" />
+                    <ColorPickerValueText />
+                </ColorPickerTrigger>
+                <ColorPickerContent Side="bottom" Align="start" SideOffset="@(8.0)" aria-label="Preset colors" class="w-64 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl">
+                    <ColorSwatchPicker aria-label="Presets" class="grid grid-cols-5 gap-2">
+                        @foreach (var preset in presets) {
+                            <ColorSwatchPickerItem Color="@preset" class="relative block h-9 w-9 rounded-lg border border-zinc-300 [background:var(--nwui-color-swatch-picker-item-color)] [&[data-selected]]:ring-2 [&[data-selected]]:ring-zinc-900 [&[data-highlighted]]:ring-2 [&[data-highlighted]]:ring-sky-500 focus:outline-none">
+                                <ColorSwatchPickerItemIndicator class="absolute inset-0 grid place-items-center text-sm font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">✓</ColorSwatchPickerItemIndicator>
+                            </ColorSwatchPickerItem>
+                        }
+                    </ColorSwatchPicker>
+                </ColorPickerContent>
+            </ColorPicker>
+            <p class="text-xs text-zinc-500">With <code>CloseOnSelect</code>, picking a preset closes the panel and returns focus to the trigger.</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<string> colorText = new("rgb(51, 102, 153)");
+    private readonly ColorValue presetDefault = new ColorValue(59, 130, 246, 1.0);
+    private readonly ColorValue[] presets =
+    {
+        new ColorValue(239, 68, 68, 1.0),
+        new ColorValue(249, 115, 22, 1.0),
+        new ColorValue(234, 179, 8, 1.0),
+        new ColorValue(34, 197, 94, 1.0),
+        new ColorValue(6, 182, 212, 1.0),
+        new ColorValue(59, 130, 246, 1.0),
+        new ColorValue(139, 92, 246, 1.0),
+        new ColorValue(236, 72, 153, 1.0),
+        new ColorValue(120, 113, 108, 1.0),
+        new ColorValue(0, 0, 0, 1.0),
+    };
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

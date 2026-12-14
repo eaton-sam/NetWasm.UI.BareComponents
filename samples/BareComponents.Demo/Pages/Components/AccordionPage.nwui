@@ -1,0 +1,85 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Accordion</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A vertically stacked set of headings that each reveal a section, modeled on Kobalte's
+            accordion and built on the <code>NwUi.Primitives</code> accordion. In single mode at
+            most one item is open (<code>Value</code> / <code>DefaultValue</code> /
+            <code>OnValueChange</code>, with <code>Collapsible</code> letting the open item close);
+            with <code>Multiple</code> any number can be open through the parallel list triple
+            (<code>Values</code> / <code>DefaultValues</code> / <code>OnValuesChange</code>).
+            Triggers publish <code>aria-expanded</code> and <code>data-state="open"|"closed"</code>,
+            contents stay mounted but <code>hidden</code> while closed, and arrow keys, Home and
+            End move focus between triggers (up/down, or left/right with
+            <code>Vertical="@false"</code>) skipping disabled items — moving focus never opens an
+            item; the primitive renders each trigger's heading itself (no header part).
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Single, collapsible</h2>
+            <Accordion Collapsible="@true" DefaultValue="shipping" class="overflow-hidden rounded-lg border border-zinc-200">
+                <AccordionItem Value="shipping" class="border-b border-zinc-200">
+                    <AccordionTrigger class="w-full bg-white px-3.5 py-2.5 text-left text-sm font-medium hover:bg-zinc-100 data-[state=open]:bg-zinc-900 data-[state=open]:text-white">Shipping</AccordionTrigger>
+                    <AccordionContent class="bg-zinc-50 text-sm text-zinc-600 [&>div]:p-3">
+                        <p>Orders ship within 24 hours. Pressing this item's trigger again closes it, because the accordion is collapsible.</p>
+                    </AccordionContent>
+                </AccordionItem>
+                <AccordionItem Value="returns" class="border-b border-zinc-200">
+                    <AccordionTrigger class="w-full bg-white px-3.5 py-2.5 text-left text-sm font-medium hover:bg-zinc-100 data-[state=open]:bg-zinc-900 data-[state=open]:text-white">Returns</AccordionTrigger>
+                    <AccordionContent class="bg-zinc-50 text-sm text-zinc-600 [&>div]:p-3">
+                        <p>Opening this item closes Shipping: single mode keeps at most one item open.</p>
+                    </AccordionContent>
+                </AccordionItem>
+                <AccordionItem Value="warranty" Disabled="@true">
+                    <AccordionTrigger class="w-full bg-white px-3.5 py-2.5 text-left text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Warranty (unavailable)</AccordionTrigger>
+                    <AccordionContent class="bg-zinc-50 text-sm text-zinc-600 [&>div]:p-3">
+                        <p>This section stays closed: its item is disabled, and focus movement skips it.</p>
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Multiple, controlled</h2>
+            <p class="text-sm text-zinc-600">
+                The page owns the open-items signal with <code>bind-Values</code>; writing it from
+                the buttons below opens and closes items without firing
+                <code>OnValuesChange</code>. Open now: @openStatus
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="OpenOneAndTwo">Open one and two</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="CloseAll">Close all</button>
+            </div>
+            <Accordion Multiple="@true" @bind-Values="openItems" OnValuesChange="@OnOpenItemsChange" class="overflow-hidden rounded-lg border border-zinc-200">
+                <AccordionItem Value="one" class="border-b border-zinc-200">
+                    <AccordionTrigger class="w-full bg-white px-3.5 py-2.5 text-left text-sm font-medium hover:bg-zinc-100 data-[state=open]:bg-zinc-900 data-[state=open]:text-white">First</AccordionTrigger>
+                    <AccordionContent class="bg-zinc-50 text-sm text-zinc-600 [&>div]:p-3">
+                        <p>Several items can be open at once here; each trigger toggles only its own item.</p>
+                    </AccordionContent>
+                </AccordionItem>
+                <AccordionItem Value="two">
+                    <AccordionTrigger class="w-full bg-white px-3.5 py-2.5 text-left text-sm font-medium hover:bg-zinc-100 data-[state=open]:bg-zinc-900 data-[state=open]:text-white">Second</AccordionTrigger>
+                    <AccordionContent class="bg-zinc-50 text-sm text-zinc-600 [&>div]:p-3">
+                        <p>Closing this one leaves the others exactly as they are.</p>
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<IReadOnlyList<string>> openItems = new(new[] { "one" });
+    private readonly Signal<string> openStatus = new("one");
+
+    private void OpenOneAndTwo() => openItems.Value = new[] { "one", "two" };
+
+    private void CloseAll() => openItems.Value = new string[0];
+
+    private void OnOpenItemsChange(IReadOnlyList<string> values) =>
+        openStatus.Value = values.Count == 0 ? "none" : string.Join(", ", values);
+}

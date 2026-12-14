@@ -1,0 +1,95 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Pagination</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A <code>nav</code> list of pages with the elided page list computed from the
+            total <code>Count</code>, the current page, <code>SiblingCount</code> and
+            <code>BoundaryCount</code>: ellipses stand for skipped runs, the current page
+            carries <code>aria-current="page"</code> and <code>data-current</code>, and the
+            first/previous/next/last buttons disable at the bounds. The page is an ownable
+            triple — <code>Page</code> / <code>DefaultPage</code> / <code>OnPageChange</code> —
+            and the clickable page control is a button unless an <code>Href</code> factory
+            makes it an anchor. <code>PaginationItems</code> renders the computed list;
+            <code>PaginationList</code> with <code>PaginationItem</code>/<code>PaginationLink</code>
+            parts composes it by hand.
+        </p>
+    </div>
+
+    <div class="max-w-2xl space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Auto-elided list (other counts via the root props)</h2>
+            <Pagination Count="@(10)" DefaultPage="@(4)" class="[&_[data-slot=pagination-link]]:rounded-lg [&_[data-slot=pagination-link]]:px-3 [&_[data-slot=pagination-link]]:py-1.5 [&_[data-slot=pagination-link]]:text-sm [&_[data-slot=pagination-link]]:text-zinc-600 [&_[data-slot=pagination-link]]:hover:bg-zinc-100 [&_[data-slot=pagination-link][data-current]]:bg-zinc-900 [&_[data-slot=pagination-link][data-current]]:text-white [&_[data-slot=pagination-ellipsis]]:px-1.5 [&_[data-slot=pagination-ellipsis]]:text-zinc-400">
+                <PaginationItems class="flex flex-wrap items-center gap-1">
+                    <template slot="Before">
+                        <PaginationPrevious class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Previous</PaginationPrevious>
+                    </template>
+                    <PaginationNext class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Next</PaginationNext>
+                </PaginationItems>
+            </Pagination>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, with custom item and ellipsis content</h2>
+            <p class="text-sm text-zinc-600">
+                The page owns the signal with <code>bind-Page</code>; writing it from the
+                buttons below moves the page without firing <code>OnPageChange</code>, while
+                user navigation does. Last change: @controlledStatus
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="GoFirst">First page</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="GoLast">Last page</button>
+            </div>
+            <Pagination @bind-Page="controlledPage" Count="@(12)" OnPageChange="@OnControlledPageChange" class="[&_[data-slot=pagination-link]]:rounded-lg [&_[data-slot=pagination-link]]:px-3 [&_[data-slot=pagination-link]]:py-1.5 [&_[data-slot=pagination-link]]:text-sm [&_[data-slot=pagination-link]]:text-zinc-600 [&_[data-slot=pagination-link]]:hover:bg-zinc-100 [&_[data-slot=pagination-link][data-current]]:bg-zinc-900 [&_[data-slot=pagination-link][data-current]]:text-white [&_[data-slot=pagination-ellipsis]]:px-1.5 [&_[data-slot=pagination-ellipsis]]:text-zinc-400">
+                <PaginationItems class="flex flex-wrap items-center gap-1">
+                    <template slot="Item" context="entry">
+                        <PaginationLink>Page @entry.Page</PaginationLink>
+                    </template>
+                    <template slot="Ellipsis"><span>···</span></template>
+                    <PaginationNext class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Next</PaginationNext>
+                </PaginationItems>
+            </Pagination>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Manual composition with first/last</h2>
+            <Pagination Count="@(5)" DefaultPage="@(2)">
+                <PaginationList class="flex flex-wrap items-center gap-1">
+                    <PaginationFirst class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">First</PaginationFirst>
+                    <PaginationPrevious class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Previous</PaginationPrevious>
+                    <PaginationItem Value="@(1)">
+                        <PaginationLink class="rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 [&[data-current]]:bg-zinc-900 [&[data-current]]:text-white">1</PaginationLink>
+                    </PaginationItem>
+                    <PaginationItem Value="@(2)">
+                        <PaginationLink class="rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 [&[data-current]]:bg-zinc-900 [&[data-current]]:text-white">2</PaginationLink>
+                    </PaginationItem>
+                    <PaginationItem Value="@(3)">
+                        <PaginationLink class="rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 [&[data-current]]:bg-zinc-900 [&[data-current]]:text-white">3</PaginationLink>
+                    </PaginationItem>
+                    <PaginationEllipsis class="px-1.5 text-zinc-400" />
+                    <PaginationItem Value="@(5)">
+                        <PaginationLink class="rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 [&[data-current]]:bg-zinc-900 [&[data-current]]:text-white">5</PaginationLink>
+                    </PaginationItem>
+                    <PaginationNext class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Next</PaginationNext>
+                    <PaginationLast class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Last</PaginationLast>
+                </PaginationList>
+            </Pagination>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<int> controlledPage = new(3);
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void GoFirst() => controlledPage.Value = 1;
+
+    private void GoLast() => controlledPage.Value = 12;
+
+    private void OnControlledPageChange(int page)
+    {
+        controlledPage.Value = page;
+        controlledStatus.Value = "navigated by the user to page " + page.ToString();
+    }
+}

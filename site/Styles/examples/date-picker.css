@@ -1,0 +1,292 @@
+/* Example styles for the DatePicker family: the segmented input (DateField
+   parts, segments styled through a descendant selector from the input class),
+   the trigger, and the popover calendar panel. The panel is a top-layer
+   popover element (the browser hides it while closed) publishing
+   data-state="open"|"closed"; its calendar days publish the calendar day
+   states (data-selected, data-today, data-outside-month, data-disabled,
+   data-highlighted) on data-slot="calendar-cell". */
+
+.bc-date-picker-demo {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 28rem;
+}
+
+.bc-date-picker-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-date-picker-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-date-picker-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-date-picker-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bc-date-picker-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-date-picker-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-date-picker {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.bc-date-picker-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.bc-date-picker-label[data-disabled] {
+  color: #a1a1aa;
+}
+
+.bc-date-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-date-picker-input {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #71717a;
+  font-size: 0.875rem;
+}
+
+.bc-date-picker-input [data-slot="date-field-segment"] {
+  width: 3rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.bc-date-picker-input [data-slot="date-field-segment"][data-type="year"] {
+  width: 4rem;
+}
+
+.bc-date-picker-input [data-slot="date-field-segment"][data-placeholder] {
+  color: #a1a1aa;
+}
+
+.bc-date-picker-input [data-slot="date-field-segment"]:focus-visible {
+  border-color: #0284c7;
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 1px;
+}
+
+.bc-date-picker-input [data-slot="date-field-segment"][data-invalid] {
+  border-color: #f43f5e;
+}
+
+.bc-date-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-date-picker-trigger:hover {
+  background: #f4f4f5;
+}
+
+.bc-date-picker-trigger-solid {
+  border-color: #18181b;
+  background: #18181b;
+  color: #fff;
+}
+
+.bc-date-picker-trigger-solid:hover {
+  background: #27272a;
+}
+
+.bc-date-picker-trigger:disabled,
+.bc-date-picker-trigger[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bc-date-picker-trigger:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-date-picker-value[data-placeholder-shown] {
+  color: #71717a;
+}
+
+.bc-date-picker-trigger-solid .bc-date-picker-value[data-placeholder-shown] {
+  color: #d4d4d8;
+}
+
+.bc-date-picker-description {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: #71717a;
+}
+
+.bc-date-picker-content {
+  padding: 0.75rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #18181b;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.bc-date-picker-content [data-slot="calendar"] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-date-picker-content [data-slot="calendar-header"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bc-date-picker-content [data-slot="calendar-title"] {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-date-picker-content [data-slot="calendar-prev"],
+.bc-date-picker-content [data-slot="calendar-next"] {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-date-picker-content [data-slot="calendar-prev"]:hover,
+.bc-date-picker-content [data-slot="calendar-next"]:hover {
+  background: #f4f4f5;
+}
+
+.bc-date-picker-content [data-slot="calendar-prev"]:disabled,
+.bc-date-picker-content [data-slot="calendar-next"]:disabled,
+.bc-date-picker-content [data-slot="calendar-prev"][data-disabled],
+.bc-date-picker-content [data-slot="calendar-next"][data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bc-date-picker-content [data-slot="calendar-grid"] {
+  border-collapse: collapse;
+}
+
+.bc-date-picker-content [data-slot="calendar-weekday"] {
+  padding: 0.25rem 0.125rem;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.bc-date-picker-content [data-slot="calendar-day"] {
+  padding: 0.125rem;
+  text-align: center;
+}
+
+.bc-date-picker-content [data-slot="calendar-cell"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-date-picker-content [data-slot="calendar-cell"]:hover {
+  background: #f4f4f5;
+}
+
+.bc-date-picker-content [data-slot="calendar-cell"][data-highlighted] {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 1px;
+}
+
+.bc-date-picker-content [data-slot="calendar-cell"][data-selected] {
+  background: #18181b;
+  color: #fff;
+  font-weight: 600;
+}
+
+.bc-date-picker-content [data-slot="calendar-cell"][data-today]:not([data-selected]) {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #0284c7;
+}
+
+.bc-date-picker-content [data-slot="calendar-cell"][data-outside-month] {
+  color: #a1a1aa;
+}
+
+.bc-date-picker-content [data-slot="calendar-cell"]:disabled,
+.bc-date-picker-content [data-slot="calendar-cell"][data-disabled] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}

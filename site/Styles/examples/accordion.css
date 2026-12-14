@@ -1,0 +1,127 @@
+/* Example styles for the Accordion family. Triggers publish
+   data-state="open"|"closed" (plus aria-expanded) and items publish
+   data-disabled while disabled; contents stay mounted but hidden while
+   closed. The root publishes data-orientation. Padding goes on the content's
+   inner div, whose measured height the region publishes as
+   --nwui-accordion-content-height. */
+
+.bc-accordion {
+  max-width: 28rem;
+  overflow: hidden;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.bc-accordion-item:not(:last-child) {
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.bc-accordion-item h3 {
+  margin: 0;
+}
+
+.bc-accordion-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bc-accordion-trigger::after {
+  content: "▾";
+  color: #71717a;
+  transition: transform 0.15s;
+}
+
+.bc-accordion-trigger:hover {
+  background: #f4f4f5;
+}
+
+.bc-accordion-trigger:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: -2px;
+}
+
+.bc-accordion-trigger[data-state="open"] {
+  background: #0284c7;
+  color: #fff;
+}
+
+.bc-accordion-trigger[data-state="open"]::after {
+  color: #fff;
+  transform: rotate(180deg);
+}
+
+.bc-accordion-trigger[data-disabled],
+.bc-accordion-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.bc-accordion-content {
+  background: #fafafa;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-accordion-content > div {
+  padding: 0.75rem 0.875rem;
+}
+
+.bc-accordion-content p {
+  margin: 0;
+}
+
+.bc-accordion-demo {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.bc-accordion-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 28rem;
+}
+
+.bc-accordion-demo-note {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.875rem;
+}
+
+.bc-accordion-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-accordion-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-accordion-demo-button:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}

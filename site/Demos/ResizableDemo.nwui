@@ -1,0 +1,98 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-resizable-demo">
+    <div class="bc-resizable-demo-block">
+        <h3 class="bc-resizable-demo-heading">Two panes, both sizes controlled</h3>
+        <p class="bc-resizable-demo-note">The page owns each panel's size signal with <code>@("@bind-Size")</code> and writes it back in <code>OnSizeChange</code> — a controlled panel is never written by the component. Drag the handle, or focus it and press the arrows (10% a press, Shift or Home/End to the extremes). Drag the left panel past its 20% minimum by the collapse threshold — or press Enter on the handle — and it snaps shut. Sizes now: @sizeText</p>
+        <Resizable class="bc-resizable">
+            <ResizablePanel @bind-Size="leftSize" OnSizeChange="@ApplyLeftSize" MinSize="@(20)" Collapsible="@true" CollapsedSize="@(0)" class="bc-resizable-panel bc-resizable-panel-start">
+                <div class="bc-resizable-panel-body">
+                    <p class="bc-resizable-panel-title">Panel one</p>
+                    <p class="bc-resizable-panel-text">Collapsible: overdrag the handle left, or focus it and press Enter.</p>
+                </div>
+            </ResizablePanel>
+            <ResizableHandle class="bc-resizable-handle" />
+            <ResizablePanel @bind-Size="rightSize" OnSizeChange="@ApplyRightSize" MinSize="@(15)" class="bc-resizable-panel bc-resizable-panel-end">
+                <div class="bc-resizable-panel-body">
+                    <p class="bc-resizable-panel-title">Panel two</p>
+                    <p class="bc-resizable-panel-text">It absorbs whatever the first panel gives up.</p>
+                </div>
+            </ResizablePanel>
+        </Resizable>
+    </div>
+
+    <div class="bc-resizable-demo-block">
+        <h3 class="bc-resizable-demo-heading">Three panes with a nested vertical split</h3>
+        <p class="bc-resizable-demo-note">Each handle resizes only its two neighbouring panels. The middle pane is itself a vertical <code>Resizable</code> — its panels stack, and its handle drags on Y — so an editor layout can nest without the outer group knowing.</p>
+        <Resizable class="bc-resizable bc-resizable-tall">
+            <ResizablePanel DefaultSize="@(25)" class="bc-resizable-panel bc-resizable-panel-start">
+                <div class="bc-resizable-panel-body">
+                    <p class="bc-resizable-panel-title">Sidebar</p>
+                    <p class="bc-resizable-panel-text">Files and filters.</p>
+                </div>
+            </ResizablePanel>
+            <ResizableHandle class="bc-resizable-handle" />
+            <ResizablePanel DefaultSize="@(50)" class="bc-resizable-panel bc-resizable-panel-main">
+                <Resizable Direction="vertical" class="bc-resizable bc-resizable-nested">
+                    <ResizablePanel DefaultSize="@(60)" class="bc-resizable-panel bc-resizable-panel-start">
+                        <div class="bc-resizable-panel-body">
+                            <p class="bc-resizable-panel-title">Editor</p>
+                            <p class="bc-resizable-panel-text">The top half of the nested split.</p>
+                        </div>
+                    </ResizablePanel>
+                    <ResizableHandle class="bc-resizable-handle" />
+                    <ResizablePanel DefaultSize="@(40)" class="bc-resizable-panel bc-resizable-panel-end">
+                        <div class="bc-resizable-panel-body">
+                            <p class="bc-resizable-panel-title">Preview</p>
+                            <p class="bc-resizable-panel-text">The bottom half: drag the middle handle up or down.</p>
+                        </div>
+                    </ResizablePanel>
+                </Resizable>
+            </ResizablePanel>
+            <ResizableHandle class="bc-resizable-handle" />
+            <ResizablePanel DefaultSize="@(25)" class="bc-resizable-panel bc-resizable-panel-end">
+                <div class="bc-resizable-panel-body">
+                    <p class="bc-resizable-panel-title">Outline</p>
+                    <p class="bc-resizable-panel-text">Headings in the document.</p>
+                </div>
+            </ResizablePanel>
+        </Resizable>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<double> leftSize = new(55);
+    private readonly Signal<double> rightSize = new(45);
+    private readonly Signal<string> sizeText = new("left 55% · right 45%");
+
+    private void ApplyLeftSize(double size)
+    {
+        leftSize.Value = size;
+        sizeText.Value = "left " + FormatPercent(size) + " · right " + FormatPercent(rightSize.Peek());
+    }
+
+    private void ApplyRightSize(double size)
+    {
+        rightSize.Value = size;
+        sizeText.Value = "left " + FormatPercent(leftSize.Peek()) + " · right " + FormatPercent(size);
+    }
+
+    private static string FormatPercent(double value) => FormatInt((int)(value + 0.5)) + "%";
+
+    private static string FormatInt(int value)
+    {
+        if (value == 0) return "0";
+        var negative = value < 0;
+        var remaining = negative ? -(long)value : value;
+        var digits = new char[11];
+        var at = digits.Length;
+        while (remaining > 0)
+        {
+            digits[--at] = (char)('0' + (int)(remaining % 10));
+            remaining /= 10;
+        }
+
+        if (negative) digits[--at] = '-';
+        return new string(digits, at, digits.Length - at);
+    }
+}

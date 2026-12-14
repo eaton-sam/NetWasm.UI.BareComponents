@@ -1,0 +1,233 @@
+/* Example styles for the I18nProvider family. The provider itself renders a
+   display:contents root publishing data-locale and adds no layout box, so
+   what is styled here is the demo around it: the locale switch buttons and
+   the small example (breadcrumbs, rating, password field and steps
+   prev/next buttons) whose built-in default labels resolve through the
+   nearest provider. The Steps buttons carry no content, so their visible
+   Previous/Next text is a dictionary default and switches visibly. */
+
+.bc-i18n-provider-demo {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 28rem;
+}
+
+.bc-i18n-provider-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-i18n-provider-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-i18n-provider-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-i18n-provider-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bc-i18n-provider-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-i18n-provider-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-i18n-provider-demo-button:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-i18n-provider-demo-box {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.bc-i18n-provider-breadcrumbs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.bc-i18n-provider-breadcrumbs-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-i18n-provider-breadcrumbs-link {
+  color: #0369a1;
+  text-decoration: none;
+}
+
+.bc-i18n-provider-breadcrumbs-link:hover {
+  text-decoration: underline;
+}
+
+.bc-i18n-provider-breadcrumbs-link-current {
+  color: #18181b;
+  font-weight: 600;
+}
+
+.bc-i18n-provider-breadcrumbs-separator {
+  color: #a1a1aa;
+}
+
+.bc-i18n-provider-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bc-i18n-provider-rating [data-slot="rating-item"] {
+  padding: 0.125rem;
+  border: 0;
+  background: none;
+  color: #d4d4d8;
+  font-family: inherit;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bc-i18n-provider-rating [data-slot="rating-item"][data-filled],
+.bc-i18n-provider-rating [data-slot="rating-item"][data-highlighted] {
+  color: #f59e0b;
+}
+
+.bc-i18n-provider-rating [data-slot="rating-item"]:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.35);
+  outline-offset: 1px;
+  border-radius: 0.25rem;
+}
+
+.bc-i18n-provider-password {
+  display: grid;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.bc-i18n-provider-password-label {
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.bc-i18n-provider-password-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.bc-i18n-provider-password-field {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.bc-i18n-provider-password-field:focus-visible {
+  border-color: #0284c7;
+  outline: 2px solid rgb(2 132 199 / 0.35);
+  outline-offset: 1px;
+}
+
+.bc-i18n-provider-password-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-i18n-provider-password-toggle:hover {
+  background: #f4f4f5;
+}
+
+.bc-i18n-provider-steps-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.bc-i18n-provider-steps-prev,
+.bc-i18n-provider-steps-next {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-i18n-provider-steps-prev:hover,
+.bc-i18n-provider-steps-next:hover {
+  background: #f4f4f5;
+}
+
+.bc-i18n-provider-steps-prev:disabled,
+.bc-i18n-provider-steps-next:disabled,
+.bc-i18n-provider-steps-prev[data-disabled],
+.bc-i18n-provider-steps-next[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bc-i18n-provider-steps-prev:focus-visible,
+.bc-i18n-provider-steps-next:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}

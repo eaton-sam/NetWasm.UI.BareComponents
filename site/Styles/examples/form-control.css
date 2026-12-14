@@ -1,0 +1,87 @@
+/* Example styles for the FormControl family. The library publishes data-required,
+   data-invalid and data-disabled (empty while set) on the root and every part; the
+   plain input here is the caller's own element, so it is styled through the root's
+   published state and its aria-invalid attribute. */
+
+.bc-form-control {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 28rem;
+}
+
+.bc-form-control-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.bc-form-control-label[data-disabled] {
+  color: #a1a1aa;
+}
+
+.bc-form-control-required-mark {
+  color: #e11d48;
+}
+
+.bc-form-control-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.bc-form-control-input:focus {
+  border-color: #0284c7;
+  outline: 2px solid rgb(2 132 199 / 0.35);
+  outline-offset: 1px;
+}
+
+.bc-form-control[data-invalid] .bc-form-control-input,
+.bc-form-control-input[aria-invalid="true"] {
+  border-color: #f43f5e;
+}
+
+.bc-form-control-input:disabled {
+  background: #f4f4f5;
+  color: #a1a1aa;
+}
+
+.bc-form-control-description {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: #71717a;
+}
+
+.bc-form-control-description[data-disabled] {
+  color: #a1a1aa;
+}
+
+.bc-form-control-error {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #e11d48;
+}
+
+.bc-form-control-error-slot {
+  display: contents;
+}
+
+.bc-form-control-demo {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.bc-form-control-demo-status {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.875rem;
+}

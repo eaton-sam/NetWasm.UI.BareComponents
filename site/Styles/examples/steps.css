@@ -1,0 +1,197 @@
+/* Example styles for the Steps family. Every step part publishes
+   data-state="complete"|"current"|"upcoming" (plus the data-complete /
+   data-current / data-incomplete trio); the current trigger carries
+   aria-current="step", and prev/next disable at the ends. The root, list,
+   items and triggers publish data-orientation. */
+
+.bc-steps {
+  max-width: 36rem;
+}
+
+.bc-steps-list {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bc-steps-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-steps-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bc-steps-trigger:hover {
+  background: #f4f4f5;
+}
+
+.bc-steps-trigger:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-steps-trigger[data-disabled],
+.bc-steps-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.bc-steps-trigger-text {
+  display: block;
+}
+
+.bc-steps-indicator {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d4d4d8;
+  border-radius: 50%;
+  background: #fff;
+  color: #71717a;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.bc-steps-indicator[data-state="complete"] {
+  border-color: #059669;
+  background: #059669;
+  color: #fff;
+}
+
+.bc-steps-indicator[data-state="current"] {
+  border-color: #0284c7;
+  background: #0284c7;
+  color: #fff;
+}
+
+.bc-steps-title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: #18181b;
+}
+
+.bc-steps-title[data-state="upcoming"] {
+  color: #71717a;
+}
+
+.bc-steps-description {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: #71717a;
+}
+
+.bc-steps-separator {
+  width: 2rem;
+  height: 1px;
+  background: #d4d4d8;
+}
+
+.bc-steps-separator[data-state="complete"] {
+  background: #059669;
+}
+
+.bc-steps-content {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.5rem;
+  background: #fafafa;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-steps-content p {
+  margin: 0;
+}
+
+.bc-steps-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+.bc-steps-prev,
+.bc-steps-next {
+  padding: 0.375rem 0.875rem;
+  border-radius: 0.5rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-steps-prev {
+  border: 1px solid #d4d4d8;
+  background: #fff;
+  color: #18181b;
+}
+
+.bc-steps-prev:hover {
+  background: #f4f4f5;
+}
+
+.bc-steps-next {
+  border: 1px solid #0284c7;
+  background: #0284c7;
+  color: #fff;
+}
+
+.bc-steps-next:hover {
+  background: #0369a1;
+}
+
+.bc-steps-prev:focus-visible,
+.bc-steps-next:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-steps-prev[data-disabled],
+.bc-steps-prev:disabled,
+.bc-steps-next[data-disabled],
+.bc-steps-next:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.bc-steps-vertical .bc-steps-list {
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bc-steps-demo {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.bc-steps-demo-note {
+  margin: 0.5rem 0 0;
+  color: #52525b;
+  font-size: 0.875rem;
+}

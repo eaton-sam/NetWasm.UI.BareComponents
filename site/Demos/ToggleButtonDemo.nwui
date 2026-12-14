@@ -1,0 +1,24 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-toggle-button-demo">
+    <div class="bc-toggle-button-demo-row">
+        <ToggleButton @bind-Pressed="bold" OnPressedChange="@ApplyBold" aria-label="Bold" class="bc-toggle-button bc-toggle-button-bold">B</ToggleButton>
+        <p class="bc-toggle-button-demo-note">Bold is @if (bold.Value) { <span>pressed</span> } else { <span>not pressed</span> }.</p>
+    </div>
+
+    <div class="bc-toggle-button-demo-row">
+        <ToggleButton DefaultPressed="@true" aria-label="Italic" class="bc-toggle-button bc-toggle-button-italic">I</ToggleButton>
+        <p class="bc-toggle-button-demo-note">Uncontrolled: it starts pressed and keeps its own state.</p>
+    </div>
+
+    <div class="bc-toggle-button-demo-row">
+        <ToggleButton Disabled="@true" aria-label="Underline, unavailable" class="bc-toggle-button bc-toggle-button-underline">U</ToggleButton>
+        <p class="bc-toggle-button-demo-note">Disabled buttons cannot be pressed.</p>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> bold = new(false);
+
+    private void ApplyBold(bool value) => bold.Value = value;
+}

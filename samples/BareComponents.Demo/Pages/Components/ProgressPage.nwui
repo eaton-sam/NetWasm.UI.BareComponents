@@ -1,0 +1,60 @@
+@using System
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Progress</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A <code>progressbar</code> with label, value label and a fill. The library publishes no
+            width style or CSS variable: the fill carries <code>data-value</code>/<code>data-percentage</code>,
+            and this demo sizes it from its own value with an inline <code>width</code> style.
+            While indeterminate, no value is published at all.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Determinate</h2>
+        <Progress Value="@(65.0)" class="max-w-md space-y-1.5">
+            <div class="flex items-center justify-between text-sm">
+                <ProgressLabel class="font-medium">Uploading file</ProgressLabel>
+                <ProgressValueLabel class="text-zinc-500" />
+            </div>
+            <ProgressTrack class="h-2.5 overflow-hidden rounded-full bg-zinc-200">
+                <ProgressFill style="width: 65%" class="h-full bg-sky-600" />
+            </ProgressTrack>
+        </Progress>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Indeterminate</h2>
+        <Progress Indeterminate="@true" class="max-w-md space-y-1.5">
+            <ProgressLabel class="text-sm font-medium">Working…</ProgressLabel>
+            <ProgressTrack class="h-2.5 overflow-hidden rounded-full bg-zinc-200">
+                <ProgressFill class="h-full w-1/3 animate-pulse bg-zinc-400" />
+            </ProgressTrack>
+        </Progress>
+        <p class="text-sm text-zinc-600">No <code>aria-valuenow</code>, no <code>data-value</code>/<code>data-percentage</code> — the demo gives the fill a fixed width instead.</p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Reactive value</h2>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => progress.Value = Math.Max(0, progress.Value - 10)">−10%</button>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => progress.Value = Math.Min(100, progress.Value + 10)">+10%</button>
+            <span class="text-sm text-zinc-600">At 100% the parts publish <code>data-progress="complete"</code>.</span>
+        </div>
+        <Progress Value="@progress" class="max-w-md space-y-1.5">
+            <div class="flex items-center justify-between text-sm">
+                <ProgressLabel class="font-medium">Downloading</ProgressLabel>
+                <ProgressValueLabel class="text-zinc-500" />
+            </div>
+            <ProgressTrack class="h-2.5 overflow-hidden rounded-full bg-zinc-200">
+                <ProgressFill style="@("width: " + (int)progress.Value + "%")" class="h-full bg-sky-600" />
+            </ProgressTrack>
+        </Progress>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<double> progress = new(30);
+}

@@ -1,0 +1,197 @@
+/* Example styles for the NavigationMenu family. The root is the positioning
+   context: the viewport and the indicator publish the active trigger's
+   measured geometry as CSS custom properties on their own style
+   (--nwui-navigation-menu-viewport-* / --nwui-navigation-menu-indicator-*),
+   and the rules below place them from those variables — functional
+   positioning that tracks the trigger, not library styling. Without a
+   viewport a panel renders inline inside its item and is placed beside it.
+   Triggers, contents, viewport and indicator publish
+   data-state="open"|"closed" (plus data-expanded/data-closed) and the
+   viewport/indicator publish data-value for the open item. */
+
+.bc-navigation-menu-demo {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.bc-navigation-menu-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-navigation-menu-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-navigation-menu-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-navigation-menu-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bc-navigation-menu-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-navigation-menu-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-navigation-menu-demo-button:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-navigation-menu {
+  position: relative;
+  width: fit-content;
+  padding: 0.375rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.bc-navigation-menu-vertical {
+  width: 11rem;
+}
+
+.bc-navigation-menu-list {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bc-navigation-menu-list-vertical {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.bc-navigation-menu-item {
+  position: relative;
+}
+
+.bc-navigation-menu-trigger {
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-navigation-menu-trigger-vertical {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.bc-navigation-menu-trigger:hover {
+  background: #f4f4f5;
+}
+
+.bc-navigation-menu-trigger:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 1px;
+}
+
+.bc-navigation-menu-trigger[data-state="open"] {
+  background: #f4f4f5;
+}
+
+.bc-navigation-menu-trigger[data-disabled] {
+  color: #a1a1aa;
+  cursor: not-allowed;
+}
+
+.bc-navigation-menu-content {
+  width: 15rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.375rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #18181b;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.bc-navigation-menu-content-side {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 0.5rem);
+  z-index: 50;
+}
+
+.bc-navigation-menu-link {
+  display: block;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  color: #18181b;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+}
+
+.bc-navigation-menu-link:hover {
+  background: #f4f4f5;
+}
+
+.bc-navigation-menu-link:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 1px;
+}
+
+.bc-navigation-menu-link-top {
+  font-weight: 500;
+}
+
+.bc-navigation-menu-link[data-active] {
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.bc-navigation-menu-indicator {
+  position: absolute;
+  z-index: 50;
+  height: 0.125rem;
+  border-radius: 999px;
+  background: #18181b;
+  left: var(--nwui-navigation-menu-indicator-left);
+  top: calc(var(--nwui-navigation-menu-indicator-top) + var(--nwui-navigation-menu-indicator-height) + 2px);
+  width: var(--nwui-navigation-menu-indicator-width);
+}
+
+.bc-navigation-menu-viewport {
+  position: absolute;
+  z-index: 50;
+  left: var(--nwui-navigation-menu-viewport-left);
+  top: calc(var(--nwui-navigation-menu-viewport-top) + var(--nwui-navigation-menu-viewport-height) + 8px);
+}

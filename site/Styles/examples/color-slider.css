@@ -1,0 +1,133 @@
+/* Example styles for the ColorSlider family. The track paints its channel
+   gradient from --nwui-color-slider-gradient; the thumb keeps the composed
+   slider's --nwui-slider-thumb-position and the range fill publishes
+   --nwui-slider-range-start / --nwui-slider-range-end. Every part carries
+   data-channel, data-disabled and data-orientation, plus data-dragging on
+   the thumb while dragging. */
+
+.bc-color-slider-demo {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 28rem;
+}
+
+.bc-color-slider-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-color-slider-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-color-slider-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-color-slider-demo-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  color: #3f3f46;
+  font-size: 0.875rem;
+}
+
+.bc-color-slider-preview-swatch {
+  display: block;
+  width: 5rem;
+  height: 3rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background-color: var(--nwui-color);
+  background-image: conic-gradient(
+    rgb(0 0 0 / 0.18) 25%,
+    transparent 0 50%,
+    rgb(0 0 0 / 0.18) 0 75%,
+    transparent 0
+  );
+  background-size: 8px 8px;
+}
+
+.bc-color-slider {
+  display: grid;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.bc-color-slider[data-disabled] {
+  opacity: 0.5;
+}
+
+.bc-color-slider-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bc-color-slider-label {
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.bc-color-slider-value-label {
+  color: #71717a;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.bc-color-slider-track {
+  position: relative;
+  height: 1.5rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 9999px;
+  background: var(--nwui-color-slider-gradient);
+  touch-action: none;
+}
+
+.bc-color-slider-range {
+  position: absolute;
+  top: 50%;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.45);
+  transform: translateY(-50%);
+  left: var(--nwui-slider-range-start);
+  right: calc(100% - var(--nwui-slider-range-end));
+}
+
+.bc-color-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--nwui-slider-thumb-position);
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  cursor: grab;
+}
+
+.bc-color-slider-thumb[data-dragging] {
+  cursor: grabbing;
+  border-color: #0284c7;
+}
+
+.bc-color-slider-thumb:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}

@@ -1,0 +1,72 @@
+/* Example styles for the SegmentedControl family. Items publish
+   data-state="active" (or "inactive") and data-checked while selected, plus
+   data-disabled while disabled; the root publishes data-orientation and
+   data-disabled. One item at a time is in the tab order (roving tabindex),
+   and arrow keys move focus and select. */
+
+.bc-segmented-control {
+  justify-self: start;
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.bc-segmented-item {
+  padding: 0.375rem 0.875rem;
+  border: 0;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-segmented-item:not(:first-child) {
+  border-left: 1px solid #d4d4d8;
+}
+
+.bc-segmented-item:hover {
+  background: #f4f4f5;
+}
+
+.bc-segmented-item:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: -2px;
+}
+
+.bc-segmented-item[data-state="active"],
+.bc-segmented-item[data-checked] {
+  background: #0284c7;
+  color: #fff;
+}
+
+.bc-segmented-item[data-disabled],
+.bc-segmented-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.bc-segmented-control-vertical {
+  flex-direction: column;
+  width: 11rem;
+}
+
+.bc-segmented-control-vertical .bc-segmented-item:not(:first-child) {
+  border-top: 1px solid #d4d4d8;
+  border-left: 0;
+}
+
+.bc-segmented-control-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-segmented-control-demo-note {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.875rem;
+}

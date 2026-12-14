@@ -1,0 +1,74 @@
+/* Example styles for the Image family: parts publish data-status="idle"|"loading"|
+   "loaded"|"error". The img and fallback are hidden by the component while not shown;
+   the [hidden] rules below keep that true even though these classes set a display. */
+
+.bc-image {
+  display: block;
+  width: 18rem;
+  height: 11rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #e4e4e7;
+}
+
+.bc-image[data-status="error"] {
+  background: #f4f4f5;
+}
+
+.bc-image-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bc-image-img[hidden] {
+  display: none !important;
+}
+
+.bc-image-fallback {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.bc-image-fallback[hidden] {
+  display: none !important;
+}
+
+.bc-image-fallback-avatar {
+  display: flex;
+  height: 3rem;
+  width: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #bae6fd;
+  color: #075985;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-image-fallback-text {
+  font-size: 0.75rem;
+  color: #71717a;
+}
+
+.bc-image-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-image-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-image-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

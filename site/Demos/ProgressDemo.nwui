@@ -1,0 +1,38 @@
+@using System
+@using NetWasm.UI.BareComponents
+
+<section class="bc-progress-demo">
+    <Progress Value="@(65.0)" class="bc-progress">
+        <div class="bc-progress-demo-heading">
+            <ProgressLabel class="bc-progress-label">Uploading file</ProgressLabel>
+            <ProgressValueLabel class="bc-progress-value-label" />
+        </div>
+        <ProgressTrack class="bc-progress-track">
+            <ProgressFill style="width: 65%" class="bc-progress-fill" />
+        </ProgressTrack>
+    </Progress>
+    <Progress Indeterminate="@true" class="bc-progress">
+        <ProgressLabel class="bc-progress-label">Working</ProgressLabel>
+        <ProgressTrack class="bc-progress-track">
+            <ProgressFill class="bc-progress-fill bc-progress-fill-indeterminate" />
+        </ProgressTrack>
+    </Progress>
+    <div class="bc-progress-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => progress.Value = Math.Max(0, progress.Value - 10))">-10%</Button>
+        <Button class="bc-button bc-button-outline" OnClick="@(() => progress.Value = Math.Min(100, progress.Value + 10))">+10%</Button>
+        <span class="bc-progress-demo-status">At 100% the parts publish data-progress="complete".</span>
+    </div>
+    <Progress Value="@progress" class="bc-progress">
+        <div class="bc-progress-demo-heading">
+            <ProgressLabel class="bc-progress-label">Downloading</ProgressLabel>
+            <ProgressValueLabel class="bc-progress-value-label" />
+        </div>
+        <ProgressTrack class="bc-progress-track">
+            <ProgressFill style="@("width: " + (int)progress.Value + "%")" class="bc-progress-fill" />
+        </ProgressTrack>
+    </Progress>
+</section>
+
+@code {
+    private readonly Signal<double> progress = new(30);
+}

@@ -1,0 +1,147 @@
+/* Example styles for the Select family. The trigger publishes
+   data-state="open"|"closed", data-placeholder while nothing is selected and
+   data-disabled; items publish data-state="checked"|"unchecked" for the
+   selected value, data-highlighted while focused and data-disabled. The
+   content is a top-layer popover the primitive places (and sizes) next to the
+   trigger. */
+
+.bc-select {
+  display: block;
+  max-width: 20rem;
+}
+
+.bc-select-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-select-trigger::after {
+  content: "▾";
+  color: #71717a;
+}
+
+.bc-select-trigger:hover {
+  background: #f4f4f5;
+}
+
+.bc-select-trigger:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-select-trigger[data-state="open"] {
+  border-color: #0284c7;
+}
+
+.bc-select-trigger[data-disabled],
+.bc-select-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.bc-select-value[data-placeholder] {
+  color: #a1a1aa;
+}
+
+.bc-select-content {
+  padding: 0.25rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #18181b;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  overflow: auto;
+}
+
+.bc-select-label {
+  padding: 0.375rem 0.75rem 0.125rem;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.bc-select-item {
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-select-item[data-highlighted] {
+  background: #f4f4f5;
+}
+
+.bc-select-item:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.35);
+  outline-offset: -2px;
+}
+
+.bc-select-item[data-state="checked"] {
+  color: #0284c7;
+  font-weight: 600;
+}
+
+.bc-select-item[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.bc-select-separator {
+  height: 1px;
+  margin: 0.25rem 0;
+  background: #e4e4e7;
+}
+
+.bc-select-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-select-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 20rem;
+}
+
+.bc-select-demo-note {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.875rem;
+}
+
+.bc-select-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-select-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-select-demo-button:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}

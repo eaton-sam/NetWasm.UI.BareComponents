@@ -1,0 +1,23 @@
+@using BareComponents.Demo
+
+<section class="space-y-8">
+    <div class="space-y-3">
+        <h1 class="text-3xl font-semibold tracking-tight">NetWasm.UI.BareComponents</h1>
+        <p class="max-w-2xl text-zinc-600">
+            Unstyled, accessible components for NetWasm.UI, modeled on Kobalte. The library ships
+            behavior, state and ARIA only; every class on these pages is a Tailwind utility applied
+            by the demo. Pick a component to see its parts and states in context.
+        </p>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+        @foreach (var entry in ComponentCatalog.All) {
+            <article @key="entry.Slug" class="rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-300 hover:bg-zinc-50">
+                <h2 class="text-base font-medium">
+                    <Link href="@entry.Path" class="text-zinc-900 hover:underline">@entry.Name</Link>
+                </h2>
+                <p class="mt-1 text-sm text-zinc-600">@entry.Description</p>
+            </article>
+        }
+    </div>
+</section>

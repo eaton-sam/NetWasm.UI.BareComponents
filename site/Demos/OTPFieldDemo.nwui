@@ -1,0 +1,58 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-otp-field-demo">
+    <OTPField Id="bc-otp-code" Length="@(6)" Value="@code" OnValueChange="@ApplyCode" OnComplete="@CompleteCode" Name="code" class="bc-otp-field">
+        <OtpFieldLabel class="bc-otp-field-label">Verification code</OtpFieldLabel>
+        <OtpFieldInput class="bc-otp-field-inputs" />
+        <OtpFieldDescription class="bc-otp-field-description">We sent a code to your email. Type six digits, or paste 482913 and watch it distribute across the slots.</OtpFieldDescription>
+        <OtpFieldHiddenInput />
+    </OTPField>
+
+    <div class="bc-otp-field-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => ClearCode())">Clear code</Button>
+        <span class="bc-otp-field-demo-status">Filled: @filledText · @codeStatus</span>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string> code = new("");
+    private readonly Signal<string> codeStatus = new("Waiting for the code.");
+    private readonly Signal<string> filledText = new("0 of 6");
+
+    private void ApplyCode(string value)
+    {
+        code.Value = value;
+        filledText.Value = FormatInt(value.Length) + " of 6";
+        if (value.Length < 6)
+        {
+            codeStatus.Value = "Waiting for the code.";
+        }
+    }
+
+    private void CompleteCode(string value) => codeStatus.Value = "Complete: " + value;
+
+    private void ClearCode()
+    {
+        code.Value = "";
+        filledText.Value = "0 of 6";
+        codeStatus.Value = "Waiting for the code.";
+    }
+
+    private static string FormatInt(int value)
+    {
+        if (value == 0) return "0";
+        var negative = value < 0;
+        var remaining = negative ? -(long)value : value;
+        var digits = new char[11];
+        var at = digits.Length;
+        while (remaining > 0)
+        {
+            digits[--at] = (char)('0' + (int)(remaining % 10));
+            remaining /= 10;
+        }
+
+        if (negative) digits[--at] = '-';
+        return new string(digits, at, digits.Length - at);
+    }
+}

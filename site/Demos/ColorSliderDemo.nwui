@@ -1,0 +1,46 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="bc-color-slider-demo">
+    <div class="bc-color-slider-demo-block">
+        <h3 class="bc-color-slider-demo-heading">Hue and saturation, one shared color</h3>
+        <p class="bc-color-slider-demo-note">One channel of a color as a slider, composed on the library's <code>Slider</code>: drag the thumb or the track, or focus a thumb and step with the arrow keys (one displayed unit, a tenth of the channel range with Shift/Page, Home/End to the bounds). Both sliders are bound to the same value signal with <code>@("@bind-Value")</code> and write it back in <code>OnValueChange</code>, so editing one updates the other and the swatch. The track paints its channel gradient from <code>--nwui-color-slider-gradient</code>.</p>
+        <div class="bc-color-slider-demo-current">
+            <ColorSwatch Color="@swatchColor" Checkerboard="@true" class="bc-color-slider-preview-swatch" />
+            <span>Current: @colorText</span>
+        </div>
+        <ColorSlider Channel="@(ColorChannel.Hue)" @bind-Value="color" OnValueChange="@ApplyColor" Name="hue" class="bc-color-slider">
+            <div class="bc-color-slider-label-row">
+                <ColorSliderLabel class="bc-color-slider-label">Hue</ColorSliderLabel>
+                <ColorSliderValueLabel class="bc-color-slider-value-label" />
+            </div>
+            <ColorSliderTrack class="bc-color-slider-track">
+                <ColorSliderThumb class="bc-color-slider-thumb" />
+            </ColorSliderTrack>
+        </ColorSlider>
+        <ColorSlider Channel="@(ColorChannel.Saturation)" @bind-Value="color" OnValueChange="@ApplyColor" Name="saturation" class="bc-color-slider">
+            <div class="bc-color-slider-label-row">
+                <ColorSliderLabel class="bc-color-slider-label">Saturation</ColorSliderLabel>
+                <ColorSliderValueLabel class="bc-color-slider-value-label" />
+            </div>
+            <ColorSliderTrack class="bc-color-slider-track">
+                <ColorSliderRange class="bc-color-slider-range" />
+                <ColorSliderThumb class="bc-color-slider-thumb" />
+            </ColorSliderTrack>
+        </ColorSlider>
+        <p class="bc-color-slider-demo-note">The saturation track shows its range fill; the hue track above has none.</p>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 0.75));
+    private readonly Signal<ColorValue?> swatchColor = new(new ColorValue(51, 102, 153, 0.75));
+    private readonly Signal<string> colorText = new("rgba(51, 102, 153, 0.75)");
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        swatchColor.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

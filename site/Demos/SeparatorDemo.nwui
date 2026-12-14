@@ -1,0 +1,24 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-separator-demo">
+    <div class="bc-separator-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => decorative.Value = !decorative.Value)">Toggle decorative</Button>
+        <span class="bc-separator-demo-status">Decorative: @(decorative.Value ? "yes" : "no")</span>
+    </div>
+    <p class="bc-separator-demo-text">Above the line.</p>
+    @if (decorative.Value) {
+        <Separator Decorative="@true" class="bc-separator" />
+    } else {
+        <Separator class="bc-separator" />
+    }
+    <p class="bc-separator-demo-text">Below the line.</p>
+    <div class="bc-separator-demo-vertical">
+        <span class="bc-separator-demo-text">Left</span>
+        <Separator Orientation="vertical" class="bc-separator bc-separator-vertical" />
+        <span class="bc-separator-demo-text">Right</span>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> decorative = new(false);
+}

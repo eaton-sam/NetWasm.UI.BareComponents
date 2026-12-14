@@ -1,0 +1,85 @@
+@using NetWasm.UI.BareComponents.Forms
+@using NetWasm.UI.Date
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Date Picker</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A segmented date input (the <code>DateField</code> parts) plus a calendar popover
+            anchored to its trigger button, sharing one ownable value. The trigger
+            (<code>aria-haspopup="dialog"</code>, default name "Choose date") toggles the
+            panel; Escape and a click outside dismiss it, and picking a day commits the value,
+            closes the panel and returns focus to the trigger (<code>CloseOnSelect</code>, on
+            by default in single-selection mode, as in Kobalte). The popover open state is its
+            own triple (<code>Open</code> / <code>DefaultOpen</code> / <code>OnOpenChange</code>);
+            <code>Name</code> adds a hidden ISO form input.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Segments plus calendar popover</h2>
+            <DatePicker Id="demo-pick" @bind-Value="picked" OnValueChange="@ApplyPicked" MinValue="@minDate" MaxValue="@maxDate" Name="date" class="space-y-1.5 [&_[data-slot=date-field-segment]]:w-12 [&_[data-slot=date-field-segment]]:rounded-lg [&_[data-slot=date-field-segment]]:border [&_[data-slot=date-field-segment]]:border-zinc-300 [&_[data-slot=date-field-segment]]:px-1 [&_[data-slot=date-field-segment]]:py-2 [&_[data-slot=date-field-segment]]:text-center [&_[data-slot=date-field-segment]]:text-sm">
+                <DatePickerLabel class="block text-sm font-medium">Appointment date</DatePickerLabel>
+                <div class="flex items-center gap-2">
+                    <DateFieldInput class="flex items-center gap-1 text-sm text-zinc-500" />
+                    <DatePickerTrigger class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">
+                        <DatePickerValue>Pick a date</DatePickerValue>
+                    </DatePickerTrigger>
+                </div>
+                <DatePickerContent Side="bottom" Align="start" SideOffset="@(4.0)" aria-label="Choose date" class="space-y-2 rounded-xl border border-zinc-200 bg-white p-3 text-zinc-900 shadow-xl [&_[data-slot=calendar-header]]:flex [&_[data-slot=calendar-header]]:items-center [&_[data-slot=calendar-header]]:justify-between [&_[data-slot=calendar-prev]]:rounded-lg [&_[data-slot=calendar-prev]]:border [&_[data-slot=calendar-prev]]:border-zinc-300 [&_[data-slot=calendar-prev]]:px-2.5 [&_[data-slot=calendar-prev]]:py-1.5 [&_[data-slot=calendar-prev]]:text-sm [&_[data-slot=calendar-prev]]:font-medium [&_[data-slot=calendar-next]]:rounded-lg [&_[data-slot=calendar-next]]:border [&_[data-slot=calendar-next]]:border-zinc-300 [&_[data-slot=calendar-next]]:px-2.5 [&_[data-slot=calendar-next]]:py-1.5 [&_[data-slot=calendar-next]]:text-sm [&_[data-slot=calendar-next]]:font-medium [&_[data-slot=calendar-title]]:text-sm [&_[data-slot=calendar-title]]:font-semibold [&_[data-slot=calendar-weekday]]:px-1 [&_[data-slot=calendar-weekday]]:py-1 [&_[data-slot=calendar-weekday]]:text-center [&_[data-slot=calendar-weekday]]:text-xs [&_[data-slot=calendar-weekday]]:font-medium [&_[data-slot=calendar-weekday]]:text-zinc-500 [&_[data-slot=calendar-cell]]:flex [&_[data-slot=calendar-cell]]:h-9 [&_[data-slot=calendar-cell]]:w-9 [&_[data-slot=calendar-cell]]:items-center [&_[data-slot=calendar-cell]]:justify-center [&_[data-slot=calendar-cell]]:rounded-md [&_[data-slot=calendar-cell]]:text-sm hover:[&_[data-slot=calendar-cell]]:bg-zinc-100 [&_[data-slot=calendar-cell][data-selected]]:bg-zinc-900 [&_[data-slot=calendar-cell][data-selected]]:text-white [&_[data-slot=calendar-cell][data-outside-month]]:text-zinc-400 [&_[data-slot=calendar-cell][data-today]]:font-semibold [&_[data-slot=calendar-cell][disabled]]:opacity-30" />
+                <DatePickerDescription class="text-xs text-zinc-500">Type a date, or pick one from the calendar. Last change: @pickedStatus</DatePickerDescription>
+            </DatePicker>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Trigger only, controlled open</h2>
+            <p class="text-sm text-zinc-600">
+                The page owns the open signal with <code>bind-Open</code>; the page buttons write
+                it without firing <code>OnOpenChange</code>, while the trigger, Escape and a
+                calendar pick report through it. Last open change: @openStatus
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => pickerOpen.Value = true">Open from the page</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => pickerOpen.Value = false">Close from the page</button>
+            </div>
+            <DatePicker Id="demo-appointment" @bind-Open="pickerOpen" OnOpenChange="@ApplyOpen" DefaultValue="@initialDate" class="space-y-1.5">
+                <DatePickerLabel class="block text-sm font-medium">Appointment</DatePickerLabel>
+                <DatePickerTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40">
+                    <DatePickerValue>Pick a date</DatePickerValue>
+                </DatePickerTrigger>
+                <DatePickerContent Side="bottom" Align="start" SideOffset="@(4.0)" aria-label="Choose date" class="space-y-2 rounded-xl border border-zinc-200 bg-white p-3 text-zinc-900 shadow-xl [&_[data-slot=calendar-header]]:flex [&_[data-slot=calendar-header]]:items-center [&_[data-slot=calendar-header]]:justify-between [&_[data-slot=calendar-prev]]:rounded-lg [&_[data-slot=calendar-prev]]:border [&_[data-slot=calendar-prev]]:border-zinc-300 [&_[data-slot=calendar-prev]]:px-2.5 [&_[data-slot=calendar-prev]]:py-1.5 [&_[data-slot=calendar-prev]]:text-sm [&_[data-slot=calendar-prev]]:font-medium [&_[data-slot=calendar-next]]:rounded-lg [&_[data-slot=calendar-next]]:border [&_[data-slot=calendar-next]]:border-zinc-300 [&_[data-slot=calendar-next]]:px-2.5 [&_[data-slot=calendar-next]]:py-1.5 [&_[data-slot=calendar-next]]:text-sm [&_[data-slot=calendar-next]]:font-medium [&_[data-slot=calendar-title]]:text-sm [&_[data-slot=calendar-title]]:font-semibold [&_[data-slot=calendar-weekday]]:px-1 [&_[data-slot=calendar-weekday]]:py-1 [&_[data-slot=calendar-weekday]]:text-center [&_[data-slot=calendar-weekday]]:text-xs [&_[data-slot=calendar-weekday]]:font-medium [&_[data-slot=calendar-weekday]]:text-zinc-500 [&_[data-slot=calendar-cell]]:flex [&_[data-slot=calendar-cell]]:h-9 [&_[data-slot=calendar-cell]]:w-9 [&_[data-slot=calendar-cell]]:items-center [&_[data-slot=calendar-cell]]:justify-center [&_[data-slot=calendar-cell]]:rounded-md [&_[data-slot=calendar-cell]]:text-sm hover:[&_[data-slot=calendar-cell]]:bg-zinc-100 [&_[data-slot=calendar-cell][data-selected]]:bg-zinc-900 [&_[data-slot=calendar-cell][data-selected]]:text-white [&_[data-slot=calendar-cell][data-outside-month]]:text-zinc-400 [&_[data-slot=calendar-cell][data-today]]:font-semibold [&_[data-slot=calendar-cell][disabled]]:opacity-30" />
+            </DatePicker>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <DatePicker Id="demo-locked-date" DefaultValue="@initialDate" Disabled="@true" class="space-y-1.5">
+                <DatePickerLabel class="block text-sm font-medium text-zinc-400">Locked date</DatePickerLabel>
+                <DatePickerTrigger class="rounded-lg border border-zinc-200 bg-zinc-100 px-3.5 py-1.5 text-sm font-medium text-zinc-400">
+                    <DatePickerValue>Pick a date</DatePickerValue>
+                </DatePickerTrigger>
+                <DatePickerContent aria-label="Choose date" class="rounded-xl border border-zinc-200 bg-white p-3 shadow-xl" />
+            </DatePicker>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<DateValue?> picked = new(new DateValue(2024, 1, 15));
+    private readonly Signal<string> pickedStatus = new("none yet");
+    private readonly Signal<bool> pickerOpen = new(false);
+    private readonly Signal<string> openStatus = new("none yet");
+    private readonly DateValue? initialDate = new DateValue(2024, 1, 15);
+    private readonly DateValue? minDate = new DateValue(2024, 1, 1);
+    private readonly DateValue? maxDate = new DateValue(2024, 12, 31);
+
+    private void ApplyPicked(DateValue? value)
+    {
+        picked.Value = value;
+        pickedStatus.Value = value.HasValue ? value.Value.ToString() : "cleared or incomplete";
+    }
+
+    private void ApplyOpen(bool open) =>
+        openStatus.Value = open ? "opened by the user" : "closed by the user";
+}

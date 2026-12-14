@@ -1,0 +1,91 @@
+@using System
+@using NetWasm.UI.BareComponents
+
+<section class="bc-toast-demo">
+    <ToastProvider>
+        <div class="bc-toast-demo-block">
+            <h3 class="bc-toast-demo-heading">Show some toasts</h3>
+            <p class="bc-toast-demo-note"><code>ToastProvider.Show(options)</code> adds a toast to the provider queue; it auto-dismisses after its duration. Hovering it or moving focus into it pauses the timer, and leaving restarts the full duration. Only the newest 3 stay open — showing more begins closing the oldest. Press <code>F6</code> to move focus to the toast region (its accessible name is “Notifications (F6)”), tab to a toast's buttons, or press Escape inside a toast to dismiss it. Drag a toast right, past 50px, to swipe it away: the gesture publishes <code>--nwui-toast-swipe-x/y</code> for the CSS to follow the pointer. <code>Promise</code> shows a pending toast and updates that same toast when the fake save settles, and <code>Update(id, options)</code> replaces any toast's content in place.</p>
+            <div class="bc-toast-demo-row">
+                <button type="button" class="bc-toast-demo-button-primary" @onclick="ShowSaved">Saved</button>
+                <button type="button" class="bc-toast-demo-button" @onclick="ShowUndo">Saved, with Undo</button>
+                <button type="button" class="bc-toast-demo-button" @onclick="ShowSticky">Sticky (no timer)</button>
+                <button type="button" class="bc-toast-demo-button" @onclick="ShowUrgent">Urgent (assertive)</button>
+                <button type="button" class="bc-toast-demo-button" @onclick="ShowPromiseOk">Promise (saves)</button>
+                <button type="button" class="bc-toast-demo-button" @onclick="ShowPromiseFail">Promise (fails)</button>
+                <button type="button" class="bc-toast-demo-button" @onclick="ShowUpdatable">Show an updatable toast</button>
+                <button type="button" class="bc-toast-demo-button" @onclick="FinishUpdatable">Finish it with Update</button>
+            </div>
+            <p class="bc-toast-demo-note">Toasts appear at the bottom right. Last action: @status</p>
+        </div>
+        <ToastRegion class="bc-toast-region">
+            <ToastList class="bc-toast-list" />
+        </ToastRegion>
+    </ToastProvider>
+</section>
+
+@code {
+    private readonly Signal<string> status = new("none yet");
+    private readonly Signal<string?> updatableId = new(null);
+
+    private void ShowSaved() =>
+        ToastProvider.Show(new ToastOptions { Title = "Saved", Description = "Your changes were saved.", Duration = 4000 });
+
+    private void ShowUndo()
+    {
+        status.Value = "none yet";
+        ToastProvider.Show(new ToastOptions
+        {
+            Title = "Message deleted",
+            Description = "The conversation was moved to trash.",
+            ActionLabel = "Undo",
+            Action = () => status.Value = "Undo was clicked",
+            Duration = 6000,
+        });
+    }
+
+    private void ShowSticky() =>
+        ToastProvider.Show(new ToastOptions { Title = "Still here", Description = "A persistent toast: no timer, dismiss it with the close button or Escape.", Duration = 0 });
+
+    private void ShowUrgent() =>
+        ToastProvider.Show(new ToastOptions { Title = "Upload failed", Description = "Your connection dropped while saving. Please retry.", Politeness = LivePoliteness.Assertive, Duration = 8000 });
+
+    private void ShowPromiseOk() => ShowPromise(fail: false);
+
+    private void ShowPromiseFail() => ShowPromise(fail: true);
+
+    // The promise toast: a persistent loading toast that Promise updates in place (same id)
+    // to the success or error options when the fake save settles, with the new duration.
+    private void ShowPromise(bool fail) =>
+        ToastProvider.Promise(SaveAsync(fail),
+            new ToastOptions { Title = "Working", Description = "Saving your changes...", Duration = 0 },
+            data => new ToastOptions { Title = "Saved", Description = data, Duration = 4000 },
+            ex => new ToastOptions { Title = "Could not save", Description = ex.Message, Politeness = LivePoliteness.Assertive, Duration = 8000 });
+
+    private void ShowUpdatable()
+    {
+        var id = ToastProvider.Show(new ToastOptions { Title = "Uploading report...", Description = "This toast stays until Update finishes it.", Duration = 0 });
+        updatableId.Value = id;
+        status.Value = "upload started";
+    }
+
+    private void FinishUpdatable()
+    {
+        var id = updatableId.Value;
+        if (id is null)
+        {
+            status.Value = "show the updatable toast first";
+            return;
+        }
+
+        var updated = ToastProvider.Update(id, new ToastOptions { Title = "Upload complete", Description = "The same toast was updated in place.", Duration = 4000 });
+        status.Value = updated ? "toast updated in place" : "that toast is already gone";
+    }
+
+    private async Task<string> SaveAsync(bool fail)
+    {
+        await Task.Delay(1200);
+        if (fail) throw new InvalidOperationException("The server is unreachable. Your changes are still on this device.");
+        return "Your changes were saved to the server.";
+    }
+}

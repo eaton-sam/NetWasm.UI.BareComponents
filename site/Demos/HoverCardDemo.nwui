@@ -1,0 +1,38 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-hover-card-demo">
+    <div class="bc-hover-card-demo-block">
+        <h3 class="bc-hover-card-demo-heading">Preview behind a name</h3>
+        <p class="bc-hover-card-demo-note">Rest the pointer on the name below, or tab to it — focus opens at once, no delay. Moving into the card keeps it open and the link inside stays reachable; leaving both parts closes it after the close delay. The card never steals focus on hover.</p>
+        <p class="bc-hover-card-text">
+            Written by
+            <HoverCard>
+                <HoverCardTrigger class="bc-hover-card-trigger">@@sam</HoverCardTrigger>
+                <HoverCardContent Side="bottom" Align="start" SideOffset="@(6.0)" role="group" aria-label="Sam Reyes" class="bc-hover-card-content">
+                    <div class="bc-hover-card-header">
+                        <span class="bc-hover-card-avatar" aria-hidden="true">SR</span>
+                        <div class="bc-hover-card-heading">
+                            <p class="bc-hover-card-name">Sam Reyes</p>
+                            <p class="bc-hover-card-handle">@@sam · Building headless components</p>
+                        </div>
+                    </div>
+                    <p class="bc-hover-card-bio">Hover cards preview what is behind a name without navigating away. Escape or a click outside also dismisses this one.</p>
+                    <a href="/components/popover" class="bc-hover-card-link">Read the Popover docs</a>
+                </HoverCardContent>
+            </HoverCard>
+            — hover or focus the name to preview the card.
+        </p>
+    </div>
+
+    <div class="bc-hover-card-demo-block">
+        <h3 class="bc-hover-card-demo-heading">Custom delays</h3>
+        <p class="bc-hover-card-demo-note">This one waits a full second to open and lingers half a second after you leave, giving slower pointer movement time to cross into the card.</p>
+        <HoverCard OpenDelay="@(1000)" CloseDelay="@(500)">
+            <HoverCardTrigger class="bc-hover-card-trigger-button">Hover for a second</HoverCardTrigger>
+            <HoverCardContent Side="top" Align="center" SideOffset="@(8.0)" aria-label="Slow preview" class="bc-hover-card-content bc-hover-card-content-small">
+                <p class="bc-hover-card-name">Slow preview</p>
+                <p class="bc-hover-card-bio">Opened after 1000&nbsp;ms; closes 500&nbsp;ms after the pointer leaves both parts.</p>
+            </HoverCardContent>
+        </HoverCard>
+    </div>
+</section>

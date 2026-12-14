@@ -1,0 +1,28 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-segmented-control-demo">
+    <SegmentedControl @bind-Value="view" OnValueChange="@ApplyView" class="bc-segmented-control">
+        <SegmentedControlItem Value="list" class="bc-segmented-item">List</SegmentedControlItem>
+        <SegmentedControlItem Value="grid" class="bc-segmented-item">Grid</SegmentedControlItem>
+        <SegmentedControlItem Value="board" class="bc-segmented-item">Board</SegmentedControlItem>
+    </SegmentedControl>
+    <p class="bc-segmented-control-demo-note">View: @viewText. Arrow keys move focus and select.</p>
+
+    <SegmentedControl Orientation="vertical" DefaultValue="compact" class="bc-segmented-control bc-segmented-control-vertical">
+        <SegmentedControlItem Value="comfortable" class="bc-segmented-item">Comfortable</SegmentedControlItem>
+        <SegmentedControlItem Value="compact" class="bc-segmented-item">Compact</SegmentedControlItem>
+        <SegmentedControlItem Value="spacious" Disabled="@true" class="bc-segmented-item">Spacious (unavailable)</SegmentedControlItem>
+    </SegmentedControl>
+    <p class="bc-segmented-control-demo-note">A vertical control: up and down arrows move — and select — between the items.</p>
+</section>
+
+@code {
+    private readonly Signal<string?> view = new("list");
+    private readonly Signal<string> viewText = new("list");
+
+    private void ApplyView(string? value)
+    {
+        view.Value = value;
+        viewText.Value = value ?? "none";
+    }
+}

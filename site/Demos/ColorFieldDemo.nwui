@@ -1,0 +1,57 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="bc-color-field-demo">
+    <div class="bc-color-field-demo-block">
+        <h3 class="bc-color-field-demo-heading">Controlled, hex display — try invalid text</h3>
+        <p class="bc-color-field-demo-note">A text field for a <code>ColorValue</code>: typing keeps the raw text, and Enter or blur commits it — every accepted form parses (<code>#rrggbb</code>, <code>rgb(...)</code>, <code>rgba(...)</code>, <code>hsl(...)</code>) and the display normalizes into the chosen <code>Format</code>. Unparseable text stays raw and publishes <code>data-invalid</code> without changing the value; Escape reverts. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; <code>Name</code> adds a hidden input carrying the CSS string.</p>
+        <ColorField Id="bc-color-brand" @bind-Value="brand" OnValueChange="@ApplyBrand" Name="brand-color" class="bc-color-field">
+            <ColorFieldLabel class="bc-color-field-label">Brand color</ColorFieldLabel>
+            <div class="bc-color-field-row">
+                <ColorFieldInput placeholder="#FF0000" class="bc-color-field-input" />
+                <ColorSwatch Color="@brand" class="bc-color-field-swatch" />
+            </div>
+            <ColorFieldDescription class="bc-color-field-description">Type any color form and blur — or type “not-a-color” and blur: the text stays, the field turns invalid, and the value does not change. Last commit: @brandText</ColorFieldDescription>
+        </ColorField>
+    </div>
+
+    <div class="bc-color-field-demo-block">
+        <h3 class="bc-color-field-demo-heading">Rgb display format</h3>
+        <p class="bc-color-field-demo-note">Parsing always accepts every form; <code>Format</code> only picks the normalized display form a commit is rewritten into.</p>
+        <ColorField Id="bc-color-accent" DefaultValue="@accent" Format="@(ColorFormat.Rgb)" class="bc-color-field">
+            <ColorFieldLabel class="bc-color-field-label">Accent</ColorFieldLabel>
+            <ColorFieldInput class="bc-color-field-input" />
+            <ColorFieldDescription class="bc-color-field-description">Commits normalize to rgb(...), whatever was typed.</ColorFieldDescription>
+        </ColorField>
+    </div>
+
+    <div class="bc-color-field-demo-block">
+        <h3 class="bc-color-field-demo-heading">Invalid by the caller</h3>
+        <p class="bc-color-field-demo-note">The <code>Invalid</code> prop ORs with the field's own invalid-text state and publishes <code>data-invalid</code> on every part, so the error below appears exactly while the field is invalid.</p>
+        <ColorField Id="bc-color-status" DefaultValue="@accent" Invalid="@invalid" class="bc-color-field">
+            <ColorFieldLabel class="bc-color-field-label">Status color</ColorFieldLabel>
+            <ColorFieldInput class="bc-color-field-input" />
+            <div>
+                @if (invalid.Value) {
+                    <ColorFieldError class="bc-color-field-error">That shade is no longer available.</ColorFieldError>
+                }
+            </div>
+        </ColorField>
+        <button type="button" class="bc-color-field-demo-button" @onclick="ToggleInvalid">Toggle invalid</button>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue?> brand = new(new ColorValue(255, 0, 0, 1.0));
+    private readonly Signal<string> brandText = new("none yet");
+    private readonly Signal<bool> invalid = new(false);
+    private readonly ColorValue? accent = new ColorValue(51, 102, 153, 1.0);
+
+    private void ApplyBrand(ColorValue? value)
+    {
+        brand.Value = value;
+        brandText.Value = value.HasValue ? value.Value.ToCssString() : "cleared";
+    }
+
+    private void ToggleInvalid() => invalid.Value = !invalid.Value;
+}

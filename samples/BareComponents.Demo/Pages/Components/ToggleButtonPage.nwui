@@ -1,0 +1,39 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Toggle Button</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A native button that stays pressed or releases on activation, following the
+            WAI-ARIA button pattern: <code>aria-pressed</code> always says the state and
+            <code>data-pressed</code> is published while pressed (plus <code>data-disabled</code>
+            while disabled). The pressed state is an ownable triple —
+            <code>Pressed</code> / <code>DefaultPressed</code> / <code>OnPressedChange</code>.
+            Inside a <a class="underline" href="/components/toggle-group">Toggle Group</a> the
+            group owns the state instead, keyed by each button's <code>Value</code>.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+            <ToggleButton @bind-Pressed="bold" aria-label="Bold" class="w-10 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-bold hover:bg-zinc-100 data-[pressed]:border-sky-600 data-[pressed]:bg-sky-600 data-[pressed]:text-white">B</ToggleButton>
+            <p class="text-sm text-zinc-600">Bold is @if (bold.Value) { <span>pressed</span> } else { <span>not pressed</span> }.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Uncontrolled</h2>
+            <ToggleButton DefaultPressed="@true" aria-label="Italic" class="w-10 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm italic hover:bg-zinc-100 data-[pressed]:border-sky-600 data-[pressed]:bg-sky-600 data-[pressed]:text-white">I</ToggleButton>
+            <p class="text-sm text-zinc-600">No <code>Pressed</code> signal: the button keeps its own state.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <ToggleButton Disabled="@true" aria-label="Underline, unavailable" class="w-10 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm underline opacity-50">U</ToggleButton>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> bold = new(false);
+}

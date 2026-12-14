@@ -1,0 +1,130 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Primitives
+
+<section class="bc-menubar-demo">
+    <div class="bc-menubar-demo-block">
+        <h3 class="bc-menubar-demo-heading">File, Edit and View</h3>
+        <p class="bc-menubar-demo-note">A persistent row of menus: only one is open at a time and one trigger at a time is in the tab order. Tab to the menubar once, then ArrowLeft/ArrowRight, Home and End move between triggers — switching the open menu while one is open, including from inside it, where focus lands on the next menu's first item. Enter, Space or ArrowDown opens the focused menu. While a menu is open, resting the pointer on another trigger for 100&nbsp;ms switches to its menu; hovering while nothing is open opens nothing. File also carries a submenu (Open recent).</p>
+        <Menubar class="bc-menubar">
+            <MenubarMenu Value="file">
+                <MenubarTrigger class="bc-menubar-trigger">File</MenubarTrigger>
+                <MenubarContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="New" OnSelect="@OnNew" class="bc-menubar-item">
+                        New
+                        <MenubarShortcut class="bc-menubar-shortcut">Ctrl+N</MenubarShortcut>
+                    </MenubarItem>
+                    <MenubarItem TextValue="Open" Disabled="@true" class="bc-menubar-item">Open (disabled)</MenubarItem>
+                    <MenubarItem TextValue="Save" OnSelect="@OnSave" class="bc-menubar-item">Save</MenubarItem>
+                    <MenubarSub>
+                        <MenubarSubTrigger TextValue="Open recent" class="bc-menubar-sub-trigger">
+                            Open recent
+                            <span aria-hidden="true" class="bc-menubar-sub-chevron">›</span>
+                        </MenubarSubTrigger>
+                        <MenubarSubContent Side="right" Align="start" class="bc-menubar-sub-content">
+                            <MenubarItem TextValue="Recent report" OnSelect="@OnRecent" class="bc-menubar-item">Recent report</MenubarItem>
+                            <MenubarItem TextValue="Recent notes" OnSelect="@OnRecent" class="bc-menubar-item">Recent notes</MenubarItem>
+                        </MenubarSubContent>
+                    </MenubarSub>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu Value="edit">
+                <MenubarTrigger class="bc-menubar-trigger">Edit</MenubarTrigger>
+                <MenubarContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="Undo" OnSelect="@OnUndo" class="bc-menubar-item">Undo</MenubarItem>
+                    <MenubarItem TextValue="Redo" OnSelect="@OnRedo" class="bc-menubar-item">Redo</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu Value="view">
+                <MenubarTrigger class="bc-menubar-trigger">View</MenubarTrigger>
+                <MenubarContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarCheckboxItem TextValue="Word wrap" @bind-Checked="wordWrap" OnCheckedChange="@ApplyWordWrap" OnSelect="@KeepOpenSelect" class="bc-menubar-checkbox-item">
+                        <MenubarItemIndicator class="bc-menubar-item-indicator">✓</MenubarItemIndicator>
+                        Word wrap
+                    </MenubarCheckboxItem>
+                    <MenubarSeparator class="bc-menubar-separator" />
+                    <MenubarRadioGroup @bind-Value="zoom" OnValueChange="@ApplyZoom" aria-label="Zoom" class="bc-menubar-radio-group">
+                        <MenubarRadioItem Value="100" TextValue="100 percent" class="bc-menubar-radio-item">
+                            <MenubarItemIndicator class="bc-menubar-item-indicator">✓</MenubarItemIndicator>
+                            100%
+                        </MenubarRadioItem>
+                        <MenubarRadioItem Value="200" TextValue="200 percent" class="bc-menubar-radio-item">
+                            <MenubarItemIndicator class="bc-menubar-item-indicator">✓</MenubarItemIndicator>
+                            200%
+                        </MenubarRadioItem>
+                    </MenubarRadioGroup>
+                </MenubarContent>
+            </MenubarMenu>
+        </Menubar>
+        <p class="bc-menubar-demo-note">Last action: @status</p>
+    </div>
+
+    <div class="bc-menubar-demo-block">
+        <h3 class="bc-menubar-demo-heading">Controlled open value</h3>
+        <p class="bc-menubar-demo-note">Each menu has a <code>Value</code>; the root's <code>@("@bind-Value")</code> names the open one and <code>OnValueChange</code> writes it back. The page buttons write the signal directly — the menus switch silently, with no <code>OnValueChange</code> — while clicking, hovering or arrowing reports the new value through the callback.</p>
+        <Menubar @bind-Value="controlledValue" OnValueChange="@ApplyControlledValue" class="bc-menubar">
+            <MenubarMenu Value="controlled-file">
+                <MenubarTrigger class="bc-menubar-trigger">File</MenubarTrigger>
+                <MenubarContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="New" OnSelect="@OnNew" class="bc-menubar-item">New</MenubarItem>
+                    <MenubarItem TextValue="Save" OnSelect="@OnSave" class="bc-menubar-item">Save</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu Value="controlled-edit">
+                <MenubarTrigger class="bc-menubar-trigger">Edit</MenubarTrigger>
+                <MenubarContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="Undo" OnSelect="@OnUndo" class="bc-menubar-item">Undo</MenubarItem>
+                    <MenubarItem TextValue="Redo" OnSelect="@OnRedo" class="bc-menubar-item">Redo</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+        </Menubar>
+        <p class="bc-menubar-demo-note">Open menu: @(controlledValue.Value ?? "none") · Last reported change: @controlledStatus</p>
+        <div class="bc-menubar-demo-row">
+            <button type="button" class="bc-menubar-demo-button" @onclick="OpenControlledEdit">Open Edit programmatically</button>
+            <button type="button" class="bc-menubar-demo-button" @onclick="CloseControlled">Close programmatically</button>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> wordWrap = new(true);
+    private readonly Signal<string> zoom = new("100");
+    private readonly Signal<string> status = new("none yet");
+    private readonly Signal<string?> controlledValue = new(null);
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void ApplyControlledValue(string? value)
+    {
+        controlledValue.Value = value;
+        controlledStatus.Value = value ?? "none";
+    }
+
+    private void OpenControlledEdit() => controlledValue.Value = "controlled-edit";
+
+    private void CloseControlled() => controlledValue.Value = null;
+
+    private void Pick(string what) => status.Value = what;
+
+    private void OnNew(MenuSelectEventArgs e) => Pick("New");
+
+    private void OnSave(MenuSelectEventArgs e) => Pick("Save");
+
+    private void OnRecent(MenuSelectEventArgs e) => Pick("Opened a recent file");
+
+    private void OnUndo(MenuSelectEventArgs e) => Pick("Undo");
+
+    private void OnRedo(MenuSelectEventArgs e) => Pick("Redo");
+
+    private void KeepOpenSelect(MenuSelectEventArgs e) => e.KeepOpen = true;
+
+    private void ApplyWordWrap(bool wrapped)
+    {
+        wordWrap.Value = wrapped;
+        Pick(wrapped ? "Word wrap on" : "Word wrap off");
+    }
+
+    private void ApplyZoom(string value)
+    {
+        zoom.Value = value;
+        Pick("Zoom " + value + "%");
+    }
+}

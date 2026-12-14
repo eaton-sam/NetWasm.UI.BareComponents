@@ -1,0 +1,69 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Color Swatch Picker</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A single-choice <code>listbox</code> of color swatches with roving tabindex: arrows move
+            focus without selecting (in the grid layout, left/right cross rows and up/down move to
+            the closest swatch in the adjacent row; in the stack layout only up/down move), Home/End
+            jump to the ends, and focus never wraps. Click, Enter or Space picks a swatch. Each item
+            publishes its color as <code>data-slot-value</code>/<code>data-color</code> and the
+            <code>--nwui-color-swatch-picker-item-color</code> custom property — this page paints the
+            items from that variable and marks the selected one with an indicator part.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Grid, controlled</h2>
+            <ColorSwatchPicker Value="@color" OnValueChange="@ApplyColor" aria-label="Presets" class="grid max-w-60 grid-cols-5 gap-2">
+                @foreach (var preset in presets) {
+                    <ColorSwatchPickerItem Color="@preset" class="relative block h-11 w-11 rounded-lg border border-zinc-300 [background:var(--nwui-color-swatch-picker-item-color)] [&[data-selected]]:ring-2 [&[data-selected]]:ring-zinc-900 [&[data-highlighted]]:ring-2 [&[data-highlighted]]:ring-sky-500 focus:outline-none">
+                        <ColorSwatchPickerItemIndicator class="absolute inset-0 grid place-items-center text-lg font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">✓</ColorSwatchPickerItemIndicator>
+                    </ColorSwatchPickerItem>
+                }
+            </ColorSwatchPicker>
+            <p class="text-sm text-zinc-600">Selected: @colorText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Stack, uncontrolled with a nested swatch</h2>
+            <ColorSwatchPicker DefaultValue="@stackDefault" Layout="stack" aria-label="Stacked presets" class="flex max-w-60 flex-col gap-1.5">
+                @foreach (var preset in presets) {
+                    <ColorSwatchPickerItem Color="@preset" class="flex items-center gap-2 rounded-lg border border-transparent px-2 py-1 text-sm [&[data-selected]]:border-zinc-400 [&[data-highlighted]]:bg-zinc-100 focus:outline-none">
+                        <ColorSwatch class="block h-6 w-6 shrink-0 rounded border border-zinc-300 [background:var(--nwui-color)]" />
+                        <span>@(preset.ToCssString())</span>
+                    </ColorSwatchPickerItem>
+                }
+            </ColorSwatchPicker>
+            <p class="text-xs text-zinc-500">In the stack layout the nested swatch inherits each item's color, and only the up/down arrows move.</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<string> colorText = new("rgb(51, 102, 153)");
+    private readonly ColorValue stackDefault = new ColorValue(255, 0, 0, 1.0);
+    private readonly ColorValue[] presets =
+    {
+        new ColorValue(239, 68, 68, 1.0),
+        new ColorValue(249, 115, 22, 1.0),
+        new ColorValue(234, 179, 8, 1.0),
+        new ColorValue(34, 197, 94, 1.0),
+        new ColorValue(6, 182, 212, 1.0),
+        new ColorValue(59, 130, 246, 1.0),
+        new ColorValue(139, 92, 246, 1.0),
+        new ColorValue(236, 72, 153, 1.0),
+        new ColorValue(120, 113, 108, 1.0),
+        new ColorValue(0, 0, 0, 1.0),
+    };
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

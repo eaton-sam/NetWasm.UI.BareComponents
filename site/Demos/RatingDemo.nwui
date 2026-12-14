@@ -1,0 +1,55 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-rating-demo">
+    <Rating @bind-Value="score" OnValueChange="@ApplyScore" Name="satisfaction" class="bc-rating">
+        <template slot="Item" context="itemValue"><span class="bc-rating-star">★</span></template>
+    </Rating>
+    <p class="bc-rating-demo-note">Score: @scoreText. Hover previews a rating; clicking sets it.</p>
+
+    <Rating DefaultValue="@(2.5)" Step="@(0.5)" Name="quality" class="bc-rating" />
+    <p class="bc-rating-demo-note">Half steps: arrow keys step by 0.5, Home selects 0.5 and End selects 5.</p>
+
+    <div class="bc-rating-demo-row">
+        <Rating DefaultValue="@(4)" ReadOnly="@true" class="bc-rating" />
+        <p class="bc-rating-demo-note">Read-only: shown, but not editable.</p>
+    </div>
+
+    <div class="bc-rating-demo-row">
+        <Rating DefaultValue="@(2)" Disabled="@true" class="bc-rating" />
+        <p class="bc-rating-demo-note">Disabled.</p>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<double> score = new(3);
+    private readonly Signal<string> scoreText = new("3");
+
+    private void ApplyScore(double value)
+    {
+        score.Value = value;
+        scoreText.Value = FormatRating(value);
+    }
+
+    private static string FormatRating(double value)
+    {
+        var whole = (int)value;
+        return value - whole == 0 ? FormatInt(whole) : FormatInt(whole) + ".5";
+    }
+
+    // Ratings here are 0 to 5 in half steps, so an ASCII digit loop over the
+    // integer part is enough — no culture tables.
+    private static string FormatInt(int value)
+    {
+        if (value == 0) return "0";
+        var digits = new char[2];
+        var at = digits.Length;
+        var remaining = value;
+        while (remaining > 0)
+        {
+            digits[--at] = (char)('0' + remaining % 10);
+            remaining /= 10;
+        }
+
+        return new string(digits, at, digits.Length - at);
+    }
+}

@@ -1,0 +1,55 @@
+/* Example styles for the Alert family: variants are consumer classes, the parts are
+   styled through their bc-alert-* classes (mirroring data-slot="alert-title" etc.). */
+
+.bc-alert {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.bc-alert-warning {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.bc-alert-success {
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.bc-alert-error {
+  border-color: #fda4af;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.bc-alert-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-alert-description {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-alert-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-alert-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-alert-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

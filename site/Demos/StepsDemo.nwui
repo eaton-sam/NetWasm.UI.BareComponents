@@ -1,0 +1,115 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-steps-demo">
+    <Steps @bind-Step="step" OnStepChange="@ApplyStep" Count="@(3)" class="bc-steps">
+        <StepsList class="bc-steps-list">
+            <StepsItem Value="@(1)" class="bc-steps-item">
+                <StepsTrigger class="bc-steps-trigger">
+                    <StepsIndicator class="bc-steps-indicator" />
+                    <span class="bc-steps-trigger-text">
+                        <StepsTitle class="bc-steps-title">Account</StepsTitle>
+                        <StepsDescription class="bc-steps-description">Name and email</StepsDescription>
+                    </span>
+                </StepsTrigger>
+                <StepsSeparator class="bc-steps-separator" />
+            </StepsItem>
+            <StepsItem Value="@(2)" class="bc-steps-item">
+                <StepsTrigger class="bc-steps-trigger">
+                    <StepsIndicator class="bc-steps-indicator" />
+                    <span class="bc-steps-trigger-text">
+                        <StepsTitle class="bc-steps-title">Profile</StepsTitle>
+                        <StepsDescription class="bc-steps-description">Details and avatar</StepsDescription>
+                    </span>
+                </StepsTrigger>
+                <StepsSeparator class="bc-steps-separator" />
+            </StepsItem>
+            <StepsItem Value="@(3)" class="bc-steps-item">
+                <StepsTrigger class="bc-steps-trigger">
+                    <StepsIndicator class="bc-steps-indicator" />
+                    <span class="bc-steps-trigger-text">
+                        <StepsTitle class="bc-steps-title">Confirm</StepsTitle>
+                        <StepsDescription class="bc-steps-description">Review and finish</StepsDescription>
+                    </span>
+                </StepsTrigger>
+            </StepsItem>
+        </StepsList>
+        <StepsContent Value="@(1)" class="bc-steps-content">
+            <p>The account form lives here. Only this panel is mounted while step 1 is current.</p>
+        </StepsContent>
+        <StepsContent Value="@(2)" class="bc-steps-content">
+            <p>The profile form lives here. Completed steps turn green along the way.</p>
+        </StepsContent>
+        <StepsContent Value="@(3)" class="bc-steps-content">
+            <p>Review everything, then finish. The next button disables at the last step.</p>
+        </StepsContent>
+        <div class="bc-steps-nav">
+            <StepsPrev class="bc-steps-prev">Back</StepsPrev>
+            <StepsNext class="bc-steps-next">Next</StepsNext>
+        </div>
+    </Steps>
+    <p class="bc-steps-demo-note">Step @stepText of 3. Click a step to jump, or use Back and Next — the arrows only move focus between the triggers.</p>
+
+    <Steps Orientation="vertical" DefaultStep="@(2)" Count="@(3)" class="bc-steps bc-steps-vertical">
+        <StepsList class="bc-steps-list">
+            <StepsItem Value="@(1)" class="bc-steps-item">
+                <StepsTrigger class="bc-steps-trigger">
+                    <StepsIndicator class="bc-steps-indicator" />
+                    <StepsTitle class="bc-steps-title">Start</StepsTitle>
+                </StepsTrigger>
+            </StepsItem>
+            <StepsItem Value="@(2)" class="bc-steps-item">
+                <StepsTrigger class="bc-steps-trigger">
+                    <StepsIndicator class="bc-steps-indicator" />
+                    <StepsTitle class="bc-steps-title">Middle</StepsTitle>
+                </StepsTrigger>
+            </StepsItem>
+            <StepsItem Value="@(3)" class="bc-steps-item">
+                <StepsTrigger class="bc-steps-trigger">
+                    <StepsIndicator class="bc-steps-indicator" />
+                    <StepsTitle class="bc-steps-title">End</StepsTitle>
+                </StepsTrigger>
+            </StepsItem>
+        </StepsList>
+        <StepsContent Value="@(1)" class="bc-steps-content">
+            <p>First panel of the vertical, uncontrolled example.</p>
+        </StepsContent>
+        <StepsContent Value="@(2)" class="bc-steps-content">
+            <p>Second panel — and the one this example starts on.</p>
+        </StepsContent>
+        <StepsContent Value="@(3)" class="bc-steps-content">
+            <p>Third panel. Up and down arrows move focus between the triggers here.</p>
+        </StepsContent>
+        <div class="bc-steps-nav">
+            <StepsPrev class="bc-steps-prev">Back</StepsPrev>
+            <StepsNext class="bc-steps-next">Next</StepsNext>
+        </div>
+    </Steps>
+</section>
+
+@code {
+    private readonly Signal<int> step = new(1);
+    private readonly Signal<string> stepText = new("1");
+
+    private void ApplyStep(int value)
+    {
+        step.Value = value;
+        stepText.Value = FormatInt(value);
+    }
+
+    private static string FormatInt(int value)
+    {
+        if (value == 0) return "0";
+        var negative = value < 0;
+        var remaining = negative ? -(long)value : value;
+        var digits = new char[11];
+        var at = digits.Length;
+        while (remaining > 0)
+        {
+            digits[--at] = (char)('0' + (int)(remaining % 10));
+            remaining /= 10;
+        }
+
+        if (negative) digits[--at] = '-';
+        return new string(digits, at, digits.Length - at);
+    }
+}

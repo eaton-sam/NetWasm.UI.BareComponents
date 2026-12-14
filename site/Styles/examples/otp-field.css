@@ -1,0 +1,85 @@
+/* Example styles for the OTPField family. OtpFieldInput renders every slot itself
+   (each slot is data-slot="otp-field-input" with data-index), so the caller's class
+   lands on the wrapper and the slots are styled by descendant selector. Every slot
+   publishes data-disabled / data-required / data-invalid / data-readonly. */
+
+.bc-otp-field {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 28rem;
+}
+
+.bc-otp-field-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.bc-otp-field-label[data-disabled] {
+  color: #a1a1aa;
+}
+
+.bc-otp-field-inputs {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.bc-otp-field-inputs [data-slot="otp-field-input"] {
+  width: 2.75rem;
+  height: 3rem;
+  box-sizing: border-box;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.25rem;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+.bc-otp-field-inputs [data-slot="otp-field-input"]:focus {
+  border-color: #0284c7;
+  outline: 2px solid rgb(2 132 199 / 0.35);
+  outline-offset: 1px;
+}
+
+.bc-otp-field-inputs [data-slot="otp-field-input"][data-invalid] {
+  border-color: #f43f5e;
+}
+
+.bc-otp-field-inputs [data-slot="otp-field-input"][data-disabled] {
+  background: #f4f4f5;
+  color: #a1a1aa;
+}
+
+.bc-otp-field-inputs [data-slot="otp-field-input"][data-readonly] {
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.bc-otp-field-description {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: #71717a;
+}
+
+.bc-otp-field-demo {
+  display: grid;
+  gap: 1rem;
+}
+
+.bc-otp-field-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-otp-field-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

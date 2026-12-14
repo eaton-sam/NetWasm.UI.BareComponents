@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode-go/subq-savant-1.4-free",
+  "default_agent": "orchestrator",
+  "references": {
+    "netwasm-ui": {
+      "repository": "matengo/NetWasm.UI",
+      "branch": "main",
+      "description": "NetWasm.UI framework source and docs. Use for component/template/reactivity/testing APIs and for the official netwasm-ui agent skill."
+    },
+    "netwasm": {
+      "repository": "zion-sati/NetWasm",
+      "branch": "main",
+      "description": "NetWasm compiler, runtime and SDK docs. Use for project kinds, JS interop, deployment, size budgets, garbage collectors and package compatibility."
+    },
+    "kobalte": {
+      "repository": "kobaltedev/kobalte",
+      "branch": "main",
+      "description": "Kobalte upstream: unstyled, accessible SolidJS components. Use as the logic and API reference this library mirrors."
+    }
+  },
+  "watcher": {
+    "ignore": ["**/bin/**", "**/obj/**", "**/node_modules/**", "artifacts/**"]
+  }
+}

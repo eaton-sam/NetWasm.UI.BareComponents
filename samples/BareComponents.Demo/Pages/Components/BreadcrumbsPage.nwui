@@ -1,0 +1,51 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Breadcrumbs</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A <code>nav</code> trail showing hierarchy. The current page link gets
+            <code>aria-current="page"</code> and is treated as disabled; separators are
+            <code>aria-hidden</code> decoration, defaulting to <code>/</code>.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Default separator</h2>
+        <Breadcrumbs>
+            <BreadcrumbsList class="flex flex-wrap items-center gap-2 text-sm">
+                <BreadcrumbsItem class="flex items-center gap-2">
+                    <BreadcrumbsLink Href="/" class="text-sky-700 hover:underline">Home</BreadcrumbsLink>
+                    <BreadcrumbsSeparator class="text-zinc-400" />
+                </BreadcrumbsItem>
+                <BreadcrumbsItem class="flex items-center gap-2">
+                    <BreadcrumbsLink Href="/components/button" class="text-sky-700 hover:underline">Components</BreadcrumbsLink>
+                    <BreadcrumbsSeparator class="text-zinc-400" />
+                </BreadcrumbsItem>
+                <BreadcrumbsItem>
+                    <BreadcrumbsLink Current="@true" class="font-medium text-zinc-900">Breadcrumbs</BreadcrumbsLink>
+                </BreadcrumbsItem>
+            </BreadcrumbsList>
+        </Breadcrumbs>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Custom separator and a disabled link</h2>
+        <Breadcrumbs>
+            <template slot="Separator"><span>›</span></template>
+            <BreadcrumbsList class="flex flex-wrap items-center gap-2 text-sm">
+                <BreadcrumbsItem class="flex items-center gap-2">
+                    <BreadcrumbsLink Href="/" class="text-sky-700 hover:underline">Docs</BreadcrumbsLink>
+                    <BreadcrumbsSeparator class="text-zinc-400" />
+                </BreadcrumbsItem>
+                <BreadcrumbsItem class="flex items-center gap-2">
+                    <BreadcrumbsLink Disabled="@true" class="text-zinc-400">Archive</BreadcrumbsLink>
+                    <BreadcrumbsSeparator class="text-zinc-400" />
+                </BreadcrumbsItem>
+                <BreadcrumbsItem>
+                    <BreadcrumbsLink Current="@true" class="font-medium text-zinc-900">Breadcrumbs</BreadcrumbsLink>
+                </BreadcrumbsItem>
+            </BreadcrumbsList>
+        </Breadcrumbs>
+    </div>
+</section>

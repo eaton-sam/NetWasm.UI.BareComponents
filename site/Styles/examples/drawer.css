@@ -1,0 +1,237 @@
+/* Example styles for the Drawer family. The content is a native <dialog>
+   shown with showModal(), so ::backdrop is the overlay and the browser hides
+   it while closed (no display is set here). Placement is only a styling hook:
+   the content publishes data-placement, and each placement below resets the
+   OPPOSITE inset of the UA's built-in centering (all four insets 0, fit-content
+   size, max size just under 100%) to auto and gives the sheet an explicit size
+   along that inset axis — without that, a right sheet sticks to the left edge
+   and a bottom sheet to the top. The swipe offset the library publishes as
+   --nwui-drawer-swipe (with data-swiping/data-swipe) becomes the transform. */
+
+.bc-drawer-demo {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.bc-drawer-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-drawer-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-drawer-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-drawer-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-drawer-trigger {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #18181b;
+  border-radius: 0.5rem;
+  background: #18181b;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-drawer-trigger:hover {
+  background: #27272a;
+}
+
+.bc-drawer-trigger:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-drawer-trigger[data-state="open"] {
+  border-color: #0284c7;
+}
+
+.bc-drawer-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-drawer-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-drawer-demo-button:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-drawer-content {
+  position: fixed;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  color: #18181b;
+  /* Let a touch drag reach the swipe instead of scrolling the page. */
+  touch-action: none;
+  overflow: auto;
+  transition: transform 0.2s ease;
+}
+
+.bc-drawer-content::backdrop {
+  background: rgb(9 9 11 / 0.5);
+}
+
+/* While following the pointer the sheet tracks it 1:1, with no transition. */
+.bc-drawer-content[data-swiping] {
+  transition: none;
+}
+
+.bc-drawer-content[data-placement="right"] {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: auto;
+  width: min(20rem, 85vw);
+  max-width: 85vw;
+  height: 100%;
+  max-height: 100%;
+  border-top: 0;
+  border-bottom: 0;
+  border-right: 0;
+  box-shadow: -10px 0 15px -3px rgb(0 0 0 / 0.1);
+  transform: translateX(var(--nwui-drawer-swipe, 0px));
+}
+
+.bc-drawer-content[data-placement="left"] {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: auto;
+  width: min(20rem, 85vw);
+  max-width: 85vw;
+  height: 100%;
+  max-height: 100%;
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  box-shadow: 10px 0 15px -3px rgb(0 0 0 / 0.1);
+  transform: translateX(calc(var(--nwui-drawer-swipe, 0px) * -1));
+}
+
+.bc-drawer-content[data-placement="top"] {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: auto;
+  width: 100%;
+  max-width: 100%;
+  height: min(16rem, 50vh);
+  max-height: 50vh;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  transform: translateY(calc(var(--nwui-drawer-swipe, 0px) * -1));
+}
+
+.bc-drawer-content[data-placement="bottom"] {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  width: 100%;
+  max-width: 100%;
+  height: min(20rem, 70vh);
+  max-height: 70vh;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  box-shadow: 0 -10px 15px -3px rgb(0 0 0 / 0.1);
+  transform: translateY(var(--nwui-drawer-swipe, 0px));
+}
+
+.bc-drawer-body {
+  display: grid;
+  gap: 1rem;
+}
+
+.bc-drawer-handle {
+  width: 3rem;
+  height: 0.375rem;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: #d4d4d8;
+}
+
+.bc-drawer-heading {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bc-drawer-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.bc-drawer-description {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.bc-drawer-button-secondary {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-drawer-button-secondary:hover {
+  background: #f4f4f5;
+}
+
+.bc-drawer-button-secondary:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}

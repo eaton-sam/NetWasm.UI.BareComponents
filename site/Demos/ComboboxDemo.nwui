@@ -1,0 +1,94 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-combobox-demo">
+    <Combobox Query="@query" @bind-Value="language" OnValueChange="@ApplyLanguage" Name="language" class="bc-combobox">
+        <ComboboxLabel class="bc-combobox-label">Language</ComboboxLabel>
+        <ComboboxInput placeholder="Search languages" class="bc-combobox-input" />
+        <ComboboxContent SideOffset="@(4.0)" class="bc-combobox-content">
+            @foreach (var lang in matching.Value) {
+                <ComboboxItem @key="(query.Value, lang.Value)" Value="@lang.Value" TextValue="@lang.Text" Disabled="@lang.Disabled" class="bc-combobox-item">@lang.Text</ComboboxItem>
+            }
+            <ComboboxEmpty class="bc-combobox-empty">No language matches your search</ComboboxEmpty>
+        </ComboboxContent>
+    </Combobox>
+    <p class="bc-combobox-demo-note">Value: @languageText. Type to filter — this demo renders only the options matching the query. Arrow keys move, Enter picks, and F# is disabled.</p>
+</section>
+
+@code {
+    private sealed record Lang(string Value, string Text, bool Disabled = false);
+
+    private static readonly Lang[] Languages =
+    [
+        new("cs", "C#"),
+        new("fs", "F#", Disabled: true),
+        new("go", "Go"),
+        new("rs", "Rust"),
+        new("ts", "TypeScript"),
+    ];
+
+    private readonly Signal<string> query = new("");
+    private readonly Signal<string?> language = new(null);
+    private readonly Signal<string> languageText = new("(none)");
+
+    private Computed<IReadOnlyList<Lang>> matching = null!;
+
+    partial void OnInit() =>
+        matching = new Computed<IReadOnlyList<Lang>>(() => MatchingLanguages(query.Value));
+
+    private void ApplyLanguage(string value)
+    {
+        language.Value = value.Length == 0 ? null : value;
+        languageText.Value = value.Length == 0 ? "(none)" : TextOf(value);
+    }
+
+    private static string TextOf(string value)
+    {
+        foreach (var lang in Languages)
+        {
+            if (lang.Value == value)
+            {
+                return lang.Text;
+            }
+        }
+
+        return value;
+    }
+
+    private static List<Lang> MatchingLanguages(string text)
+    {
+        var result = new List<Lang>();
+        foreach (var lang in Languages)
+        {
+            if (ContainsIgnoringCase(lang.Text, text))
+            {
+                result.Add(lang);
+            }
+        }
+
+        return result;
+    }
+
+    // ASCII case folding: OrdinalIgnoreCase and ToLowerInvariant would pull the Unicode
+    // tables into the Wasm, so fold 'A'-'Z' by hand (a plain contains, no substring search
+    // beyond that).
+    private static bool ContainsIgnoringCase(string text, string query)
+    {
+        for (var start = 0; start + query.Length <= text.Length; start++)
+        {
+            var i = 0;
+            while (i < query.Length && Fold(text[start + i]) == Fold(query[i]))
+            {
+                i++;
+            }
+
+            if (i == query.Length)
+            {
+                return true;
+            }
+        }
+
+        return query.Length == 0;
+    }
+
+    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
+}

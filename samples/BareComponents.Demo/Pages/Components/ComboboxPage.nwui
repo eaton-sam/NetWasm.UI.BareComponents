@@ -1,0 +1,120 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Combobox</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            An editable combobox with list autocomplete modeled on Kobalte's combobox and built
+            on the <code>NwUi.Primitives</code> combobox: focus stays in the input while the
+            highlighted option is its <code>aria-activedescendant</code>; the arrows move,
+            Enter picks, Escape closes the list (and a second Escape clears input and value).
+            <strong>The caller filters</strong>: <code>Query</code> is the input's text and
+            this page renders only the languages matching it — keyed by the query, so each new
+            query builds them in order — with a plain ASCII case-insensitive match (folding
+            <code>A</code>–<code>Z</code> by hand, no culture tables). The value is an
+            ownable triple — <code>Value</code> / <code>DefaultValue</code> /
+            <code>OnValueChange</code>.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Caller-filtered, controlled</h2>
+            <Combobox Query="@query" @bind-Value="language" Name="language" class="block">
+                <ComboboxLabel class="text-sm font-medium text-zinc-900">Language</ComboboxLabel>
+                <ComboboxInput placeholder="Search languages" class="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm text-zinc-900 disabled:opacity-40" />
+                <ComboboxContent SideOffset="@(4.0)" class="rounded-xl bg-white p-1 text-zinc-900 shadow-xl">
+                    @foreach (var lang in matching.Value) {
+                        <ComboboxItem @key="(query.Value, lang.Value)" Value="@lang.Value" TextValue="@lang.Text" Disabled="@lang.Disabled" class="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=checked]:font-semibold aria-[disabled=true]:opacity-40">@lang.Text</ComboboxItem>
+                    }
+                    <ComboboxEmpty class="px-3 py-1.5 text-sm text-zinc-500">No language matches</ComboboxEmpty>
+                </ComboboxContent>
+            </Combobox>
+            <p class="text-sm text-zinc-600">Value: @(language.Value ?? "(none)")</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Custom values allowed</h2>
+            <p class="text-sm text-zinc-600">
+                With <code>AllowCustomValue</code>, text that matches no option becomes the
+                value itself when the input loses focus or on Enter.
+            </p>
+            <Combobox Query="@customQuery" @bind-Value="customLanguage" AllowCustomValue="@true" class="block">
+                <ComboboxLabel class="text-sm font-medium text-zinc-900">Favourite language</ComboboxLabel>
+                <ComboboxInput placeholder="Type a language, known or invented" class="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm text-zinc-900 disabled:opacity-40" />
+                <ComboboxContent SideOffset="@(4.0)" class="rounded-xl bg-white p-1 text-zinc-900 shadow-xl">
+                    @foreach (var lang in customMatching.Value) {
+                        <ComboboxItem @key="(customQuery.Value, lang.Value)" Value="@lang.Value" TextValue="@lang.Text" Disabled="@lang.Disabled" class="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=checked]:font-semibold aria-[disabled=true]:opacity-40">@lang.Text</ComboboxItem>
+                    }
+                    <ComboboxEmpty class="px-3 py-1.5 text-sm text-zinc-500">Press Enter to use the typed text</ComboboxEmpty>
+                </ComboboxContent>
+            </Combobox>
+            <p class="text-sm text-zinc-600">Value: @(customLanguage.Value ?? "(none)")</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    public sealed record Lang(string Value, string Text, bool Disabled = false);
+
+    private static readonly Lang[] Languages =
+    [
+        new("cs", "C#"),
+        new("fs", "F#", Disabled: true),
+        new("go", "Go"),
+        new("rs", "Rust"),
+        new("ts", "TypeScript"),
+    ];
+
+    private readonly Signal<string> query = new("");
+    private readonly Signal<string?> language = new(null);
+    private readonly Signal<string> customQuery = new("");
+    private readonly Signal<string?> customLanguage = new(null);
+
+    private Computed<IReadOnlyList<Lang>> matching = null!;
+    private Computed<IReadOnlyList<Lang>> customMatching = null!;
+
+    partial void OnInit()
+    {
+        matching = new Computed<IReadOnlyList<Lang>>(() => MatchingLanguages(query.Value));
+        customMatching = new Computed<IReadOnlyList<Lang>>(() => MatchingLanguages(customQuery.Value));
+    }
+
+    private static List<Lang> MatchingLanguages(string text)
+    {
+        var result = new List<Lang>();
+        foreach (var lang in Languages)
+        {
+            if (ContainsIgnoringCase(lang.Text, text))
+            {
+                result.Add(lang);
+            }
+        }
+
+        return result;
+    }
+
+    // ASCII case folding: OrdinalIgnoreCase and ToLowerInvariant would pull the Unicode
+    // tables into the Wasm, so fold 'A'-'Z' by hand (a plain contains, no substring search
+    // beyond that).
+    private static bool ContainsIgnoringCase(string text, string query)
+    {
+        for (var start = 0; start + query.Length <= text.Length; start++)
+        {
+            var i = 0;
+            while (i < query.Length && Fold(text[start + i]) == Fold(query[i]))
+            {
+                i++;
+            }
+
+            if (i == query.Length)
+            {
+                return true;
+            }
+        }
+
+        return query.Length == 0;
+    }
+
+    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
+}

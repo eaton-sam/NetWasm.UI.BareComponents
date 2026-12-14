@@ -1,0 +1,116 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="bc-color-picker-demo">
+    <div class="bc-color-picker-demo-block">
+        <h3 class="bc-color-picker-demo-heading">Area, sliders, fields and presets in one popover</h3>
+        <p class="bc-color-picker-demo-note">A trigger button opening a popover panel that composes the color widgets — area, sliders, hex and channel fields, and a swatch picker — around one shared color: edit any of them and the others follow. Widgets placed inside the picker with no value of their own bind to the picker's color. The page owns the value with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>; the root publishes the current color as <code>data-color</code> and <code>--nwui-color-picker-value</code>, Escape and an outside click dismiss the panel, and <code>Name</code> adds a hidden input carrying the CSS string. Current: @colorText</p>
+        <ColorPicker @bind-Value="color" OnValueChange="@ApplyColor" Name="fill" class="bc-color-picker">
+            <ColorPickerTrigger class="bc-color-picker-trigger">
+                <ColorPickerValueSwatch Checkerboard="@true" class="bc-color-picker-value-swatch" />
+                <ColorPickerValueText class="bc-color-picker-value-text" />
+            </ColorPickerTrigger>
+            <ColorPickerContent Side="bottom" Align="start" SideOffset="@(8.0)" aria-label="Color picker" class="bc-color-picker-content">
+                <ColorArea class="bc-color-area">
+                    <ColorAreaLabel class="bc-color-area-label">Color</ColorAreaLabel>
+                    <ColorAreaBackground class="bc-color-area-background">
+                        <ColorAreaThumb class="bc-color-area-thumb" />
+                    </ColorAreaBackground>
+                </ColorArea>
+
+                <ColorSlider Channel="@(ColorChannel.Hue)" class="bc-color-slider">
+                    <div class="bc-color-slider-label-row">
+                        <ColorSliderLabel class="bc-color-slider-label">Hue</ColorSliderLabel>
+                        <ColorSliderValueLabel class="bc-color-slider-value-label" />
+                    </div>
+                    <ColorSliderTrack class="bc-color-slider-track">
+                        <ColorSliderThumb class="bc-color-slider-thumb" />
+                    </ColorSliderTrack>
+                </ColorSlider>
+
+                <ColorSlider Channel="@(ColorChannel.Alpha)" class="bc-color-slider">
+                    <div class="bc-color-slider-label-row">
+                        <ColorSliderLabel class="bc-color-slider-label">Alpha</ColorSliderLabel>
+                        <ColorSliderValueLabel class="bc-color-slider-value-label" />
+                    </div>
+                    <ColorSliderTrack class="bc-color-slider-track">
+                        <ColorSliderThumb class="bc-color-slider-thumb" />
+                    </ColorSliderTrack>
+                </ColorSlider>
+
+                <ColorField class="bc-color-field">
+                    <ColorFieldLabel class="bc-color-field-label">Hex</ColorFieldLabel>
+                    <ColorFieldInput placeholder="#336699" class="bc-color-field-input" />
+                </ColorField>
+
+                <div class="bc-color-picker-channel-row">
+                    <ColorChannelField Channel="@(ColorChannel.Hue)" class="bc-color-channel-field">
+                        <ColorChannelFieldLabel class="bc-color-channel-field-label">Hue</ColorChannelFieldLabel>
+                        <ColorChannelFieldInput class="bc-color-channel-field-input" />
+                    </ColorChannelField>
+                    <ColorChannelField Channel="@(ColorChannel.Saturation)" class="bc-color-channel-field">
+                        <ColorChannelFieldLabel class="bc-color-channel-field-label">Saturation</ColorChannelFieldLabel>
+                        <ColorChannelFieldInput class="bc-color-channel-field-input" />
+                    </ColorChannelField>
+                    <ColorChannelField Channel="@(ColorChannel.Lightness)" class="bc-color-channel-field">
+                        <ColorChannelFieldLabel class="bc-color-channel-field-label">Lightness</ColorChannelFieldLabel>
+                        <ColorChannelFieldInput class="bc-color-channel-field-input" />
+                    </ColorChannelField>
+                </div>
+
+                <ColorSwatchPicker aria-label="Presets" class="bc-color-swatch-picker">
+                    @foreach (var preset in presets) {
+                        <ColorSwatchPickerItem Color="@preset" class="bc-color-swatch-picker-item">
+                            <ColorSwatchPickerItemIndicator class="bc-color-swatch-picker-item-indicator">✓</ColorSwatchPickerItemIndicator>
+                        </ColorSwatchPickerItem>
+                    }
+                </ColorSwatchPicker>
+            </ColorPickerContent>
+        </ColorPicker>
+    </div>
+
+    <div class="bc-color-picker-demo-block">
+        <h3 class="bc-color-picker-demo-heading">Presets only, closes on pick</h3>
+        <p class="bc-color-picker-demo-note">With <code>CloseOnSelect</code>, picking a preset closes the panel and returns focus to the trigger. This picker is uncontrolled, starting from its <code>DefaultValue</code>.</p>
+        <ColorPicker DefaultValue="@presetDefault" CloseOnSelect="@true" class="bc-color-picker">
+            <ColorPickerTrigger class="bc-color-picker-trigger">
+                <ColorPickerValueSwatch class="bc-color-picker-value-swatch" />
+                <ColorPickerValueText class="bc-color-picker-value-text" />
+            </ColorPickerTrigger>
+            <ColorPickerContent Side="bottom" Align="start" SideOffset="@(8.0)" aria-label="Preset colors" class="bc-color-picker-content">
+                <ColorSwatchPicker aria-label="Presets" class="bc-color-swatch-picker">
+                    @foreach (var preset in presets) {
+                        <ColorSwatchPickerItem Color="@preset" class="bc-color-swatch-picker-item">
+                            <ColorSwatchPickerItemIndicator class="bc-color-swatch-picker-item-indicator">✓</ColorSwatchPickerItemIndicator>
+                        </ColorSwatchPickerItem>
+                    }
+                </ColorSwatchPicker>
+            </ColorPickerContent>
+        </ColorPicker>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<string> colorText = new("rgb(51, 102, 153)");
+    private readonly ColorValue presetDefault = new ColorValue(59, 130, 246, 1.0);
+    private readonly ColorValue[] presets =
+    {
+        new ColorValue(239, 68, 68, 1.0),
+        new ColorValue(249, 115, 22, 1.0),
+        new ColorValue(234, 179, 8, 1.0),
+        new ColorValue(34, 197, 94, 1.0),
+        new ColorValue(6, 182, 212, 1.0),
+        new ColorValue(59, 130, 246, 1.0),
+        new ColorValue(139, 92, 246, 1.0),
+        new ColorValue(236, 72, 153, 1.0),
+        new ColorValue(120, 113, 108, 1.0),
+        new ColorValue(0, 0, 0, 1.0),
+    };
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

@@ -1,0 +1,47 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-breadcrumbs-demo">
+    <Breadcrumbs>
+        <BreadcrumbsList class="bc-breadcrumbs-list">
+            <BreadcrumbsItem class="bc-breadcrumbs-item">
+                <BreadcrumbsLink Href="/components" class="bc-breadcrumbs-link">Components</BreadcrumbsLink>
+                <BreadcrumbsSeparator class="bc-breadcrumbs-separator" />
+            </BreadcrumbsItem>
+            <BreadcrumbsItem class="bc-breadcrumbs-item">
+                <BreadcrumbsLink Href="/components/button" class="bc-breadcrumbs-link">Button</BreadcrumbsLink>
+                <BreadcrumbsSeparator class="bc-breadcrumbs-separator" />
+            </BreadcrumbsItem>
+            <BreadcrumbsItem class="bc-breadcrumbs-item">
+                <BreadcrumbsLink Current="@true" class="bc-breadcrumbs-link bc-breadcrumbs-link-current">Breadcrumbs</BreadcrumbsLink>
+            </BreadcrumbsItem>
+        </BreadcrumbsList>
+    </Breadcrumbs>
+    <div class="bc-breadcrumbs-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => showCustom.Value = !showCustom.Value)">Toggle custom-separator trail</Button>
+        <span class="bc-breadcrumbs-demo-status">Custom trail shown: @(showCustom.Value ? "yes" : "no")</span>
+    </div>
+    @if (showCustom.Value) {
+        <Breadcrumbs>
+            <template slot="Separator"><span>›</span></template>
+            <BreadcrumbsList class="bc-breadcrumbs-list">
+                <BreadcrumbsItem class="bc-breadcrumbs-item">
+                    <BreadcrumbsLink Href="/components" class="bc-breadcrumbs-link">Docs</BreadcrumbsLink>
+                    <BreadcrumbsSeparator class="bc-breadcrumbs-separator" />
+                </BreadcrumbsItem>
+                <BreadcrumbsItem class="bc-breadcrumbs-item">
+                    <BreadcrumbsLink Disabled="@true" class="bc-breadcrumbs-link bc-breadcrumbs-link-disabled">Archive</BreadcrumbsLink>
+                    <BreadcrumbsSeparator class="bc-breadcrumbs-separator" />
+                </BreadcrumbsItem>
+                <BreadcrumbsItem class="bc-breadcrumbs-item">
+                    <BreadcrumbsLink Current="@true" class="bc-breadcrumbs-link bc-breadcrumbs-link-current">Breadcrumbs</BreadcrumbsLink>
+                </BreadcrumbsItem>
+            </BreadcrumbsList>
+        </Breadcrumbs>
+    } else {
+        <p class="bc-breadcrumbs-demo-status">The custom-separator trail is hidden.</p>
+    }
+</section>
+
+@code {
+    private readonly Signal<bool> showCustom = new(true);
+}

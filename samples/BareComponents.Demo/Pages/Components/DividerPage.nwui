@@ -1,0 +1,35 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Divider</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            The legacy separator (prefer <code>Separator</code> for new code; Kobalte keeps both).
+            It is always a <code>div role="separator"</code>, publishes <code>data-orientation</code>,
+            and can carry content such as "OR" between two lines.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Horizontal and vertical</h2>
+        <p class="text-sm text-zinc-600">Above</p>
+        <Divider class="h-px w-full bg-zinc-300" />
+        <p class="text-sm text-zinc-600">Below</p>
+        <div class="flex h-14 items-center gap-3 text-sm">
+            <span>Left</span>
+            <Divider Orientation="vertical" class="w-px self-stretch bg-zinc-300" />
+            <span>Right</span>
+        </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">With content and an inset</h2>
+        <div class="flex items-center gap-3 text-xs font-medium tracking-wide text-zinc-500">
+            <Divider class="h-px flex-1 bg-zinc-300" />
+            <Divider>OR</Divider>
+            <Divider class="h-px flex-1 bg-zinc-300" />
+        </div>
+        <p class="text-sm text-zinc-600">Inset lines publish <code>data-inset</code> for consumer CSS:</p>
+        <Divider Inset="context" class="mx-10 h-px bg-zinc-300" />
+    </div>
+</section>

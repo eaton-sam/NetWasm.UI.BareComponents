@@ -1,0 +1,38 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">FormControl</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            Shared field wiring: <code>FormControl.Id</code> is the <em>input's</em> id, so the label's
+            <code>for</code> points at it and the description/error ids derive from it
+            (<code>&lt;id&gt;-description</code>, <code>&lt;id&gt;-error</code>) — the plain input below
+            references them with <code>aria-describedby</code>. Required, invalid and disabled publish
+            <code>data-required</code>, <code>data-invalid</code> and <code>data-disabled</code> on every part.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <FormControl Id="demo-name" Required="@true" class="space-y-1.5">
+            <FormControlLabel class="block text-sm font-medium">
+                Full name
+                <template slot="RequiredIndicator"><span class="text-rose-600">*</span></template>
+            </FormControlLabel>
+            <input id="demo-name" type="text" placeholder="Ada Lovelace" required="@true" aria-describedby="demo-name-description" class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+            <FormControlDescription class="text-xs text-zinc-500">As it appears on your passport.</FormControlDescription>
+        </FormControl>
+
+        <FormControl Id="demo-email" Invalid="@true" class="space-y-1.5">
+            <FormControlLabel class="block text-sm font-medium">Email</FormControlLabel>
+            <input id="demo-email" type="email" value="ada@example" aria-invalid="true" aria-describedby="demo-email-description demo-email-error" class="block w-full rounded-lg border border-rose-400 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none" />
+            <FormControlDescription class="text-xs text-zinc-500">We never share it.</FormControlDescription>
+            <FormControlError class="text-xs font-medium text-rose-600">Enter a valid email address.</FormControlError>
+        </FormControl>
+
+        <FormControl Id="demo-company" Disabled="@true" class="space-y-1.5">
+            <FormControlLabel class="block text-sm font-medium text-zinc-400">Company</FormControlLabel>
+            <input id="demo-company" type="text" value="Analytical Engines Ltd" disabled="@true" aria-describedby="demo-company-description" class="block w-full rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-sm text-zinc-400" />
+            <FormControlDescription class="text-xs text-zinc-400">Set by your workspace admin.</FormControlDescription>
+        </FormControl>
+    </div>
+</section>

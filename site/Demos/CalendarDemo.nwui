@@ -1,0 +1,53 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Date
+
+<section class="bc-calendar-demo">
+    <div class="bc-calendar-demo-block">
+        <h3 class="bc-calendar-demo-heading">A single month, uncontrolled</h3>
+        <p class="bc-calendar-demo-note">The calendar opens on today with today selected. Arrows move by day or week, PageUp/PageDown by month (Shift for a year), Home/End to the week bounds, Enter/Space select. Last change: @basicStatus</p>
+        <Calendar DefaultValue="@initialDate" OnValueChange="@OnBasicChange" Name="date" class="bc-calendar">
+            <CalendarHeader class="bc-calendar-header">
+                <CalendarPrev class="bc-calendar-nav">Previous</CalendarPrev>
+                <CalendarTitle class="bc-calendar-title" />
+                <CalendarNext class="bc-calendar-nav">Next</CalendarNext>
+            </CalendarHeader>
+            <CalendarGrid class="bc-calendar-grid" />
+        </Calendar>
+    </div>
+
+    <div class="bc-calendar-demo-block">
+        <h3 class="bc-calendar-demo-heading">Two months, controlled, clamped to January–June 2024</h3>
+        <p class="bc-calendar-demo-note">The page owns the value signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. <code>MinValue</code>/<code>MaxValue</code> clamp the paging window and <code>IsDateDisabled</code> makes Saturdays and Sundays unavailable — disabled days render muted and the arrow keys skip them. Last change: @controlledStatus</p>
+        <Calendar @bind-Value="controlledDate" NumberOfMonths="@(2)" MinValue="@minDate" MaxValue="@maxDate" IsDateDisabled="@IsWeekend" Name="appointment-date" OnValueChange="@OnControlledChange" class="bc-calendar">
+            <CalendarHeader class="bc-calendar-header">
+                <CalendarPrev class="bc-calendar-nav">‹</CalendarPrev>
+                <CalendarTitle class="bc-calendar-title" />
+                <CalendarNext class="bc-calendar-nav">›</CalendarNext>
+            </CalendarHeader>
+            <div class="bc-calendar-months">
+                <CalendarGrid Offset="@(0)" class="bc-calendar-grid" />
+                <CalendarGrid Offset="@(1)" class="bc-calendar-grid" />
+            </div>
+        </Calendar>
+    </div>
+</section>
+
+@code {
+    private readonly DateValue? initialDate = DateValue.Today;
+    private readonly DateValue? minDate = new DateValue(2024, 1, 1);
+    private readonly DateValue? maxDate = new DateValue(2024, 6, 30);
+    private readonly Signal<DateValue?> controlledDate = new(new DateValue(2024, 1, 15));
+    private readonly Signal<string> basicStatus = new("none yet (today is selected)");
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private static bool IsWeekend(DateValue date) => date.DayOfWeek == 0 || date.DayOfWeek == 6;
+
+    private void OnBasicChange(DateValue? value) =>
+        basicStatus.Value = value.HasValue ? "changed by the user to " + value.Value.ToString() : "cleared";
+
+    private void OnControlledChange(DateValue? value)
+    {
+        controlledDate.Value = value;
+        controlledStatus.Value = value.HasValue ? "changed by the user to " + value.Value.ToString() : "cleared";
+    }
+}

@@ -1,0 +1,65 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">File Field</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A file picker with a trigger button, a drop zone and a file list with
+            human-readable sizes. The file list is an ownable triple
+            (<code>Files</code> / <code>DefaultFiles</code> / <code>OnFilesChange</code>):
+            single mode keeps the first picked file, multiple mode appends and de-duplicates
+            by name, size and date. Note: on the pinned framework version the browser event
+            carries no files yet, so picks and drops are inert until the framework ships
+            them — the prefilled list below (and clearing it) shows the working state path.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Multiple files, prefilled</h2>
+            <FileField Id="demo-files" Files="@files" OnFilesChange="@ApplyFiles" Multiple="@true" Accept=".txt,.png,.pdf" Name="attachments" class="space-y-1.5">
+                <FileFieldLabel class="block text-sm font-medium">Attachments</FileFieldLabel>
+                <FileFieldInput />
+                <div class="flex items-center gap-2">
+                    <FileFieldTrigger class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Choose files</FileFieldTrigger>
+                    <FileFieldClear class="text-sm font-medium text-rose-600 hover:text-rose-500">Clear all</FileFieldClear>
+                </div>
+                <FileFieldDropZone class="rounded-lg border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-500 data-[dragging=true]:border-sky-500 data-[dragging=true]:bg-sky-50">
+                    Drag files here, or use the button above.
+                </FileFieldDropZone>
+                <FileFieldList class="space-y-1 text-sm text-zinc-700">
+                    <template slot="Item" context="file"><span>@file.Name — @file.Size bytes</span></template>
+                </FileFieldList>
+                <FileFieldDescription class="text-xs text-zinc-500">Currently held: @fileCount</FileFieldDescription>
+            </FileField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Single file with the default item rendering</h2>
+            <FileField Id="demo-one" DefaultFiles="@oneDefault" class="space-y-1.5">
+                <FileFieldLabel class="block text-sm font-medium">Avatar</FileFieldLabel>
+                <FileFieldInput />
+                <FileFieldTrigger class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" />
+                <FileFieldList class="space-y-1 text-sm text-zinc-700" />
+            </FileField>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<System.Collections.Generic.IReadOnlyList<NetWasm.UI.BrowserFile>> files =
+        new(new NetWasm.UI.BrowserFile[]
+        {
+            new NetWasm.UI.BrowserFile("notes.txt", 2048, "text/plain"),
+            new NetWasm.UI.BrowserFile("photo.png", 1536000, "image/png"),
+        });
+    private readonly Signal<string> fileCount = new("2 files");
+    private readonly System.Collections.Generic.IReadOnlyList<NetWasm.UI.BrowserFile> oneDefault =
+        new NetWasm.UI.BrowserFile[] { new NetWasm.UI.BrowserFile("avatar.png", 48213, "image/png") };
+
+    private void ApplyFiles(System.Collections.Generic.IReadOnlyList<NetWasm.UI.BrowserFile> value)
+    {
+        files.Value = value;
+        fileCount.Value = value.Count == 1 ? "1 file" : value.Count + " files";
+    }
+}

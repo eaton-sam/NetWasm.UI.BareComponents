@@ -1,0 +1,44 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-checkbox-demo">
+    <Checkbox Id="bc-checkbox-accept" @bind-Checked="accepted" OnCheckedChange="@ApplyAccepted" Name="terms" Value="yes" class="bc-checkbox">
+        <CheckboxInput class="bc-checkbox-input" />
+        <CheckboxControl class="bc-checkbox-control">
+            <CheckboxIndicator class="bc-checkbox-indicator" />
+        </CheckboxControl>
+        <CheckboxLabel class="bc-checkbox-label">I agree to the terms</CheckboxLabel>
+    </Checkbox>
+    <p class="bc-checkbox-demo-note">Accepted: @if (accepted.Value) { <span>yes</span> } else { <span>no</span> }.</p>
+
+    <Checkbox Id="bc-checkbox-some" Indeterminate="@someIndeterminate" class="bc-checkbox">
+        <CheckboxInput class="bc-checkbox-input" />
+        <CheckboxControl class="bc-checkbox-control">
+            <CheckboxIndicator class="bc-checkbox-indicator" />
+        </CheckboxControl>
+        <CheckboxLabel class="bc-checkbox-label">Select some</CheckboxLabel>
+    </Checkbox>
+    <div class="bc-checkbox-demo-row">
+        <button type="button" class="bc-checkbox-demo-button" @onclick="ToggleIndeterminate">Toggle indeterminate</button>
+        <p class="bc-checkbox-demo-note">While indeterminate the control shows a dash instead of a check.</p>
+    </div>
+
+    <Checkbox Id="bc-checkbox-locked" DefaultChecked="@true" Disabled="@true" class="bc-checkbox">
+        <CheckboxInput class="bc-checkbox-input" />
+        <CheckboxControl class="bc-checkbox-control">
+            <CheckboxIndicator class="bc-checkbox-indicator" />
+        </CheckboxControl>
+        <div class="bc-checkbox-demo-text">
+            <CheckboxLabel class="bc-checkbox-label">Email me product updates</CheckboxLabel>
+            <CheckboxDescription class="bc-checkbox-description">Locked by your workspace admin.</CheckboxDescription>
+        </div>
+    </Checkbox>
+</section>
+
+@code {
+    private readonly Signal<bool> accepted = new(false);
+    private readonly Signal<bool> someIndeterminate = new(true);
+
+    private void ApplyAccepted(bool value) => accepted.Value = value;
+
+    private void ToggleIndeterminate() => someIndeterminate.Value = !someIndeterminate.Value;
+}

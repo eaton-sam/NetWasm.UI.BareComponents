@@ -1,0 +1,42 @@
+/* Example styles for the Separator family: state comes from data-orientation. */
+
+.bc-separator {
+  height: 1px;
+  width: 100%;
+  background: #d4d4d8;
+}
+
+.bc-separator[data-orientation="vertical"] {
+  width: 1px;
+  height: auto;
+  align-self: stretch;
+}
+
+.bc-separator-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-separator-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-separator-demo-vertical {
+  display: flex;
+  height: 4rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bc-separator-demo-text {
+  color: #52525b;
+  font-size: 0.875rem;
+}
+
+.bc-separator-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

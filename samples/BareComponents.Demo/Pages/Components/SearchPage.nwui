@@ -1,0 +1,37 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Search</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A text field with a native <code>type="search"</code> input, a clear button that only
+            appears while there is text to clear (clearing returns focus to the input), an
+            <code>OnSearch</code> callback on Enter and Escape-to-clear. (Kobalte's Search is a
+            combobox with externally handled suggestions; that belongs to the Combobox family —
+            this is the plain clearable search box.)
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Search the catalog</h2>
+            <Search Id="demo-search" @bind-Value="query" OnValueChange="@ApplyQuery" OnSearch="@ApplySearch" class="space-y-1.5">
+                <TextFieldLabel class="block text-sm font-medium">Search components</TextFieldLabel>
+                <div class="flex gap-2">
+                    <SearchInput placeholder="Try “button”" class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                    <SearchClear class="shrink-0 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Clear</SearchClear>
+                </div>
+                <TextFieldDescription class="text-xs text-zinc-500">Type, then press Enter to search. Escape or Clear empties the box.</TextFieldDescription>
+            </Search>
+            <p class="text-sm text-zinc-600">Current text: @query · Last search: @lastSearch</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string> query = new("");
+    private readonly Signal<string> lastSearch = new("—");
+
+    private void ApplyQuery(string value) => query.Value = value;
+    private void ApplySearch(string value) => lastSearch.Value = value;
+}

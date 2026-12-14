@@ -1,0 +1,30 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-divider-demo">
+    <p class="bc-divider-demo-text">Above</p>
+    <Divider class="bc-divider" />
+    <p class="bc-divider-demo-text">Below</p>
+    <div class="bc-divider-demo-vertical">
+        <span class="bc-divider-demo-text">Left</span>
+        <Divider Orientation="vertical" class="bc-divider bc-divider-vertical" />
+        <span class="bc-divider-demo-text">Right</span>
+    </div>
+    <div class="bc-divider-demo-labelled">
+        <Divider class="bc-divider" />
+        <Divider class="bc-divider bc-divider-label">OR</Divider>
+        <Divider class="bc-divider" />
+    </div>
+    <div class="bc-divider-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => inset.Value = !inset.Value)">Toggle inset</Button>
+        <span class="bc-divider-demo-status">Inset: @(inset.Value ? "context" : "none")</span>
+    </div>
+    @if (inset.Value) {
+        <Divider Inset="context" class="bc-divider" />
+    } else {
+        <Divider class="bc-divider" />
+    }
+</section>
+
+@code {
+    private readonly Signal<bool> inset = new(false);
+}

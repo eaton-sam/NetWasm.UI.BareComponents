@@ -1,0 +1,30 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Separator</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A divider between groups of content. Without <code>Decorative</code> it is a real
+            <code>role="separator"</code> with an orientation; decorative separators are hidden from
+            assistive technology (<code>role="none"</code>).
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Semantic horizontal</h2>
+        <p class="text-sm text-zinc-600">Above the line.</p>
+        <Separator class="h-px w-full bg-zinc-300" />
+        <p class="text-sm text-zinc-600">Below the line — screen readers announce a separator here.</p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Decorative and vertical</h2>
+        <p class="text-sm text-zinc-600">Horizontal, decorative — purely visual:</p>
+        <Separator Decorative="@true" class="h-px w-full bg-zinc-300" />
+        <div class="flex h-16 items-center gap-3 text-sm">
+            <span>Left</span>
+            <Separator Orientation="vertical" class="w-px self-stretch bg-zinc-300" />
+            <span>Right</span>
+        </div>
+    </div>
+</section>

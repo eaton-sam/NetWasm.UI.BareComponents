@@ -1,0 +1,55 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-select-demo">
+    <Select @bind-Value="country" OnValueChange="@ApplyCountry" Name="country" Required="@true" class="bc-select">
+        <SelectTrigger aria-label="Country" class="bc-select-trigger">
+            <SelectValue Placeholder="Pick a country" class="bc-select-value" />
+        </SelectTrigger>
+        <SelectContent SideOffset="@(4.0)" class="bc-select-content">
+            <SelectGroup class="bc-select-group">
+                <SelectLabel class="bc-select-label">Nordic</SelectLabel>
+                <SelectItem Value="se" TextValue="Sweden" class="bc-select-item">Sweden</SelectItem>
+                <SelectItem Value="is" TextValue="Iceland" Disabled="@true" class="bc-select-item">Iceland (soon)</SelectItem>
+                <SelectItem Value="no" TextValue="Norway" class="bc-select-item">Norway</SelectItem>
+            </SelectGroup>
+            <SelectSeparator class="bc-select-separator" />
+            <SelectItem Value="us" TextValue="United States" class="bc-select-item">United States</SelectItem>
+        </SelectContent>
+    </Select>
+    <div class="bc-select-demo-row">
+        <button type="button" class="bc-select-demo-button" @onclick="SelectSweden">Sweden</button>
+        <button type="button" class="bc-select-demo-button" @onclick="SelectUnitedStates">United States</button>
+        <p class="bc-select-demo-note">Selected: @countryText. Click the trigger or press ArrowDown, move with the arrows, and pick with Enter.</p>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string?> country = new(null);
+    private readonly Signal<string> countryText = new("(none)");
+
+    private void ApplyCountry(string value)
+    {
+        country.Value = value.Length == 0 ? null : value;
+        countryText.Value = value.Length == 0 ? "(none)" : TextOf(value);
+    }
+
+    private void SelectSweden()
+    {
+        country.Value = "se";
+        countryText.Value = "Sweden";
+    }
+
+    private void SelectUnitedStates()
+    {
+        country.Value = "us";
+        countryText.Value = "United States";
+    }
+
+    private static string TextOf(string value)
+    {
+        if (value == "se") return "Sweden";
+        if (value == "no") return "Norway";
+        if (value == "us") return "United States";
+        return value;
+    }
+}

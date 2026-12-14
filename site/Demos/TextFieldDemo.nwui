@@ -1,0 +1,68 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="bc-text-field-demo">
+    <TextField Id="bc-tf-name" @bind-Value="name" OnValueChange="@ApplyName" Required="@true" class="bc-text-field">
+        <TextFieldLabel class="bc-text-field-label">
+            Full name
+            <template slot="RequiredIndicator"><span class="bc-text-field-required-mark">*</span></template>
+        </TextFieldLabel>
+        <TextFieldInput placeholder="Ada Lovelace" class="bc-text-field-input" />
+        <TextFieldDescription class="bc-text-field-description">As it appears on your passport. Current value: @name</TextFieldDescription>
+    </TextField>
+
+    <TextField Id="bc-tf-email" @bind-Value="email" OnValueChange="@ApplyEmail" Invalid="@emailInvalid" class="bc-text-field">
+        <TextFieldLabel class="bc-text-field-label">Email</TextFieldLabel>
+        <TextFieldInput Type="email" placeholder="ada@example.com" class="bc-text-field-input" />
+        <TextFieldDescription class="bc-text-field-description">We never share it. The address starts invalid: typing a valid one clears the error.</TextFieldDescription>
+        <div class="bc-text-field-error-slot">
+            @if (emailInvalid.Value) {
+                <TextFieldError class="bc-text-field-error">Enter a valid email address.</TextFieldError>
+            }
+        </div>
+    </TextField>
+
+    <TextField Id="bc-tf-bio" DefaultValue="Notes for the Analytical Engine." class="bc-text-field">
+        <TextFieldLabel class="bc-text-field-label">Bio</TextFieldLabel>
+        <TextFieldTextArea Rows="@(3)" class="bc-text-field-input" />
+    </TextField>
+
+    <p class="bc-text-field-demo-status">@(emailInvalid.Value ? "Email: invalid, so its error part is rendered." : "Email: valid, so no error part is rendered.")</p>
+</section>
+
+@code {
+    private readonly Signal<string> name = new("Ada");
+    private readonly Signal<string> email = new("ada@example");
+    private readonly Signal<bool> emailInvalid = new(true);
+
+    private void ApplyName(string value) => name.Value = value;
+
+    private void ApplyEmail(string value)
+    {
+        email.Value = value;
+        emailInvalid.Value = value.Length > 0 && !IsValidEmail(value);
+    }
+
+    // ASCII-only check (no culture tables): one @ with text before it, a dot after
+    // the @ with text on both sides, and no spaces or tabs.
+    private static bool IsValidEmail(string value)
+    {
+        var at = -1;
+        var dotAfterAt = false;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var c = value[i];
+            if (c == ' ' || c == '\t') return false;
+            if (c == '@')
+            {
+                if (at >= 0) return false;
+                at = i;
+            }
+            else if (c == '.' && at >= 0 && i > at + 1 && i < value.Length - 1)
+            {
+                dotAfterAt = true;
+            }
+        }
+
+        return at > 0 && dotAfterAt;
+    }
+}

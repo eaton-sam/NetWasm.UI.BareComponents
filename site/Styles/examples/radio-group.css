@@ -1,0 +1,113 @@
+/* Example styles for the RadioGroup family. Items publish data-checked while
+   selected (and data-disabled while disabled); the root publishes
+   data-orientation, data-required and data-disabled. Each native input is the
+   widget and is visually hidden here, the control draws the circle, and the
+   input's :focus-visible rings its sibling control. */
+
+.bc-radio-group {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 28rem;
+}
+
+.bc-radio-group-horizontal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.bc-radio-group-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.bc-radio-group-label[data-disabled] {
+  color: #a1a1aa;
+}
+
+.bc-radio-group-description {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: #71717a;
+}
+
+.bc-radio-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-radio-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bc-radio-control {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  box-sizing: border-box;
+  border: 1px solid #d4d4d8;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.bc-radio-control[data-checked] {
+  border-color: #0284c7;
+}
+
+.bc-radio-control[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bc-radio-input:focus-visible + .bc-radio-control {
+  outline: 2px solid rgb(2 132 199 / 0.35);
+  outline-offset: 2px;
+}
+
+.bc-radio-indicator {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #0284c7;
+}
+
+.bc-radio-item-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: #18181b;
+  cursor: pointer;
+}
+
+.bc-radio-item-label[data-disabled] {
+  color: #a1a1aa;
+  cursor: not-allowed;
+}
+
+.bc-radio-group-demo {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.bc-radio-group-demo-note {
+  margin: 0;
+  color: #52525b;
+  font-size: 0.875rem;
+}

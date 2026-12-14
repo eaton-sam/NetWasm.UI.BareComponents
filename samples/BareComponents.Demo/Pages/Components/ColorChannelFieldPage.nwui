@@ -1,0 +1,75 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Color Channel Field</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            One channel of a color as a spinbutton: type a number and commit with Enter or blur —
+            it clamps to the channel range (bytes <code>0..255</code>, hue <code>0..360</code>,
+            saturation/lightness/alpha percents) — or step with the arrow keys (PageUp/PageDown by
+            ten, Home/End to the bounds). All seven fields below edit one shared
+            <code>ColorValue</code>, so committing a channel updates the others and the swatch.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="flex items-center gap-3">
+            <ColorSwatch Color="@colorSwatch" Checkerboard="@true" class="block h-14 w-20 rounded-lg border border-zinc-300 [background-color:var(--nwui-color)] [background-image:conic-gradient(rgba(0,0,0,0.15)_25%,transparent_0_50%,rgba(0,0,0,0.15)_0_75%,transparent_0)] [background-size:16px_16px]" />
+            <p class="text-sm text-zinc-600">Current: @colorText</p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+            <ColorChannelField Id="demo-red" Channel="@(ColorChannel.Red)" Value="@color" OnValueChange="@ApplyColor" class="space-y-1">
+                <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Red</ColorChannelFieldLabel>
+                <ColorChannelFieldInput class="block w-20 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+            </ColorChannelField>
+            <ColorChannelField Id="demo-green" Channel="@(ColorChannel.Green)" Value="@color" OnValueChange="@ApplyColor" class="space-y-1">
+                <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Green</ColorChannelFieldLabel>
+                <ColorChannelFieldInput class="block w-20 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+            </ColorChannelField>
+            <ColorChannelField Id="demo-blue" Channel="@(ColorChannel.Blue)" Value="@color" OnValueChange="@ApplyColor" class="space-y-1">
+                <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Blue</ColorChannelFieldLabel>
+                <ColorChannelFieldInput class="block w-20 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+            </ColorChannelField>
+            <ColorChannelField Id="demo-hue" Channel="@(ColorChannel.Hue)" Value="@color" OnValueChange="@ApplyColor" class="space-y-1">
+                <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Hue</ColorChannelFieldLabel>
+                <ColorChannelFieldInput class="block w-20 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+            </ColorChannelField>
+            <ColorChannelField Id="demo-saturation" Channel="@(ColorChannel.Saturation)" Value="@color" OnValueChange="@ApplyColor" class="space-y-1">
+                <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Saturation</ColorChannelFieldLabel>
+                <ColorChannelFieldInput class="block w-20 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+            </ColorChannelField>
+            <ColorChannelField Id="demo-lightness" Channel="@(ColorChannel.Lightness)" Value="@color" OnValueChange="@ApplyColor" class="space-y-1">
+                <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Lightness</ColorChannelFieldLabel>
+                <ColorChannelFieldInput class="block w-20 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+            </ColorChannelField>
+            <ColorChannelField Id="demo-alpha" Channel="@(ColorChannel.Alpha)" Value="@color" OnValueChange="@ApplyColor" class="space-y-1">
+                <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-500">Alpha</ColorChannelFieldLabel>
+                <ColorChannelFieldInput class="block w-20 rounded-lg border border-zinc-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none" />
+            </ColorChannelField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <ColorChannelField Id="demo-locked-red" Channel="@(ColorChannel.Red)" DefaultValue="@locked" Disabled="@true" class="space-y-1 opacity-50">
+                <ColorChannelFieldLabel class="block text-xs font-medium text-zinc-400">Red (disabled)</ColorChannelFieldLabel>
+                <ColorChannelFieldInput class="block w-20 rounded-lg border border-zinc-200 bg-zinc-100 px-2.5 py-1.5 text-sm text-zinc-400" />
+            </ColorChannelField>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 0.75));
+    private readonly Signal<ColorValue?> colorSwatch = new(new ColorValue(51, 102, 153, 0.75));
+    private readonly Signal<string> colorText = new("rgba(51, 102, 153, 0.75)");
+    private readonly ColorValue? locked = new ColorValue(51, 102, 153, 0.75);
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        colorSwatch.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

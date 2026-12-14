@@ -1,0 +1,88 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Radio Group</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A set of checkable buttons of which one may be checked at a time, following the
+            WAI-ARIA radio group pattern. Each item's native <code>&lt;input type="radio"&gt;</code>
+            is the widget (hidden here with <code>sr-only</code>), the control is a styled circle
+            around an indicator that only renders while checked, and one item at a time is in the
+            tab order: arrow keys move focus <em>and select</em> — up/down in a vertical group,
+            left/right in a horizontal one — wrapping around and skipping disabled items, with
+            Home/End jumping to the ends. The selected value is an ownable triple —
+            <code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code>.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled (vertical)</h2>
+            <RadioGroup @bind-Value="favorite" OnValueChange="@ApplyFavorite" Name="pet" class="space-y-2">
+                <RadioGroupLabel class="block text-sm font-medium text-zinc-800">Favorite pet</RadioGroupLabel>
+                <RadioGroupItem Id="demo-pet-dogs" Value="dogs" class="flex items-center gap-2">
+                    <RadioGroupItemInput class="peer sr-only" />
+                    <RadioGroupItemControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600">
+                        <RadioGroupItemIndicator class="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                    </RadioGroupItemControl>
+                    <RadioGroupItemLabel class="text-sm font-medium text-zinc-800">Dogs</RadioGroupItemLabel>
+                </RadioGroupItem>
+                <RadioGroupItem Id="demo-pet-cats" Value="cats" class="flex items-center gap-2">
+                    <RadioGroupItemInput class="peer sr-only" />
+                    <RadioGroupItemControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600">
+                        <RadioGroupItemIndicator class="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                    </RadioGroupItemControl>
+                    <RadioGroupItemLabel class="text-sm font-medium text-zinc-800">Cats</RadioGroupItemLabel>
+                </RadioGroupItem>
+                <RadioGroupItem Id="demo-pet-dragons" Value="dragons" class="flex items-center gap-2">
+                    <RadioGroupItemInput class="peer sr-only" />
+                    <RadioGroupItemControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600">
+                        <RadioGroupItemIndicator class="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                    </RadioGroupItemControl>
+                    <RadioGroupItemLabel class="text-sm font-medium text-zinc-800">Dragons</RadioGroupItemLabel>
+                </RadioGroupItem>
+                <RadioGroupDescription class="text-xs text-zinc-500">Be honest. Arrow keys change the selection.</RadioGroupDescription>
+            </RadioGroup>
+            <p class="text-sm text-zinc-600">Favorite: @favoriteText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Horizontal, with a disabled item</h2>
+            <RadioGroup Orientation="horizontal" DefaultValue="small" Name="size" class="flex flex-wrap items-center gap-4">
+                <RadioGroupLabel class="text-sm font-medium text-zinc-800">Size</RadioGroupLabel>
+                <RadioGroupItem Id="demo-size-small" Value="small" class="flex items-center gap-2">
+                    <RadioGroupItemInput class="peer sr-only" />
+                    <RadioGroupItemControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600">
+                        <RadioGroupItemIndicator class="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                    </RadioGroupItemControl>
+                    <RadioGroupItemLabel class="text-sm font-medium text-zinc-800">Small</RadioGroupItemLabel>
+                </RadioGroupItem>
+                <RadioGroupItem Id="demo-size-medium" Value="medium" class="flex items-center gap-2">
+                    <RadioGroupItemInput class="peer sr-only" />
+                    <RadioGroupItemControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600">
+                        <RadioGroupItemIndicator class="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                    </RadioGroupItemControl>
+                    <RadioGroupItemLabel class="text-sm font-medium text-zinc-800">Medium</RadioGroupItemLabel>
+                </RadioGroupItem>
+                <RadioGroupItem Id="demo-size-large" Value="large" Disabled="@true" class="flex items-center gap-2">
+                    <RadioGroupItemInput class="peer sr-only" />
+                    <RadioGroupItemControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white opacity-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600">
+                        <RadioGroupItemIndicator class="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                    </RadioGroupItemControl>
+                    <RadioGroupItemLabel class="text-sm font-medium text-zinc-400">Large (sold out)</RadioGroupItemLabel>
+                </RadioGroupItem>
+            </RadioGroup>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string?> favorite = new("cats");
+    private readonly Signal<string> favoriteText = new("cats");
+
+    private void ApplyFavorite(string? value)
+    {
+        favorite.Value = value;
+        favoriteText.Value = value ?? "none";
+    }
+}

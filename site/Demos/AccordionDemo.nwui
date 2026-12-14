@@ -1,0 +1,79 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-accordion-demo">
+    <Accordion Collapsible="@true" DefaultValue="shipping" class="bc-accordion">
+        <AccordionItem Value="shipping" class="bc-accordion-item">
+            <AccordionTrigger class="bc-accordion-trigger">Shipping</AccordionTrigger>
+            <AccordionContent class="bc-accordion-content">
+                <p>Orders ship within 24 hours. Pressing this item's trigger again closes it, because the accordion is collapsible.</p>
+            </AccordionContent>
+        </AccordionItem>
+        <AccordionItem Value="returns" class="bc-accordion-item">
+            <AccordionTrigger class="bc-accordion-trigger">Returns</AccordionTrigger>
+            <AccordionContent class="bc-accordion-content">
+                <p>Opening this item closes Shipping: single mode keeps at most one item open.</p>
+            </AccordionContent>
+        </AccordionItem>
+        <AccordionItem Value="warranty" Disabled="@true" class="bc-accordion-item">
+            <AccordionTrigger class="bc-accordion-trigger">Warranty (unavailable)</AccordionTrigger>
+            <AccordionContent class="bc-accordion-content">
+                <p>This section stays closed: its item is disabled, and focus movement skips it.</p>
+            </AccordionContent>
+        </AccordionItem>
+    </Accordion>
+
+    <div class="bc-accordion-demo-row">
+        <button type="button" class="bc-accordion-demo-button" @onclick="OpenBoth">Open both</button>
+        <button type="button" class="bc-accordion-demo-button" @onclick="CloseAll">Close all</button>
+        <p class="bc-accordion-demo-note">Multiple mode — open now: @openText. Arrow keys move focus between triggers without opening them.</p>
+    </div>
+    <Accordion Multiple="@true" @bind-Values="openItems" OnValuesChange="@ApplyOpenItems" class="bc-accordion">
+        <AccordionItem Value="one" class="bc-accordion-item">
+            <AccordionTrigger class="bc-accordion-trigger">First</AccordionTrigger>
+            <AccordionContent class="bc-accordion-content">
+                <p>Several items can be open at once here; each trigger toggles only its own item.</p>
+            </AccordionContent>
+        </AccordionItem>
+        <AccordionItem Value="two" class="bc-accordion-item">
+            <AccordionTrigger class="bc-accordion-trigger">Second</AccordionTrigger>
+            <AccordionContent class="bc-accordion-content">
+                <p>Closing this one leaves the others exactly as they are.</p>
+            </AccordionContent>
+        </AccordionItem>
+    </Accordion>
+</section>
+
+@code {
+    private readonly Signal<IReadOnlyList<string>> openItems = new(new[] { "one" });
+    private readonly Signal<string> openText = new("one");
+
+    private void ApplyOpenItems(IReadOnlyList<string> values)
+    {
+        openItems.Value = values;
+        openText.Value = JoinValues(values);
+    }
+
+    private void OpenBoth()
+    {
+        openItems.Value = new[] { "one", "two" };
+        openText.Value = "one, two";
+    }
+
+    private void CloseAll()
+    {
+        openItems.Value = new string[0];
+        openText.Value = "none";
+    }
+
+    private static string JoinValues(IReadOnlyList<string> values)
+    {
+        if (values.Count == 0) return "none";
+        var text = values[0];
+        for (var i = 1; i < values.Count; i++)
+        {
+            text += ", " + values[i];
+        }
+
+        return text;
+    }
+}

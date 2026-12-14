@@ -1,0 +1,135 @@
+/* Example styles for the ColorPicker family: the trigger button with its
+   value swatch (painted from --nwui-color, checkerboard while translucent)
+   and value text, and the popover panel. The root publishes data-state,
+   data-color and --nwui-color-picker-value; the panel is a top-layer
+   popover publishing data-state plus data-side / data-align. The widgets
+   inside the panel reuse their own families' classes (bc-color-area,
+   bc-color-slider, bc-color-field, bc-color-channel-field,
+   bc-color-swatch-picker). */
+
+.bc-color-picker-demo {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 28rem;
+}
+
+.bc-color-picker-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-color-picker-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-color-picker-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-color-picker {
+  display: block;
+  color: #18181b;
+}
+
+.bc-color-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-color-picker-trigger:hover {
+  background: #f4f4f5;
+}
+
+.bc-color-picker-trigger:focus-visible {
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 2px;
+}
+
+.bc-color-picker-trigger[data-state="open"] {
+  border-color: #0284c7;
+}
+
+.bc-color-picker-trigger:disabled,
+.bc-color-picker-trigger[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bc-color-picker-value-swatch {
+  display: block;
+  width: 2.5rem;
+  height: 1.5rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.25rem;
+  background: var(--nwui-color);
+}
+
+.bc-color-picker-value-swatch[data-checkerboard] {
+  background-color: var(--nwui-color);
+  background-image: conic-gradient(
+    rgb(0 0 0 / 0.18) 25%,
+    transparent 0 50%,
+    rgb(0 0 0 / 0.18) 0 75%,
+    transparent 0
+  );
+  background-size: 8px 8px;
+}
+
+.bc-color-picker-value-text {
+  font-variant-numeric: tabular-nums;
+}
+
+.bc-color-picker-content {
+  width: min(20rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #18181b;
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+  overflow: auto;
+}
+
+/* The grid layout applies only while open: setting display here unconditionally
+   would override the UA hiding of a closed popover and leave the panel
+   visible (fixed at the top layer's origin) on page load. */
+.bc-color-picker-content:popover-open {
+  display: grid;
+  gap: 1rem;
+}
+
+.bc-color-picker-content .bc-color-area-background {
+  height: 10rem;
+}
+
+.bc-color-picker-channel-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.bc-color-picker-channel-row .bc-color-channel-field-input {
+  width: 100%;
+}

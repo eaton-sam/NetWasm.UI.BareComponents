@@ -1,0 +1,89 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">I18nProvider</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A plain string dictionary — no culture tables, no ICU. Components resolve their
+            built-in default labels through the nearest <code>I18nProvider</code> under
+            <code>I18nKeys</code> keys (<code>rating.star</code>, <code>password.show</code>,
+            <code>calendar.month.1</code>…), falling back to built-in English per key, so the
+            same composition works with no provider at all. Templates may use
+            <code>{0}</code>/<code>{1}</code> placeholders, substituted by a plain ASCII scan.
+            A nested provider overrides the outer one for its subtree (dictionaries are not
+            merged), and the provider itself renders a <code>display:contents</code> root
+            publishing <code>data-locale</code> — it adds no layout box. Caller label props
+            (for example <code>ShowPasswordLabel</code>) still win over the dictionary.
+        </p>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            Below, the same composed example twice: bare (English defaults), and inside a
+            provider with a pseudo-locale dictionary. Watch the rating items' accessible
+            names in devtools and tab into the password toggle — its <code>aria-label</code>
+            is the translated string, while the visible button text is caller content and
+            stays as written.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">English defaults (no provider)</h2>
+            <Rating DefaultValue="@(3)" Name="i18n-en-satisfaction" class="flex items-center gap-1 text-2xl leading-none text-zinc-300 [&_[data-slot=rating-item][data-filled]]:text-amber-500" />
+            <PasswordInput Id="i18n-password-en" class="flex items-center gap-2">
+                <TextFieldLabel class="text-sm font-medium">Password</TextFieldLabel>
+                <PasswordInputInput class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                <PasswordInputToggle class="shrink-0 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Toggle</PasswordInputToggle>
+            </PasswordInput>
+            <Breadcrumbs>
+                <BreadcrumbsList class="flex flex-wrap items-center gap-2 text-sm">
+                    <BreadcrumbsItem class="flex items-center gap-2">
+                        <BreadcrumbsLink Href="/" class="text-sky-700 hover:underline">Home</BreadcrumbsLink>
+                        <BreadcrumbsSeparator class="text-zinc-400" />
+                    </BreadcrumbsItem>
+                    <BreadcrumbsItem>
+                        <BreadcrumbsLink Current="@true" class="font-medium text-zinc-900">I18nProvider</BreadcrumbsLink>
+                    </BreadcrumbsItem>
+                </BreadcrumbsList>
+            </Breadcrumbs>
+            <p class="text-sm text-zinc-600">The navigation label is <code>aria-label="Breadcrumbs"</code>.</p>
+        </div>
+    </div>
+
+    <I18nProvider Locale="x-pseudo" Messages="@pseudoMessages">
+        <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+            <div class="space-y-2">
+                <h2 class="text-sm font-medium text-zinc-500">Pseudo-locale overrides</h2>
+                <Rating DefaultValue="@(3)" Name="i18n-x-satisfaction" class="flex items-center gap-1 text-2xl leading-none text-zinc-300 [&_[data-slot=rating-item][data-filled]]:text-amber-500" />
+                <PasswordInput Id="i18n-password-x" class="flex items-center gap-2">
+                    <TextFieldLabel class="text-sm font-medium">Password</TextFieldLabel>
+                    <PasswordInputInput class="block w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none" />
+                    <PasswordInputToggle class="shrink-0 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Toggle</PasswordInputToggle>
+                </PasswordInput>
+                <Breadcrumbs>
+                    <BreadcrumbsList class="flex flex-wrap items-center gap-2 text-sm">
+                        <BreadcrumbsItem class="flex items-center gap-2">
+                            <BreadcrumbsLink Href="/" class="text-sky-700 hover:underline">Home</BreadcrumbsLink>
+                            <BreadcrumbsSeparator class="text-zinc-400" />
+                        </BreadcrumbsItem>
+                        <BreadcrumbsItem>
+                            <BreadcrumbsLink Current="@true" class="font-medium text-zinc-900">I18nProvider</BreadcrumbsLink>
+                        </BreadcrumbsItem>
+                    </BreadcrumbsList>
+                </Breadcrumbs>
+                <p class="text-sm text-zinc-600">Same markup; only the dictionary changed (keys not listed would stay English).</p>
+            </div>
+        </div>
+    </I18nProvider>
+</section>
+
+@code {
+    private readonly System.Collections.Generic.IReadOnlyDictionary<string, string> pseudoMessages =
+        new System.Collections.Generic.Dictionary<string, string>
+        {
+            { I18nKeys.RatingStar, "{0} star~x" },
+            { I18nKeys.RatingStars, "{0} stars~x" },
+            { I18nKeys.PasswordShow, "Show password~x" },
+            { I18nKeys.PasswordHide, "Hide password~x" },
+            { I18nKeys.BreadcrumbsLabel, "Breadcrumbs~x" },
+        };
+}

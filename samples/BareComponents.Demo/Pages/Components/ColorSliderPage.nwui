@@ -1,0 +1,83 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Color Slider</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            One channel of a color as a slider, composed on the library's <code>Slider</code>: drag
+            the thumb or the track, or step with the arrow keys (one displayed unit, a tenth of the
+            channel range with Shift/Page, Home/End to the bounds). The track publishes its channel
+            gradient as <code>--nwui-color-slider-gradient</code> — this page paints the tracks
+            from that variable — and the thumb keeps the slider's
+            <code>--nwui-slider-thumb-position</code>. All three sliders below edit one shared
+            <code>ColorValue</code>.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="flex items-center gap-3">
+            <ColorSwatch Color="@swatchColor" Checkerboard="@true" class="block h-12 w-20 rounded-lg border border-zinc-300 [background-color:var(--nwui-color)] [background-image:conic-gradient(rgba(0,0,0,0.15)_25%,transparent_0_50%,rgba(0,0,0,0.15)_0_75%,transparent_0)] [background-size:16px_16px]" />
+            <p class="text-sm text-zinc-600">Current: @colorText</p>
+        </div>
+
+        <div class="space-y-2">
+            <ColorSlider Channel="@(ColorChannel.Hue)" Value="@color" OnValueChange="@ApplyColor" Name="hue" class="space-y-1.5">
+                <div class="flex items-center justify-between text-sm">
+                    <ColorSliderLabel class="font-medium">Hue</ColorSliderLabel>
+                    <ColorSliderValueLabel class="text-zinc-500" />
+                </div>
+                <ColorSliderTrack class="relative h-6 touch-none rounded-full border border-zinc-300 [background:var(--nwui-color-slider-gradient)]">
+                    <ColorSliderThumb class="absolute top-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                </ColorSliderTrack>
+            </ColorSlider>
+        </div>
+
+        <div class="space-y-2">
+            <ColorSlider Channel="@(ColorChannel.Saturation)" Value="@color" OnValueChange="@ApplyColor" Name="saturation" class="space-y-1.5">
+                <div class="flex items-center justify-between text-sm">
+                    <ColorSliderLabel class="font-medium">Saturation</ColorSliderLabel>
+                    <ColorSliderValueLabel class="text-zinc-500" />
+                </div>
+                <ColorSliderTrack class="relative h-6 touch-none rounded-full border border-zinc-300 [background:var(--nwui-color-slider-gradient)]">
+                    <ColorSliderRange class="absolute top-1/2 h-1.5 rounded-full bg-white/40 [left:var(--nwui-slider-range-start)] [right:calc(100%_-_var(--nwui-slider-range-end))] [transform:translateY(-50%)]" />
+                    <ColorSliderThumb class="absolute top-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                </ColorSliderTrack>
+            </ColorSlider>
+            <p class="text-xs text-zinc-500">The saturation track shows its range fill; the hue track above has none.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Vertical alpha, and disabled</h2>
+            <div class="flex items-start gap-8">
+                <ColorSlider Channel="@(ColorChannel.Alpha)" Value="@color" OnValueChange="@ApplyColor" Orientation="vertical" Name="alpha" class="space-y-1.5">
+                    <ColorSliderLabel class="block text-sm font-medium">Alpha</ColorSliderLabel>
+                    <ColorSliderTrack class="relative h-40 w-6 touch-none rounded-full border border-zinc-300 [background:var(--nwui-color-slider-gradient)]">
+                        <ColorSliderThumb class="absolute left-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [bottom:var(--nwui-slider-thumb-position)] [transform:translate(-50%,50%)]" />
+                    </ColorSliderTrack>
+                    <ColorSliderValueLabel class="text-xs text-zinc-500" />
+                </ColorSlider>
+                <ColorSlider Channel="@(ColorChannel.Hue)" DefaultValue="@locked" Disabled="@true" Name="muted-hue" class="w-40 space-y-1.5 opacity-50">
+                    <ColorSliderLabel class="block text-sm font-medium text-zinc-400">Hue (disabled)</ColorSliderLabel>
+                    <ColorSliderTrack class="relative h-6 touch-none rounded-full border border-zinc-300 [background:var(--nwui-color-slider-gradient)]">
+                        <ColorSliderThumb class="absolute top-1/2 h-5 w-5 rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                    </ColorSliderTrack>
+                </ColorSlider>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 0.75));
+    private readonly Signal<ColorValue?> swatchColor = new(new ColorValue(51, 102, 153, 0.75));
+    private readonly Signal<string> colorText = new("rgba(51, 102, 153, 0.75)");
+    private readonly ColorValue? locked = new ColorValue(255, 0, 0, 1.0);
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        swatchColor.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

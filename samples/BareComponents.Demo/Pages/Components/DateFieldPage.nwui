@@ -1,0 +1,68 @@
+@using NetWasm.UI.BareComponents.Forms
+@using NetWasm.UI.Date
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Date Field</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A segmented date input on the culture-free <code>DateValue</code> core: three
+            spinbutton segments (month, day, year — <code>maxlength</code> 2/2/4) with a roving
+            tab stop. Typing fills a segment and advances, ArrowLeft/ArrowRight move between
+            segments, ArrowUp/ArrowDown increment and decrement (the day clamps to its month),
+            Backspace clears or retreats and Delete clears. The value is an ownable triple
+            (<code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code>) that
+            composes only when every segment is a real date inside <code>MinValue</code>/
+            <code>MaxValue</code>; otherwise the field publishes <code>data-invalid</code> and
+            commits null. <code>Name</code> adds a hidden ISO form input.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, clamped to 2024</h2>
+            <DateField Id="demo-birth" @bind-Value="birth" OnValueChange="@ApplyBirth" MinValue="@minDate" MaxValue="@maxDate" Name="birthdate" class="space-y-1.5 [&_[data-slot=date-field-segment]]:w-12 [&_[data-slot=date-field-segment]]:rounded-lg [&_[data-slot=date-field-segment]]:border [&_[data-slot=date-field-segment]]:border-zinc-300 [&_[data-slot=date-field-segment]]:px-1 [&_[data-slot=date-field-segment]]:py-2 [&_[data-slot=date-field-segment]]:text-center [&_[data-slot=date-field-segment]]:text-sm [&_[data-slot=date-field-segment][data-invalid]]:border-rose-500">
+                <DateFieldLabel class="block text-sm font-medium">Birth date</DateFieldLabel>
+                <DateFieldInput class="flex items-center gap-1 text-sm text-zinc-500" />
+                <DateFieldDescription class="text-xs text-zinc-500">Type 03 / 14 / 2025, or arrow up on a segment. Last change: @birthStatus</DateFieldDescription>
+            </DateField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Invalid state (reactive)</h2>
+            <DateField Id="demo-trip" DefaultValue="@initialDate" Invalid="@invalid" class="space-y-1.5 [&_[data-slot=date-field-segment]]:w-12 [&_[data-slot=date-field-segment]]:rounded-lg [&_[data-slot=date-field-segment]]:border [&_[data-slot=date-field-segment]]:border-zinc-300 [&_[data-slot=date-field-segment]]:px-1 [&_[data-slot=date-field-segment]]:py-2 [&_[data-slot=date-field-segment]]:text-center [&_[data-slot=date-field-segment]]:text-sm">
+                <DateFieldLabel class="block text-sm font-medium">Trip start</DateFieldLabel>
+                <DateFieldInput class="flex items-center gap-1 text-sm text-zinc-500" />
+                <DateFieldDescription class="text-xs text-zinc-500">The outward flight must be rebooked.</DateFieldDescription>
+                <div>
+                    @if (invalid.Value) {
+                        <DateFieldError class="text-xs font-medium text-rose-600">That date is no longer available.</DateFieldError>
+                    }
+                </div>
+            </DateField>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => invalid.Value = !invalid.Value">Toggle invalid</button>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <DateField Id="demo-locked" DefaultValue="@initialDate" Disabled="@true" class="space-y-1.5 [&_[data-slot=date-field-segment]]:w-12 [&_[data-slot=date-field-segment]]:rounded-lg [&_[data-slot=date-field-segment]]:border [&_[data-slot=date-field-segment]]:border-zinc-200 [&_[data-slot=date-field-segment]]:bg-zinc-100 [&_[data-slot=date-field-segment]]:px-1 [&_[data-slot=date-field-segment]]:py-2 [&_[data-slot=date-field-segment]]:text-center [&_[data-slot=date-field-segment]]:text-sm [&_[data-slot=date-field-segment]]:text-zinc-400">
+                <DateFieldLabel class="block text-sm font-medium text-zinc-400">Locked date</DateFieldLabel>
+                <DateFieldInput class="flex items-center gap-1 text-sm text-zinc-400" />
+            </DateField>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<DateValue?> birth = new(new DateValue(2024, 1, 15));
+    private readonly Signal<string> birthStatus = new("none yet");
+    private readonly Signal<bool> invalid = new(false);
+    private readonly DateValue? initialDate = new DateValue(2024, 1, 15);
+    private readonly DateValue? minDate = new DateValue(2024, 1, 1);
+    private readonly DateValue? maxDate = new DateValue(2024, 12, 31);
+
+    private void ApplyBirth(DateValue? value)
+    {
+        birth.Value = value;
+        birthStatus.Value = value.HasValue ? value.Value.ToString() : "cleared or incomplete";
+    }
+}

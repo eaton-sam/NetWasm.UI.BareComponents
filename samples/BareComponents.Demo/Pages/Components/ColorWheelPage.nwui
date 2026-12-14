@@ -1,0 +1,62 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Color Wheel</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A circular hue picker: press or drag anywhere on the ring to set the hue from the
+            pointer's angle around the center (east 0°, south 90°, west 180°, north 270°), or step
+            with the arrow keys — one degree, ten with Shift — wrapping around 360°/0°, with
+            Home/End at the bounds. The thumb publishes <code>--nwui-color-wheel-angle</code> and
+            <code>--nwui-color-wheel-radius</code> (plus the derived
+            <code>--nwui-color-wheel-x</code>/<code>--nwui-color-wheel-y</code> percents this page
+            places it with); saturation, lightness and alpha are preserved. A hidden range input
+            carries the hue under its name in a form.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="flex items-center gap-3">
+            <ColorSwatch Color="@swatchColor" class="block h-12 w-20 rounded-lg border border-zinc-300 [background:var(--nwui-color)]" />
+            <p class="text-sm text-zinc-600">Current: @colorText</p>
+        </div>
+
+        <div class="space-y-2">
+            <ColorWheel Value="@color" OnValueChange="@ApplyColor" Name="hue" class="space-y-1.5">
+                <div class="flex items-center justify-between text-sm">
+                    <ColorWheelLabel class="font-medium">Hue</ColorWheelLabel>
+                    <ColorWheelValueLabel class="text-zinc-500" />
+                </div>
+                <ColorWheelTrack class="relative h-56 w-56 touch-none rounded-full border border-zinc-300 [background:conic-gradient(from_90deg,hsl(0_100%_50%),hsl(30_100%_50%),hsl(60_100%_50%),hsl(90_100%_50%),hsl(120_100%_50%),hsl(150_100%_50%),hsl(180_100%_50%),hsl(210_100%_50%),hsl(240_100%_50%),hsl(270_100%_50%),hsl(300_100%_50%),hsl(330_100%_50%),hsl(360_100%_50%))] [mask:radial-gradient(circle,transparent_48%,black_49%)]">
+                    <ColorWheelThumb class="absolute h-6 w-6 touch-none rounded-full border-2 border-white shadow [left:var(--nwui-color-wheel-x)] [top:var(--nwui-color-wheel-y)] [transform:translate(-50%,-50%)]" />
+                </ColorWheelTrack>
+            </ColorWheel>
+            <p class="text-xs text-zinc-500">The ring is painted by this page's CSS (conic gradient masked to a ring); the thumb rides at the published radius.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <ColorWheel DefaultValue="@locked" Disabled="@true" class="space-y-1.5 opacity-50">
+                <ColorWheelLabel class="block text-sm font-medium text-zinc-400">Hue (disabled)</ColorWheelLabel>
+                <ColorWheelTrack class="relative h-32 w-32 touch-none rounded-full border border-zinc-300 [background:conic-gradient(from_90deg,hsl(0_100%_50%),hsl(30_100%_50%),hsl(60_100%_50%),hsl(90_100%_50%),hsl(120_100%_50%),hsl(150_100%_50%),hsl(180_100%_50%),hsl(210_100%_50%),hsl(240_100%_50%),hsl(270_100%_50%),hsl(300_100%_50%),hsl(330_100%_50%),hsl(360_100%_50%))] [mask:radial-gradient(circle,transparent_48%,black_49%)]">
+                    <ColorWheelThumb class="absolute h-6 w-6 rounded-full border-2 border-white shadow [left:var(--nwui-color-wheel-x)] [top:var(--nwui-color-wheel-y)] [transform:translate(-50%,-50%)]" />
+                </ColorWheelTrack>
+            </ColorWheel>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<ColorValue?> swatchColor = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<string> colorText = new("rgb(51, 102, 153)");
+    private readonly ColorValue? locked = new ColorValue(255, 0, 0, 1.0);
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        swatchColor.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

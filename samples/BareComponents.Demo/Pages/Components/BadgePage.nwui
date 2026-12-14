@@ -1,0 +1,34 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Badge</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A small <code>role="status"</code> label that is announced politely. There is no variant
+            prop — color and layout are the consumer's classes, targeted through
+            <code>data-slot="badge"</code>.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Variants (demo classes only)</h2>
+        <div class="flex flex-wrap items-center gap-2">
+            <Badge class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">New</Badge>
+            <Badge class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">Beta</Badge>
+            <Badge class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-800">Deprecated</Badge>
+            <Badge class="inline-flex items-center rounded-full border border-zinc-300 px-2.5 py-0.5 text-xs font-medium text-zinc-700">Outline</Badge>
+        </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">With a text value</h2>
+        <p class="text-sm text-zinc-600">
+            <code>TextValue</code> publishes an <code>aria-label</code>, so a badge whose content is a
+            bare count — or an icon — still announces something meaningful:
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+            <Badge TextValue="3 unread notifications" class="inline-flex items-center rounded-full bg-zinc-900 px-2.5 py-0.5 text-xs font-medium text-white">3</Badge>
+            <span class="text-sm text-zinc-600">Three unread notifications, announced as text.</span>
+        </div>
+    </div>
+</section>

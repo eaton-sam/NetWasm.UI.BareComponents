@@ -1,0 +1,60 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Popover</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A non-modal panel anchored to its trigger (there is no separate anchor part).
+            The content is a native <code>popover="auto"</code> element in the top layer:
+            Escape and a click outside dismiss it, and it is placed next to the trigger from
+            the content's <code>Side</code>/<code>Align</code> props, flipping to stay in the
+            viewport (<code>data-side</code> tells where it ended up).
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Uncontrolled</h2>
+        <p class="text-sm text-zinc-600">
+            The popover keeps its own open state. Focus moves into the panel on open and
+            back to the trigger on close.
+        </p>
+        <Popover>
+            <PopoverTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Filters</PopoverTrigger>
+            <PopoverContent Side="bottom" Align="start" SideOffset="@(4.0)" aria-label="Filters" class="w-64 space-y-3 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl">
+                <p class="text-sm font-medium">Filters</p>
+                <p class="text-sm text-zinc-600">A small form in a floating panel. Close it with the button, Escape, or a click outside.</p>
+                <PopoverClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Done</PopoverClose>
+            </PopoverContent>
+        </Popover>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+        <p class="text-sm text-zinc-600">
+            The page owns the open signal with <code>bind-Open</code>; writing it from the page
+            buttons opens and closes without firing <code>OnOpenChange</code>, while user
+            actions inside the popover report through it.
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => controlledOpen.Value = true">Open from the page</button>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => controlledOpen.Value = false">Close from the page</button>
+            <span class="text-sm text-zinc-600">Last change: @controlledStatus</span>
+        </div>
+        <Popover @bind-Open="controlledOpen" OnOpenChange="@OnControlledOpenChange">
+            <PopoverTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Open controlled popover</PopoverTrigger>
+            <PopoverContent Side="top" Align="center" SideOffset="@(8.0)" aria-label="Controlled popover" class="w-64 space-y-3 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl">
+                <p class="text-sm font-medium">Controlled popover</p>
+                <p class="text-sm text-zinc-600">Placed above its trigger this time. Close it here, with Escape, or from the page.</p>
+                <PopoverClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Done</PopoverClose>
+            </PopoverContent>
+        </Popover>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> controlledOpen = new(false);
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void OnControlledOpenChange(bool open) =>
+        controlledStatus.Value = open ? "opened by the user" : "closed by the user";
+}

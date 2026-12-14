@@ -1,0 +1,93 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Tabs</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A set of layered sections showing one panel at a time, modeled on Kobalte's tabs and
+            built on the <code>NwUi.Primitives</code> tabs: only the selected tab is in the tab
+            order, arrow keys (left/right, or up/down with <code>Vertical</code>), Home and End
+            move the selection and the focus — wrapping and skipping disabled tabs — and inactive
+            panels stay mounted but <code>hidden</code>. The selected tab and panel publish
+            <code>data-state="active"</code>. The value is an ownable triple —
+            <code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code> — and part
+            names follow the primitive (<code>Tab</code> is Kobalte's trigger, <code>TabPanel</code>
+            its content).
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Uncontrolled</h2>
+            <Tabs class="space-y-2">
+                <TabList class="flex gap-1">
+                    <Tab Value="overview" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Overview</Tab>
+                    <Tab Value="activity" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Activity</Tab>
+                    <Tab Value="settings" Disabled="@true" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Settings (soon)</Tab>
+                </TabList>
+                <TabPanel Value="overview" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>The first enabled tab is selected when no <code>DefaultValue</code> is given. Arrow across, or click a tab.</p>
+                </TabPanel>
+                <TabPanel Value="activity" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Panels are labelled by their tabs and hidden while inactive — this one only shows while its tab is selected.</p>
+                </TabPanel>
+                <TabPanel Value="settings" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>This panel belongs to the disabled tab, so it never shows: the arrow keys skip that tab entirely.</p>
+                </TabPanel>
+            </Tabs>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+            <p class="text-sm text-zinc-600">
+                The page owns the value signal with <code>bind-Value</code>; writing it from the
+                buttons below selects a tab without firing <code>OnValueChange</code>, while user
+                tab changes do. Last change: @controlledStatus
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="SelectAccount">Account</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="SelectBilling">Billing</button>
+            </div>
+            <Tabs @bind-Value="controlledTab" OnValueChange="@OnControlledTabChange" class="space-y-2">
+                <TabList class="flex gap-1">
+                    <Tab Value="account" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Account</Tab>
+                    <Tab Value="billing" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Billing</Tab>
+                </TabList>
+                <TabPanel Value="account" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Account settings live here.</p>
+                </TabPanel>
+                <TabPanel Value="billing" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Billing lives here instead.</p>
+                </TabPanel>
+            </Tabs>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Vertical</h2>
+            <Tabs Vertical="@true" DefaultValue="general" class="space-y-2">
+                <TabList class="flex flex-col items-start gap-1">
+                    <Tab Value="general" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">General</Tab>
+                    <Tab Value="advanced" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Advanced</Tab>
+                </TabList>
+                <TabPanel Value="general" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Up/down arrows move between these tabs (and Home/End jump to the ends).</p>
+                </TabPanel>
+                <TabPanel Value="advanced" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Advanced options live here.</p>
+                </TabPanel>
+            </Tabs>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string> controlledTab = new("account");
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void SelectAccount() => controlledTab.Value = "account";
+
+    private void SelectBilling() => controlledTab.Value = "billing";
+
+    private void OnControlledTabChange(string value) =>
+        controlledStatus.Value = "selected by the user: " + value;
+}

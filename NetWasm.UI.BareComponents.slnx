@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetWasm.UI.BareComponents/NetWasm.UI.BareComponents.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetWasm.UI.BareComponents.Tests/NetWasm.UI.BareComponents.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <!-- BareComponents.Demo is intentionally not in the solution: the Server builds it as
+         NetWasmUIClientProject, so listing it here too makes a clean parallel build compile it
+         twice and fail with NWSDK026. Build it standalone with:
+         dotnet build samples/BareComponents.Demo -->
+    <Project Path="samples/BareComponents.Server/BareComponents.Server.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,124 @@
+/* Example styles for the DateField family. Every part publishes
+   data-disabled, data-required, data-invalid and data-readonly; each segment
+   input (data-slot="date-field-segment", data-type="month"|"day"|"year")
+   additionally publishes data-placeholder while empty. The default segments
+   are auto-rendered inside the input part, so segment styles hang off a
+   descendant selector from the input's class. */
+
+.bc-date-field-demo {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 28rem;
+}
+
+.bc-date-field-demo-block {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.bc-date-field-demo-heading {
+  margin: 0;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bc-date-field-demo-note {
+  margin: 0;
+  max-width: 36rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.bc-date-field-demo-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.bc-date-field-demo-button:hover {
+  background: #f4f4f5;
+}
+
+.bc-date-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.bc-date-field-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.bc-date-field-label[data-disabled] {
+  color: #a1a1aa;
+}
+
+.bc-date-field-input {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #71717a;
+  font-size: 0.875rem;
+}
+
+.bc-date-field-input [data-slot="date-field-segment"] {
+  width: 3rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.bc-date-field-input [data-slot="date-field-segment"][data-type="year"] {
+  width: 4rem;
+}
+
+.bc-date-field-input [data-slot="date-field-segment"][data-placeholder] {
+  color: #a1a1aa;
+}
+
+.bc-date-field-input [data-slot="date-field-segment"]:focus-visible {
+  border-color: #0284c7;
+  outline: 2px solid rgb(2 132 199 / 0.5);
+  outline-offset: 1px;
+}
+
+.bc-date-field-input [data-slot="date-field-segment"][data-invalid] {
+  border-color: #f43f5e;
+}
+
+.bc-date-field-input [data-slot="date-field-segment"]:disabled,
+.bc-date-field-input [data-slot="date-field-segment"][data-disabled] {
+  background: #f4f4f5;
+  color: #a1a1aa;
+}
+
+.bc-date-field-description {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: #71717a;
+}
+
+.bc-date-field-error {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #e11d48;
+}

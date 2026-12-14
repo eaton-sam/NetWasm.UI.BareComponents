@@ -1,0 +1,38 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-link-demo">
+    <div class="bc-link-demo-row">
+        @render(DemoLink("/components/button", "A normal link to the Button page"))
+        @render(DemoLink("/components/button", "A disabled link (no href)", disabled: true))
+    </div>
+    <div class="bc-link-demo-row">
+        @render(CountingLink(disabled))
+        <span class="bc-link-demo-status">Clicked @clicks times · Disabled: @(disabled.Value ? "yes" : "no")</span>
+        <Button class="bc-button bc-button-outline" OnClick="@(() => disabled.Value = !disabled.Value)">Toggle disabled</Button>
+    </div>
+</section>
+
+@code {
+    // <Link> in a template is the framework's router link, so the library's own Link is
+    // built in code here - the same component, through its Href/Disabled/OnClick props.
+    // While disabled it publishes no href and OnClick never fires.
+    private NetWasm.UI.BareComponents.Link DemoLink(string href, string text, bool disabled = false) => new()
+    {
+        Href = href,
+        Disabled = disabled,
+        ChildContent = new Slot(() => Text(text)),
+        Attributes = new Content[] { Class("bc-link") },
+    };
+
+    private NetWasm.UI.BareComponents.Link CountingLink(Prop<bool> disabledFlag) => new()
+    {
+        Href = "#link-demo",
+        Disabled = disabledFlag,
+        OnClick = () => clicks.Value++,
+        ChildContent = new Slot(() => Text("A link with a guarded click handler")),
+        Attributes = new Content[] { Class("bc-link") },
+    };
+
+    private readonly Signal<bool> disabled = new(false);
+    private readonly Signal<int> clicks = new(0);
+}

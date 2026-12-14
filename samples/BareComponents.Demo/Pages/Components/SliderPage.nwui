@@ -1,0 +1,87 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Slider</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A pointer-and-keyboard slider with one thumb per value, following the WAI-ARIA slider
+            pattern: the thumb carries <code>role="slider"</code> with
+            <code>aria-valuemin</code>/<code>aria-valuemax</code>/<code>aria-valuenow</code> and an
+            invariant <code>aria-valuetext</code>, arrows step by <code>Step</code>, PageUp/PageDown
+            and Shift+arrows by a tenth of the range, and Home/End go to the thumb's limits.
+            Dragging the track moves the closest thumb. The range and thumb positions ride in the
+            <code>--nwui-slider-range-start</code>/<code>--nwui-slider-range-end</code> and
+            <code>--nwui-slider-thumb-position</code> custom properties this demo's CSS consumes;
+            hidden inputs carry the values under the slider's <code>Name</code> in a form. The value
+            is an ownable triple — <code>Value</code> / <code>DefaultValue</code> /
+            <code>OnValueChange</code> — plus <code>OnChangeEnd</code> when a drag or keyboard
+            interaction finishes.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, single thumb</h2>
+            <Slider @bind-Value="volume" OnValueChange="@ApplyVolume" Name="volume" class="space-y-1.5">
+                <div class="flex items-center justify-between text-sm">
+                    <SliderLabel class="font-medium">Volume</SliderLabel>
+                    <SliderValueLabel class="text-zinc-500" />
+                </div>
+                <SliderTrack class="relative h-6 touch-none rounded-full bg-zinc-200">
+                    <SliderRange class="absolute top-1/2 h-1.5 rounded-full bg-sky-600 [left:var(--nwui-slider-range-start)] [right:calc(100%_-_var(--nwui-slider-range-end))] [transform:translateY(-50%)]" />
+                    <SliderThumb Index="@(0)" aria-label="Volume" class="absolute top-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                </SliderTrack>
+            </Slider>
+            <p class="text-sm text-zinc-600">Value: @volumeText</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Range, two thumbs, minimum steps between them</h2>
+            <Slider DefaultValue="@rangeValues" MinStepsBetweenThumbs="@(5)" Name="range" class="space-y-1.5">
+                <div class="flex items-center justify-between text-sm">
+                    <SliderLabel class="font-medium">Brightness range</SliderLabel>
+                    <SliderValueLabel class="text-zinc-500" />
+                </div>
+                <SliderTrack class="relative h-6 touch-none rounded-full bg-zinc-200">
+                    <SliderRange class="absolute top-1/2 h-1.5 rounded-full bg-sky-600 [left:var(--nwui-slider-range-start)] [right:calc(100%_-_var(--nwui-slider-range-end))] [transform:translateY(-50%)]" />
+                    <SliderThumb Index="@(0)" aria-label="Minimum brightness" class="absolute top-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                    <SliderThumb Index="@(1)" aria-label="Maximum brightness" class="absolute top-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                </SliderTrack>
+            </Slider>
+            <p class="text-sm text-zinc-600">The thumbs stay at least five steps apart.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Vertical and disabled</h2>
+            <div class="flex items-start gap-8">
+                <Slider DefaultValue="@verticalValues" Orientation="vertical" Name="level" class="space-y-1.5">
+                    <SliderLabel class="text-sm font-medium">Level</SliderLabel>
+                    <SliderTrack class="relative h-48 w-6 touch-none rounded-full bg-zinc-200">
+                        <SliderRange class="absolute left-1/2 w-1.5 rounded-full bg-sky-600 [bottom:var(--nwui-slider-range-start)] [top:calc(100%_-_var(--nwui-slider-range-end))] [transform:translateX(-50%)]" />
+                        <SliderThumb Index="@(0)" aria-label="Level" class="absolute left-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [bottom:var(--nwui-slider-thumb-position)] [transform:translate(-50%,50%)]" />
+                    </SliderTrack>
+                </Slider>
+                <Slider DefaultValue="@verticalValues" Disabled="@true" Name="muted" class="w-40 space-y-1.5 opacity-50">
+                    <SliderLabel class="text-sm font-medium">Muted</SliderLabel>
+                    <SliderTrack class="relative h-6 touch-none rounded-full bg-zinc-200">
+                        <SliderRange class="absolute top-1/2 h-1.5 rounded-full bg-zinc-400 [left:var(--nwui-slider-range-start)] [right:calc(100%_-_var(--nwui-slider-range-end))] [transform:translateY(-50%)]" />
+                        <SliderThumb Index="@(0)" aria-label="Muted volume" class="absolute top-1/2 h-5 w-5 touch-none rounded-full border border-zinc-300 bg-white shadow [left:var(--nwui-slider-thumb-position)] [transform:translate(-50%,-50%)]" />
+                    </SliderTrack>
+                </Slider>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<IReadOnlyList<double>> volume = new(new double[] { 30 });
+    private readonly Signal<string> volumeText = new("30");
+    private readonly IReadOnlyList<double> rangeValues = new double[] { 20, 80 };
+    private readonly IReadOnlyList<double> verticalValues = new double[] { 45 };
+
+    private void ApplyVolume(IReadOnlyList<double> values)
+    {
+        volume.Value = values;
+        volumeText.Value = values.Count > 0 ? ((int)values[0]).ToString() : "";
+    }
+}

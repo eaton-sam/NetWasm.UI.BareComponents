@@ -1,0 +1,29 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-statistic-demo">
+    <Statistic class="bc-statistic">
+        <StatisticLabel class="bc-statistic-label">Active users</StatisticLabel>
+        <div class="bc-statistic-demo-value-row">
+            <StatisticValue Value="@(12840.0)" class="bc-statistic-value" />
+            <StatisticUnit class="bc-statistic-unit">users</StatisticUnit>
+        </div>
+        <StatisticTrend Change="@(0.025)" class="bc-statistic-trend">+2.5% vs yesterday</StatisticTrend>
+        <StatisticDescription class="bc-statistic-description">Across all workspaces, updated 2 minutes ago.</StatisticDescription>
+    </Statistic>
+    <div class="bc-statistic-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => visitors.Value += 128)">+128 visitors</Button>
+        <span class="bc-statistic-demo-status">The value announces politely when it changes.</span>
+    </div>
+    <Statistic class="bc-statistic">
+        <StatisticLabel class="bc-statistic-label">Visitors today</StatisticLabel>
+        <div class="bc-statistic-demo-value-row">
+            <StatisticValue Value="@visitors" class="bc-statistic-value" />
+            <StatisticUnit class="bc-statistic-unit">people</StatisticUnit>
+        </div>
+        <StatisticTrend Change="@(-0.01)" class="bc-statistic-trend">-1% vs yesterday</StatisticTrend>
+    </Statistic>
+</section>
+
+@code {
+    private readonly Signal<double> visitors = new(1024);
+}

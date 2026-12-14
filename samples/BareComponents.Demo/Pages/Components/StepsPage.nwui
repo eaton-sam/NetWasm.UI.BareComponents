@@ -1,0 +1,128 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Steps</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A wizard sequence: a list of step items (indicator, title and description inside
+            a trigger button), one content panel per step shown only while its step is
+            current, and prev/next buttons that disable at the ends. Steps are 1-indexed and
+            the current step is an ownable triple — <code>Step</code> / <code>DefaultStep</code>
+            / <code>OnStepChange</code>. Every item publishes
+            <code>data-state="complete"|"current"|"upcoming"</code> (plus Kobalte's
+            <code>data-complete</code>/<code>data-current</code>/<code>data-incomplete</code>),
+            the current trigger carries <code>aria-current="step"</code>, and arrow keys move
+            focus between triggers without changing the step (Enter/Space or click activates).
+            <code>Linear</code> optionally gates forward jumps on <code>IsStepValid</code>.
+        </p>
+    </div>
+
+    <div class="max-w-2xl space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Horizontal wizard</h2>
+            <Steps Count="@(3)" class="space-y-4">
+                <StepsList class="flex items-start gap-2">
+                    <StepsItem Value="@(1)" class="flex items-center gap-2">
+                        <StepsTrigger class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-100">
+                            <StepsIndicator class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-500 [&[data-state=complete]]:border-emerald-600 [&[data-state=complete]]:bg-emerald-600 [&[data-state=complete]]:text-white [&[data-state=current]]:border-zinc-900 [&[data-state=current]]:bg-zinc-900 [&[data-state=current]]:text-white" />
+                            <span class="text-left">
+                                <StepsTitle class="block text-sm font-medium text-zinc-800">Account</StepsTitle>
+                                <StepsDescription class="block text-xs text-zinc-500">Name and email</StepsDescription>
+                            </span>
+                        </StepsTrigger>
+                        <StepsSeparator class="h-px w-8 bg-zinc-300" />
+                    </StepsItem>
+                    <StepsItem Value="@(2)" class="flex items-center gap-2">
+                        <StepsTrigger class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-100">
+                            <StepsIndicator class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-500 [&[data-state=complete]]:border-emerald-600 [&[data-state=complete]]:bg-emerald-600 [&[data-state=complete]]:text-white [&[data-state=current]]:border-zinc-900 [&[data-state=current]]:bg-zinc-900 [&[data-state=current]]:text-white" />
+                            <span class="text-left">
+                                <StepsTitle class="block text-sm font-medium text-zinc-800">Profile</StepsTitle>
+                                <StepsDescription class="block text-xs text-zinc-500">Details and avatar</StepsDescription>
+                            </span>
+                        </StepsTrigger>
+                        <StepsSeparator class="h-px w-8 bg-zinc-300" />
+                    </StepsItem>
+                    <StepsItem Value="@(3)" class="flex items-center gap-2">
+                        <StepsTrigger class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-100">
+                            <StepsIndicator class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-500 [&[data-state=complete]]:border-emerald-600 [&[data-state=complete]]:bg-emerald-600 [&[data-state=complete]]:text-white [&[data-state=current]]:border-zinc-900 [&[data-state=current]]:bg-zinc-900 [&[data-state=current]]:text-white" />
+                            <span class="text-left">
+                                <StepsTitle class="block text-sm font-medium text-zinc-800">Confirm</StepsTitle>
+                                <StepsDescription class="block text-xs text-zinc-500">Review and finish</StepsDescription>
+                            </span>
+                        </StepsTrigger>
+                    </StepsItem>
+                </StepsList>
+                <StepsContent Value="@(1)" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>The account form lives here. Only this panel is mounted while step 1 is current.</p>
+                </StepsContent>
+                <StepsContent Value="@(2)" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>The profile form lives here.</p>
+                </StepsContent>
+                <StepsContent Value="@(3)" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Review everything, then finish. Completed indicators turn emerald along the way.</p>
+                </StepsContent>
+                <div class="flex items-center justify-between">
+                    <StepsPrev class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Back</StepsPrev>
+                    <StepsNext class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40">Next</StepsNext>
+                </div>
+            </Steps>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Vertical, controlled</h2>
+            <p class="text-sm text-zinc-600">
+                The page owns the signal with <code>bind-Step</code>; writing it from the
+                button below jumps without firing <code>OnStepChange</code>. Last change: @controlledStatus
+            </p>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="JumpToLast">Jump to the last step</button>
+            <Steps @bind-Step="controlledStep" Count="@(3)" Orientation="vertical" OnStepChange="@OnControlledStepChange" class="space-y-4 [&_[data-slot=steps-list]]:flex [&_[data-slot=steps-list]]:flex-col [&_[data-slot=steps-list]]:gap-3">
+                <StepsList>
+                    <StepsItem Value="@(1)" class="flex items-center gap-2">
+                        <StepsTrigger class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-100">
+                            <StepsIndicator class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-500 [&[data-state=complete]]:border-emerald-600 [&[data-state=complete]]:bg-emerald-600 [&[data-state=complete]]:text-white [&[data-state=current]]:border-zinc-900 [&[data-state=current]]:bg-zinc-900 [&[data-state=current]]:text-white" />
+                            <StepsTitle class="text-sm font-medium text-zinc-800">Start</StepsTitle>
+                        </StepsTrigger>
+                    </StepsItem>
+                    <StepsItem Value="@(2)" class="flex items-center gap-2">
+                        <StepsTrigger class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-100">
+                            <StepsIndicator class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-500 [&[data-state=complete]]:border-emerald-600 [&[data-state=complete]]:bg-emerald-600 [&[data-state=complete]]:text-white [&[data-state=current]]:border-zinc-900 [&[data-state=current]]:bg-zinc-900 [&[data-state=current]]:text-white" />
+                            <StepsTitle class="text-sm font-medium text-zinc-800">Middle</StepsTitle>
+                        </StepsTrigger>
+                    </StepsItem>
+                    <StepsItem Value="@(3)" class="flex items-center gap-2">
+                        <StepsTrigger class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-100">
+                            <StepsIndicator class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-sm font-medium text-zinc-500 [&[data-state=complete]]:border-emerald-600 [&[data-state=complete]]:bg-emerald-600 [&[data-state=complete]]:text-white [&[data-state=current]]:border-zinc-900 [&[data-state=current]]:bg-zinc-900 [&[data-state=current]]:text-white" />
+                            <StepsTitle class="text-sm font-medium text-zinc-800">End</StepsTitle>
+                        </StepsTrigger>
+                    </StepsItem>
+                </StepsList>
+                <StepsContent Value="@(1)" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>First panel of the vertical, controlled example.</p>
+                </StepsContent>
+                <StepsContent Value="@(2)" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Second panel.</p>
+                </StepsContent>
+                <StepsContent Value="@(3)" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Third panel — up/down arrows move focus between the triggers here.</p>
+                </StepsContent>
+                <div class="flex items-center justify-between">
+                    <StepsPrev class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:opacity-40">Back</StepsPrev>
+                    <StepsNext class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-40">Next</StepsNext>
+                </div>
+            </Steps>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<int> controlledStep = new(1);
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void JumpToLast() => controlledStep.Value = 3;
+
+    private void OnControlledStepChange(int step)
+    {
+        controlledStep.Value = step;
+        controlledStatus.Value = "changed by the user to step " + step.ToString();
+    }
+}

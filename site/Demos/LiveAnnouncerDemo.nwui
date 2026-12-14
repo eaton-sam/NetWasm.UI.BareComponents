@@ -1,0 +1,31 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-live-announcer-demo">
+    <LiveAnnouncer>
+        <div class="bc-live-announcer-demo-block">
+            <h3 class="bc-live-announcer-demo-heading">Announce something</h3>
+            <p class="bc-live-announcer-demo-note">Two visually hidden live regions — polite (<code>role="status"</code>) and assertive (<code>role="alert"</code>) — that descendants announce into with <code>LiveAnnouncer.Announce(message, politeness)</code>. The regions are clipped to 1px, so screen readers pick the messages up and sighted users do not; the boxed line below is only this demo's own status text mirroring the last call. With a screen reader running, the polite message waits for a pause in speech, while the assertive one interrupts.</p>
+            <div class="bc-live-announcer-demo-row">
+                <button type="button" class="bc-live-announcer-demo-button" @onclick="AnnouncePolite">Announce politely</button>
+                <button type="button" class="bc-live-announcer-demo-button" @onclick="AnnounceAssertive">Announce assertively</button>
+            </div>
+            <p class="bc-live-announcer-last">Last announced: @lastAnnounced</p>
+        </div>
+    </LiveAnnouncer>
+</section>
+
+@code {
+    private readonly Signal<string> lastAnnounced = new("(nothing yet)");
+
+    private void AnnouncePolite()
+    {
+        LiveAnnouncer.Announce("Your changes were saved.", LivePoliteness.Polite);
+        lastAnnounced.Value = "polite: Your changes were saved.";
+    }
+
+    private void AnnounceAssertive()
+    {
+        LiveAnnouncer.Announce("Something went wrong and your changes were not saved.", LivePoliteness.Assertive);
+        lastAnnounced.Value = "assertive: Something went wrong and your changes were not saved.";
+    }
+}

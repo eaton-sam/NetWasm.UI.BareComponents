@@ -1,0 +1,136 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Drawer</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A side sheet on the dialog primitive. <code>Placement</code> is a styling hook only:
+            the content publishes it as <code>data-placement</code> and the classes below position
+            the sheet from that edge — the library ships no CSS. Those classes also undo the
+            native <code>&lt;dialog&gt;</code>'s built-in centering styles (all four insets at 0,
+            <code>fit-content</code> size, max size just under 100%): each placement resets the
+            opposite inset to <code>auto</code> and gives the sheet an explicit size, without
+            which a right sheet sticks to the left edge and a bottom sheet to the top.
+            Escape, a backdrop click and
+            the close button dismiss it, and so does swiping the panel away: the content publishes
+            the drag offset as <code>--nwui-drawer-swipe</code> (plus <code>data-swipe</code>) for
+            consumer CSS to translate the sheet, and snap points the sheet can settle at.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Uncontrolled, from the right</h2>
+        <Drawer>
+            <DrawerTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Open drawer</DrawerTrigger>
+            <DrawerContent class="fixed m-0 bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50 data-[placement=right]:inset-y-0 data-[placement=right]:right-0 data-[placement=right]:left-auto data-[placement=right]:h-full data-[placement=right]:max-h-full data-[placement=right]:w-80 data-[placement=right]:max-w-[85vw]">
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <DrawerTitle class="text-base font-semibold">Settings</DrawerTitle>
+                        <DrawerDescription class="text-sm text-zinc-600">A sheet on the dialog primitive: inert page, trapped focus, Escape to close.</DrawerDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <DrawerClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Close</DrawerClose>
+                    </div>
+                </div>
+            </DrawerContent>
+        </Drawer>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Controlled placement</h2>
+        <p class="text-sm text-zinc-600">
+            The page owns the open and placement signals; switching the placement changes
+            <code>data-placement</code> live, and the sheet repositions.
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => SetPlacement(0)">Right</button>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => SetPlacement(1)">Left</button>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => SetPlacement(2)">Top</button>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => SetPlacement(3)">Bottom</button>
+            <span class="text-sm text-zinc-600">Placement: @placement</span>
+        </div>
+        <Drawer @bind-Open="drawerOpen" Placement="@placement">
+            <DrawerTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Open controlled drawer</DrawerTrigger>
+            <DrawerContent class="fixed m-0 bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50 data-[placement=right]:inset-y-0 data-[placement=right]:right-0 data-[placement=right]:left-auto data-[placement=right]:h-full data-[placement=right]:max-h-full data-[placement=right]:w-80 data-[placement=right]:max-w-[85vw] data-[placement=left]:inset-y-0 data-[placement=left]:left-0 data-[placement=left]:right-auto data-[placement=left]:h-full data-[placement=left]:max-h-full data-[placement=left]:w-80 data-[placement=left]:max-w-[85vw] data-[placement=top]:inset-x-0 data-[placement=top]:top-0 data-[placement=top]:bottom-auto data-[placement=top]:w-full data-[placement=top]:max-w-full data-[placement=top]:h-64 data-[placement=top]:max-h-[50vh] data-[placement=bottom]:inset-x-0 data-[placement=bottom]:bottom-0 data-[placement=bottom]:top-auto data-[placement=bottom]:w-full data-[placement=bottom]:max-w-full data-[placement=bottom]:h-64 data-[placement=bottom]:max-h-[50vh]">
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <DrawerTitle class="text-base font-semibold">Controlled drawer</DrawerTitle>
+                        <DrawerDescription class="text-sm text-zinc-600">Shown from the @placement edge. Close it, or pick another placement and reopen.</DrawerDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <DrawerClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Done</DrawerClose>
+                    </div>
+                </div>
+            </DrawerContent>
+        </Drawer>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Swipe to dismiss (bottom)</h2>
+        <p class="text-sm text-zinc-600">
+            Drag the sheet downward: it follows the pointer through
+            <code>--nwui-drawer-swipe</code> while <code>data-swipe</code> reports the gesture
+            (<code>start</code>/<code>move</code>/<code>end</code>/<code>cancel</code>), and it
+            dismisses when released past halfway. Release short and it settles back. The
+            <code>touch-none</code> class (<code>touch-action: none</code>) is what lets a touch
+            drag reach the swipe instead of scrolling the page.
+        </p>
+        <Drawer Placement="bottom">
+            <DrawerTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Open swipeable drawer</DrawerTrigger>
+            <DrawerContent class="fixed m-0 top-auto inset-x-0 bottom-0 w-full max-w-full h-80 max-h-[85vh] touch-none bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50 [transform:translateY(var(--nwui-drawer-swipe,0px))] transition-transform data-[swiping]:transition-none">
+                <div class="space-y-4">
+                    <div class="mx-auto h-1.5 w-12 rounded-full bg-zinc-300" aria-hidden="true"></div>
+                    <div class="space-y-1">
+                        <DrawerTitle class="text-base font-semibold">Swipe me down</DrawerTitle>
+                        <DrawerDescription class="text-sm text-zinc-600">Drag the sheet (not the buttons) toward the bottom edge and let go.</DrawerDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <DrawerClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Close</DrawerClose>
+                    </div>
+                </div>
+            </DrawerContent>
+        </Drawer>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Snap points</h2>
+        <p class="text-sm text-zinc-600">
+            Snap points <code>0</code>, <code>0.5</code> and <code>1</code>: drag and release to
+            settle at the nearest, drag below the half point to dismiss. The sheet is translated
+            by <code>--nwui-drawer-swipe</code>; <code>--nwui-drawer-snap-size</code> carries the
+            settled visible size for CSS that would rather size than translate. The active snap
+            point is controlled here, so the page sees every settle: currently
+            <code>@activeSnap</code> (published on the content as <code>data-snap-point</code>).
+        </p>
+        <Drawer Placement="bottom" SnapPoints="@snapPoints" @bind-ActiveSnapPoint="activeSnap">
+            <DrawerTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Open snap-point drawer</DrawerTrigger>
+            <DrawerContent class="fixed m-0 top-auto inset-x-0 bottom-0 w-full max-w-full h-[70vh] touch-none bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50 [transform:translateY(var(--nwui-drawer-swipe,0px))] transition-transform data-[swiping]:transition-none">
+                <div class="space-y-4">
+                    <div class="mx-auto h-1.5 w-12 rounded-full bg-zinc-300" aria-hidden="true"></div>
+                    <div class="space-y-1">
+                        <DrawerTitle class="text-base font-semibold">Snap points</DrawerTitle>
+                        <DrawerDescription class="text-sm text-zinc-600">Drag up or down and release: the sheet settles at closed, half or full. Drag it most of the way down to dismiss.</DrawerDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <DrawerClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Close</DrawerClose>
+                    </div>
+                </div>
+            </DrawerContent>
+        </Drawer>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> drawerOpen = new(false);
+    private readonly Signal<string> placement = new("right");
+    private readonly Signal<DrawerSnapPoint> activeSnap = new(DrawerSnapPoint.Fraction(1));
+    private readonly System.Collections.Generic.IReadOnlyList<DrawerSnapPoint> snapPoints = new DrawerSnapPoint[]
+    {
+        DrawerSnapPoint.Fraction(0),
+        DrawerSnapPoint.Fraction(0.5),
+        DrawerSnapPoint.Fraction(1),
+    };
+
+    private void SetPlacement(int index) =>
+        placement.Value = index == 0 ? "right" : index == 1 ? "left" : index == 2 ? "top" : "bottom";
+}

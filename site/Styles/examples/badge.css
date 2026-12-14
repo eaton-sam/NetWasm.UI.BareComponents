@@ -1,0 +1,56 @@
+/* Example styles for the Badge family. The library has no variant prop: colour and layout
+   are consumer classes targeted through data-slot="badge" (the bc-badge class here). */
+
+.bc-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.bc-badge-success {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.bc-badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.bc-badge-error {
+  background: #ffe4e6;
+  color: #9f1239;
+}
+
+.bc-badge-outline {
+  border: 1px solid #d4d4d8;
+  color: #3f3f46;
+}
+
+.bc-badge-count {
+  background: #18181b;
+  color: #fff;
+  min-width: 1.5rem;
+  justify-content: center;
+}
+
+.bc-badge-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-badge-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bc-badge-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

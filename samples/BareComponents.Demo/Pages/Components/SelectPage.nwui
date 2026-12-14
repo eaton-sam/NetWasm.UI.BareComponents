@@ -1,0 +1,73 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Select</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A select-only combobox modeled on Kobalte's select and built on the
+            <code>NwUi.Primitives</code> select: a trigger button opens a listbox in the top
+            layer, the highlighted option takes the real focus, and Enter, Space or Tab picks
+            it while Escape closes without picking. Typing on the list (or on the closed
+            trigger) jumps by <code>TextValue</code> typeahead, skipping disabled options.
+            The value and the open state are ownable triples —
+            <code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code> and
+            <code>Open</code> / <code>DefaultOpen</code> / <code>OnOpenChange</code> — and
+            with <code>Name</code> set, a hidden input carries the value in a native form
+            submit.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Uncontrolled, grouped</h2>
+            <Select DefaultValue="se" class="block">
+                <SelectTrigger aria-label="Country" class="flex w-full items-center justify-between rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm text-zinc-900 disabled:opacity-40 data-[state=open]:border-zinc-900">
+                    <SelectValue Placeholder="Pick a country" />
+                </SelectTrigger>
+                <SelectContent SideOffset="@(4.0)" class="rounded-xl bg-white p-1 text-zinc-900 shadow-xl">
+                    <SelectGroup>
+                        <SelectLabel class="px-3 pt-1.5 text-xs font-medium text-zinc-500">Nordic</SelectLabel>
+                        <SelectItem Value="se" TextValue="Sweden" class="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=checked]:font-semibold">Sweden</SelectItem>
+                        <SelectItem Value="is" TextValue="Iceland" Disabled="@true" class="rounded-lg px-3 py-1.5 text-sm opacity-40">Iceland (soon)</SelectItem>
+                        <SelectItem Value="no" TextValue="Norway" class="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=checked]:font-semibold">Norway</SelectItem>
+                    </SelectGroup>
+                    <SelectSeparator class="my-1 border-t border-zinc-200" />
+                    <SelectItem Value="us" TextValue="United States" class="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=checked]:font-semibold">United States</SelectItem>
+                </SelectContent>
+            </Select>
+            <p class="text-sm text-zinc-600">Click the trigger or press ArrowDown, move with the arrows, and pick with Enter.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled, required, named</h2>
+            <p class="text-sm text-zinc-600">
+                The page owns the value signal with <code>bind-Value</code>; writing it from
+                the buttons below changes the selection without firing
+                <code>OnValueChange</code>, while user picks do. Current value:
+                @(fruit.Value ?? "(none)")
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="SelectSweden">Sweden</button>
+                <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="SelectUnitedStates">United States</button>
+            </div>
+            <Select @bind-Value="fruit" Name="country" Required="@true" class="block">
+                <SelectTrigger aria-label="Country" class="flex w-full items-center justify-between rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm text-zinc-900 disabled:opacity-40 data-[state=open]:border-zinc-900">
+                    <SelectValue Placeholder="Pick a country" />
+                </SelectTrigger>
+                <SelectContent SideOffset="@(4.0)" class="rounded-xl bg-white p-1 text-zinc-900 shadow-xl">
+                    <SelectItem Value="se" TextValue="Sweden" class="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=checked]:font-semibold">Sweden</SelectItem>
+                    <SelectItem Value="no" TextValue="Norway" class="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=checked]:font-semibold">Norway</SelectItem>
+                    <SelectItem Value="us" TextValue="United States" class="rounded-lg px-3 py-1.5 text-sm hover:bg-zinc-100 data-[highlighted]:bg-zinc-100 data-[state=checked]:font-semibold">United States</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<string?> fruit = new(null);
+
+    private void SelectSweden() => fruit.Value = "se";
+
+    private void SelectUnitedStates() => fruit.Value = "us";
+}

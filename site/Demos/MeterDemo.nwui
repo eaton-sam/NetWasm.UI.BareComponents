@@ -1,0 +1,34 @@
+@using System
+@using NetWasm.UI.BareComponents
+
+<section class="bc-meter-demo">
+    <Meter Value="@(65.0)" Low="@(25.0)" High="@(85.0)" Optimum="@(50.0)" class="bc-meter">
+        <div class="bc-meter-demo-heading">
+            <MeterLabel class="bc-meter-label">Storage used</MeterLabel>
+            <MeterValueLabel class="bc-meter-value-label" />
+        </div>
+        <MeterTrack class="bc-meter-track">
+            <MeterFill style="width: 65%" class="bc-meter-fill" />
+        </MeterTrack>
+    </Meter>
+    <p class="bc-meter-demo-status">65 GB of 100 GB - above the low threshold, inside the optimum region.</p>
+    <div class="bc-meter-demo-row">
+        <Button class="bc-button bc-button-outline" OnClick="@(() => storage.Value = Math.Max(0, storage.Value - 10))">-10 GB</Button>
+        <Button class="bc-button bc-button-outline" OnClick="@(() => storage.Value = Math.Min(100, storage.Value + 10))">+10 GB</Button>
+        <span class="bc-meter-demo-status">@storage GB used</span>
+    </div>
+    <Meter Value="@storage" Low="@(25.0)" High="@(85.0)" Optimum="@(50.0)" class="bc-meter">
+        <div class="bc-meter-demo-heading">
+            <MeterLabel class="bc-meter-label">Storage used</MeterLabel>
+            <MeterValueLabel class="bc-meter-value-label" />
+        </div>
+        <MeterTrack class="bc-meter-track">
+            <MeterFill style="@("width: " + (int)storage.Value + "%")" class="bc-meter-fill" />
+        </MeterTrack>
+    </Meter>
+    <p class="bc-meter-demo-status">The fill colour follows the published data-low, data-high and data-optimum flags.</p>
+</section>
+
+@code {
+    private readonly Signal<double> storage = new(72);
+}

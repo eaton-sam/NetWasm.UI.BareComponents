@@ -1,0 +1,59 @@
+@using NetWasm.UI.BareComponents.Forms
+@using NetWasm.UI.Date
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Time Field</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            The time companion of <code>DateField</code>: segmented hour, minute and second
+            spinbuttons on the culture-free <code>TimeValue</code> core. Typing fills a segment
+            and advances, arrows move focus, ArrowUp/ArrowDown increment and decrement with
+            wraparound (23 up goes to 0, 0:00 down goes to 23:59), Backspace removes a digit or
+            retreats and Delete clears. With <code>Hour12</code> the hour runs 1–12 and an AM/PM
+            segment appears — type <code>a</code> or <code>p</code>, or toggle it with the
+            arrows. The value composes only when every segment is in range (on a 12-hour clock
+            the period must be set); <code>Name</code> adds a hidden <code>HH:mm:ss</code> form
+            input.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">24-hour, uncontrolled</h2>
+            <TimeField Id="demo-alarm" DefaultValue="@initialTime" Name="alarm" class="space-y-1.5 [&_[data-slot=time-field-segment]]:w-12 [&_[data-slot=time-field-segment]]:rounded-lg [&_[data-slot=time-field-segment]]:border [&_[data-slot=time-field-segment]]:border-zinc-300 [&_[data-slot=time-field-segment]]:px-1 [&_[data-slot=time-field-segment]]:py-2 [&_[data-slot=time-field-segment]]:text-center [&_[data-slot=time-field-segment]]:text-sm [&_[data-slot=time-field-segment][data-invalid]]:border-rose-500">
+                <TimeFieldLabel class="block text-sm font-medium">Alarm</TimeFieldLabel>
+                <TimeFieldInput class="flex items-center gap-1 text-sm text-zinc-500" />
+                <TimeFieldDescription class="text-xs text-zinc-500">09:05:03 by default. Arrow up on the hour past 23 wraps to 0.</TimeFieldDescription>
+            </TimeField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">12-hour, controlled</h2>
+            <TimeField Id="demo-start" @bind-Value="start" OnValueChange="@ApplyStart" Hour12="@true" Name="starts" class="space-y-1.5 [&_[data-slot=time-field-segment]]:w-12 [&_[data-slot=time-field-segment]]:rounded-lg [&_[data-slot=time-field-segment]]:border [&_[data-slot=time-field-segment]]:border-zinc-300 [&_[data-slot=time-field-segment]]:px-1 [&_[data-slot=time-field-segment]]:py-2 [&_[data-slot=time-field-segment]]:text-center [&_[data-slot=time-field-segment]]:text-sm">
+                <TimeFieldLabel class="block text-sm font-medium">Starts at</TimeFieldLabel>
+                <TimeFieldInput class="flex items-center gap-1 text-sm text-zinc-500" />
+                <TimeFieldDescription class="text-xs text-zinc-500">Type p on the AM/PM segment to flip to PM. Last change: @startStatus</TimeFieldDescription>
+            </TimeField>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <TimeField Id="demo-locked-time" DefaultValue="@initialTime" Disabled="@true" class="space-y-1.5 [&_[data-slot=time-field-segment]]:w-12 [&_[data-slot=time-field-segment]]:rounded-lg [&_[data-slot=time-field-segment]]:border [&_[data-slot=time-field-segment]]:border-zinc-200 [&_[data-slot=time-field-segment]]:bg-zinc-100 [&_[data-slot=time-field-segment]]:px-1 [&_[data-slot=time-field-segment]]:py-2 [&_[data-slot=time-field-segment]]:text-center [&_[data-slot=time-field-segment]]:text-sm [&_[data-slot=time-field-segment]]:text-zinc-400">
+                <TimeFieldLabel class="block text-sm font-medium text-zinc-400">Locked time</TimeFieldLabel>
+                <TimeFieldInput class="flex items-center gap-1 text-sm text-zinc-400" />
+            </TimeField>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<TimeValue?> start = new(new TimeValue(14, 30, 0));
+    private readonly Signal<string> startStatus = new("none yet");
+    private readonly TimeValue? initialTime = new TimeValue(9, 5, 3);
+
+    private void ApplyStart(TimeValue? value)
+    {
+        start.Value = value;
+        startStatus.Value = value.HasValue ? value.Value.To12HourString() : "cleared or incomplete";
+    }
+}

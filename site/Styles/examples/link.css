@@ -1,0 +1,41 @@
+/* Example styles for the Link family: semantic classes plus the published data-disabled
+   state. Imported from tailwind.css. */
+
+.bc-link {
+  color: #0369a1;
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+
+.bc-link:hover {
+  text-decoration: underline;
+}
+
+.bc-link:focus-visible {
+  outline: 2px solid #0369a1;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.bc-link[data-disabled] {
+  color: #a1a1aa;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.bc-link-demo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bc-link-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.bc-link-demo-status {
+  color: #52525b;
+  font-size: 0.875rem;
+}

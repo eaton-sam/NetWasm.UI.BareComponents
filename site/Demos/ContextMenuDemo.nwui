@@ -1,0 +1,100 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Primitives
+
+<section class="bc-context-menu-demo">
+    <div class="bc-context-menu-demo-block">
+        <h3 class="bc-context-menu-demo-heading">Right-click area, uncontrolled</h3>
+        <p class="bc-context-menu-demo-note">The menu keeps its own open state. Right-click a spot in the area below and the menu opens at that spot (the browser menu is suppressed); long-press it on touch, or tab to it and press Shift+F10, which anchors at the area's top-left corner. The anchor point is published as <code>data-anchor-x</code>/<code>data-anchor-y</code> on the content. Once open it behaves like a dropdown menu, including the Share submenu: hover, click, Enter or ArrowRight opens it, ArrowLeft or Escape closes it back to the row, and selecting inside it closes the whole menu.</p>
+        <ContextMenu>
+            <ContextMenuTrigger class="bc-context-menu-trigger">Right-click, long-press, or Shift+F10 here</ContextMenuTrigger>
+            <ContextMenuContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-context-menu-content">
+                <ContextMenuItem TextValue="New" OnSelect="@OnNew" class="bc-context-menu-item">
+                    New
+                    <ContextMenuShortcut class="bc-context-menu-shortcut">Ctrl+N</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuItem TextValue="Save" OnSelect="@OnSave" class="bc-context-menu-item">Save</ContextMenuItem>
+                <ContextMenuSub>
+                    <ContextMenuSubTrigger TextValue="Share" class="bc-context-menu-sub-trigger">
+                        Share
+                        <span aria-hidden="true" class="bc-context-menu-sub-chevron">›</span>
+                    </ContextMenuSubTrigger>
+                    <ContextMenuSubContent Side="right" Align="start" class="bc-context-menu-sub-content">
+                        <ContextMenuItem TextValue="Email link" OnSelect="@OnEmail" class="bc-context-menu-item">Email link</ContextMenuItem>
+                        <ContextMenuItem TextValue="Copy link" OnSelect="@OnCopyLink" class="bc-context-menu-item">Copy link</ContextMenuItem>
+                    </ContextMenuSubContent>
+                </ContextMenuSub>
+                <ContextMenuSeparator class="bc-context-menu-separator" />
+                <ContextMenuCheckboxItem TextValue="Word wrap" @bind-Checked="wordWrap" OnCheckedChange="@ApplyWordWrap" OnSelect="@KeepOpenSelect" class="bc-context-menu-checkbox-item">
+                    <ContextMenuItemIndicator class="bc-context-menu-item-indicator">✓</ContextMenuItemIndicator>
+                    Word wrap
+                </ContextMenuCheckboxItem>
+                <ContextMenuRadioGroup @bind-Value="zoom" OnValueChange="@ApplyZoom" aria-label="Zoom" class="bc-context-menu-radio-group">
+                    <ContextMenuRadioItem Value="100" TextValue="100 percent" class="bc-context-menu-radio-item">
+                        <ContextMenuItemIndicator class="bc-context-menu-item-indicator">✓</ContextMenuItemIndicator>
+                        100%
+                    </ContextMenuRadioItem>
+                    <ContextMenuRadioItem Value="200" TextValue="200 percent" class="bc-context-menu-radio-item">
+                        <ContextMenuItemIndicator class="bc-context-menu-item-indicator">✓</ContextMenuItemIndicator>
+                        200%
+                    </ContextMenuRadioItem>
+                </ContextMenuRadioGroup>
+            </ContextMenuContent>
+        </ContextMenu>
+        <p class="bc-context-menu-demo-note">Last action: @status</p>
+    </div>
+
+    <div class="bc-context-menu-demo-block">
+        <h3 class="bc-context-menu-demo-heading">Controlled area</h3>
+        <p class="bc-context-menu-demo-note">The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>, so a right-click (or Shift+F10) on this area reports through the handler below.</p>
+        <ContextMenu @bind-Open="menuOpen" OnOpenChange="@ApplyMenuOpen">
+            <ContextMenuTrigger class="bc-context-menu-trigger">Controlled area — right-click here</ContextMenuTrigger>
+            <ContextMenuContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-context-menu-content">
+                <ContextMenuItem TextValue="Refresh" OnSelect="@OnRefresh" class="bc-context-menu-item">Refresh</ContextMenuItem>
+                <ContextMenuItem TextValue="Settings" OnSelect="@OnSettings" class="bc-context-menu-item">Settings</ContextMenuItem>
+            </ContextMenuContent>
+        </ContextMenu>
+        <p class="bc-context-menu-demo-note">Last reported change: @controlledStatus.</p>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> menuOpen = new(false);
+    private readonly Signal<bool> wordWrap = new(true);
+    private readonly Signal<string> zoom = new("100");
+    private readonly Signal<string> status = new("none yet");
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void ApplyMenuOpen(bool open)
+    {
+        menuOpen.Value = open;
+        controlledStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void Pick(string what) => status.Value = what;
+
+    private void OnNew(MenuSelectEventArgs e) => Pick("New");
+
+    private void OnSave(MenuSelectEventArgs e) => Pick("Save");
+
+    private void OnEmail(MenuSelectEventArgs e) => Pick("Email link (from the Share submenu)");
+
+    private void OnCopyLink(MenuSelectEventArgs e) => Pick("Link copied (from the Share submenu)");
+
+    private void OnRefresh(MenuSelectEventArgs e) => Pick("Refresh");
+
+    private void OnSettings(MenuSelectEventArgs e) => Pick("Settings");
+
+    private void KeepOpenSelect(MenuSelectEventArgs e) => e.KeepOpen = true;
+
+    private void ApplyWordWrap(bool wrapped)
+    {
+        wordWrap.Value = wrapped;
+        Pick(wrapped ? "Word wrap on" : "Word wrap off");
+    }
+
+    private void ApplyZoom(string value)
+    {
+        zoom.Value = value;
+        Pick("Zoom " + value + "%");
+    }
+}

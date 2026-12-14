@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Services.AddLazy<TService, TImplementation>() interceptors (the NwUi package sets this for consumers). -->
+    <InterceptorsNamespaces>$(InterceptorsNamespaces);NetWasm.UI.Generated</InterceptorsNamespaces>
+  </PropertyGroup>
+  <!-- Debug builds keep signal values across dev-server reloads (the NwUi package sets this for consumers). -->
+  <ItemGroup>
+    <CompilerVisibleProperty Include="Configuration;NetWasmUIDevState" />
+  </ItemGroup>
+</Project>

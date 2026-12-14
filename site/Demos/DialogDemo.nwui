@@ -1,0 +1,70 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-dialog-demo">
+    <div class="bc-dialog-demo-block">
+        <h3 class="bc-dialog-demo-heading">Edit profile, controlled</h3>
+        <p class="bc-dialog-demo-note">The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>. Escape, a backdrop click, Cancel and Save all report through that handler; focus returns to the trigger when the dialog closes.</p>
+        <Dialog @bind-Open="editOpen" OnOpenChange="@ApplyEditOpen">
+            <DialogTrigger class="bc-dialog-trigger">Edit profile</DialogTrigger>
+            <DialogContent class="bc-dialog-content">
+                <div class="bc-dialog-body">
+                    <div class="bc-dialog-heading">
+                        <DialogTitle class="bc-dialog-title">Edit profile</DialogTitle>
+                        <DialogDescription class="bc-dialog-description">Change your details and save. Escape or a click on the backdrop closes without saving.</DialogDescription>
+                    </div>
+                    <form class="bc-dialog-form" @onsubmit="SaveProfile" @onsubmit:preventDefault="true">
+                        <div class="bc-dialog-field">
+                            <label for="bc-dialog-name" class="bc-dialog-label">Name</label>
+                            <input @bind="draftName" id="bc-dialog-name" type="text" class="bc-dialog-input" />
+                        </div>
+                        <div class="bc-dialog-field">
+                            <label for="bc-dialog-role" class="bc-dialog-label">Role</label>
+                            <input @bind="draftRole" id="bc-dialog-role" type="text" class="bc-dialog-input" />
+                        </div>
+                        <div class="bc-dialog-actions">
+                            <DialogClose type="button" class="bc-dialog-button-secondary">Cancel</DialogClose>
+                            <DialogClose type="button" class="bc-dialog-button-primary" @onclick="SaveProfile">Save changes</DialogClose>
+                        </div>
+                    </form>
+                </div>
+            </DialogContent>
+        </Dialog>
+        <p class="bc-dialog-demo-note">Saved: @savedText. Last open change: @editStatus.</p>
+    </div>
+
+    <div class="bc-dialog-demo-block">
+        <h3 class="bc-dialog-demo-heading">Uncontrolled</h3>
+        <p class="bc-dialog-demo-note">No signal at all: the dialog keeps its own open state, and the trigger publishes <code>data-state="open"</code> while it is open.</p>
+        <Dialog>
+            <DialogTrigger class="bc-dialog-trigger">About this dialog</DialogTrigger>
+            <DialogContent class="bc-dialog-content">
+                <div class="bc-dialog-body">
+                    <div class="bc-dialog-heading">
+                        <DialogTitle class="bc-dialog-title">About this dialog</DialogTitle>
+                        <DialogDescription class="bc-dialog-description">A native <code>&lt;dialog&gt;</code> shown with <code>showModal()</code>: the browser puts it in the top layer, makes the rest of the page inert and traps focus inside.</DialogDescription>
+                    </div>
+                    <div class="bc-dialog-actions">
+                        <DialogClose class="bc-dialog-button-secondary">Close</DialogClose>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> editOpen = new(false);
+    private readonly Signal<string> draftName = new("Ada Lovelace");
+    private readonly Signal<string> draftRole = new("Engineer");
+    private readonly Signal<string> savedText = new("Ada Lovelace, Engineer");
+    private readonly Signal<string> editStatus = new("none yet");
+
+    private void ApplyEditOpen(bool open)
+    {
+        editOpen.Value = open;
+        editStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void SaveProfile() =>
+        savedText.Value = draftName.Value + ", " + draftRole.Value;
+}

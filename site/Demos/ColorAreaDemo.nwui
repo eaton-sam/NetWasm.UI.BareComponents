@@ -1,0 +1,44 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="bc-color-area-demo">
+    <div class="bc-color-area-demo-block">
+        <h3 class="bc-color-area-demo-heading">Drag saturation and lightness, controlled</h3>
+        <p class="bc-color-area-demo-note">A two-dimensional picker over HSL saturation (x, left to right) and lightness (y, bottom to top) with the hue fixed: drag the thumb or press the area, or focus the thumb and step with the arrow keys (1% per step, 10% with Shift, PageUp/PageDown on lightness, Home/End to both bounds). The page owns the value signal with <code>@("@bind-Value")</code> and writes it back in <code>OnValueChange</code>. The thumb publishes its position as <code>--nwui-color-area-x</code>/<code>--nwui-color-area-y</code> and the hue as <code>--nwui-color-area-hue</code> — this page's CSS paints the gradient and places the thumb from those variables.</p>
+        <div class="bc-color-area-demo-current">
+            <ColorSwatch Color="@swatchColor" class="bc-color-area-preview-swatch" />
+            <span>Current: @colorText</span>
+        </div>
+        <ColorArea @bind-Value="color" OnValueChange="@ApplyColor" XName="saturation" YName="lightness" class="bc-color-area">
+            <ColorAreaLabel class="bc-color-area-label">Color</ColorAreaLabel>
+            <ColorAreaBackground class="bc-color-area-background">
+                <ColorAreaThumb class="bc-color-area-thumb" />
+            </ColorAreaBackground>
+        </ColorArea>
+    </div>
+
+    <div class="bc-color-area-demo-block">
+        <h3 class="bc-color-area-demo-heading">Disabled</h3>
+        <p class="bc-color-area-demo-note">Disabled removes the thumb's tab stop and ignores pointer and keyboard input.</p>
+        <ColorArea DefaultValue="@locked" Disabled="@true" class="bc-color-area">
+            <ColorAreaLabel class="bc-color-area-label">Color (disabled)</ColorAreaLabel>
+            <ColorAreaBackground class="bc-color-area-background bc-color-area-background-small">
+                <ColorAreaThumb class="bc-color-area-thumb" />
+            </ColorAreaBackground>
+        </ColorArea>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue> color = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<ColorValue?> swatchColor = new(new ColorValue(51, 102, 153, 1.0));
+    private readonly Signal<string> colorText = new("rgb(51, 102, 153)");
+    private readonly ColorValue? locked = new ColorValue(255, 0, 0, 1.0);
+
+    private void ApplyColor(ColorValue value)
+    {
+        color.Value = value;
+        swatchColor.Value = value;
+        colorText.Value = value.ToCssString();
+    }
+}

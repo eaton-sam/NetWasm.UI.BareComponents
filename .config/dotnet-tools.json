@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "tailwindcss.cli": {
+      "version": "4.3.3",
+      "commands": [
+        "tailwindcss"
+      ],
+      "rollForward": false
+    }
+  }
+}

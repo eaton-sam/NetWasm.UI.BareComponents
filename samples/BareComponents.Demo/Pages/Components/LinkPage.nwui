@@ -1,0 +1,44 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Link</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            The library's link is a native anchor that guards its click: while <code>Disabled</code> it
+            publishes no <code>href</code>, sets <code>aria-disabled</code> and <code>data-disabled</code>,
+            and <code>OnClick</code> never fires. (The demo's own navigation uses the framework router
+            <code>Link</code> instead — a plain anchor would reload the page.)
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Variants</h2>
+        <ul class="space-y-2 text-sm">
+            <li>@render(DemoLink("/components/button", "A normal link to the Button page"))</li>
+            <li>@render(DemoLink("/components/button", "A disabled link (no href)", disabled: true))</li>
+            <li>@render(CountingLink()) <span class="text-zinc-600">Clicked @clicks times</span></li>
+        </ul>
+    </div>
+</section>
+
+@code {
+    // <Link> in a template is the framework's router link, so the library's own Link is
+    // built in code here — the same component, through its Href/Disabled/OnClick props.
+    private NetWasm.UI.BareComponents.Link DemoLink(string href, string text, bool disabled = false) => new()
+    {
+        Href = href,
+        Disabled = disabled,
+        ChildContent = new Slot(() => Text(text)),
+        Attributes = new Content[] { Class("font-medium text-sky-700 underline-offset-4 hover:underline data-[disabled]:cursor-not-allowed data-[disabled]:text-zinc-400 data-[disabled]:no-underline") },
+    };
+
+    private NetWasm.UI.BareComponents.Link CountingLink() => new()
+    {
+        Href = "/components/link",
+        OnClick = () => clicks.Value++,
+        ChildContent = new Slot(() => Text("A link with a guarded click handler")),
+        Attributes = new Content[] { Class("font-medium text-sky-700 underline-offset-4 hover:underline") },
+    };
+
+    private readonly Signal<int> clicks = new(0);
+}

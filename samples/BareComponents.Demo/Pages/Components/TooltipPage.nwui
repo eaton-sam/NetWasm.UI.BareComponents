@@ -1,0 +1,51 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Tooltip</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A short description of its trigger, shown after a hover delay (mouse or pen only —
+            touch is ignored) and at once on keyboard focus. A <code>TooltipProvider</code>
+            shares the delays with every tooltip inside it: after one has been open, the next
+            opens without delay for a short skip window, so moving along a toolbar does not
+            wait on every button.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Provider delays, hover and focus</h2>
+        <p class="text-sm text-zinc-600">
+            Rest the pointer on a button, or tab to it. Moving straight from one finished
+            tooltip to the next skips the delay.
+        </p>
+        <TooltipProvider DelayMs="@(500)" SkipDelayMs="@(300)">
+            <div class="flex flex-wrap items-center gap-2">
+                <Tooltip>
+                    <TooltipTrigger aria-label="Bold" class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm font-semibold hover:bg-zinc-100">B</TooltipTrigger>
+                    <TooltipContent SideOffset="@(6.0)" class="rounded-md bg-zinc-900 px-2.5 py-1 text-xs text-white shadow-lg">Bold</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger aria-label="Italic" class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm italic hover:bg-zinc-100">I</TooltipTrigger>
+                    <TooltipContent SideOffset="@(6.0)" class="rounded-md bg-zinc-900 px-2.5 py-1 text-xs text-white shadow-lg">Italic</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger aria-label="Underline" class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 bg-white text-sm underline hover:bg-zinc-100">U</TooltipTrigger>
+                    <TooltipContent Side="bottom" SideOffset="@(6.0)" class="rounded-md bg-zinc-900 px-2.5 py-1 text-xs text-white shadow-lg">Underline</TooltipContent>
+                </Tooltip>
+            </div>
+        </TooltipProvider>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Per-tooltip delay, no provider</h2>
+        <p class="text-sm text-zinc-600">
+            Without a provider a tooltip uses the defaults (700&nbsp;ms), unless its own
+            <code>DelayMs</code> says otherwise — this one opens after 200&nbsp;ms. The pointer
+            can move into the text to keep reading it, and Escape dismisses it.
+        </p>
+        <Tooltip DelayMs="@(200)">
+            <TooltipTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Hover me</TooltipTrigger>
+            <TooltipContent Side="right" SideOffset="@(8.0)" class="rounded-md bg-zinc-900 px-2.5 py-1 text-xs text-white shadow-lg">A quick tooltip to the right</TooltipContent>
+        </Tooltip>
+    </div>
+</section>

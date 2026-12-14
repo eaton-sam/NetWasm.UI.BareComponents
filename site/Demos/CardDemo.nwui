@@ -1,0 +1,33 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-card-demo">
+    <Card class="bc-card">
+        <CardHeader class="bc-card-header">
+            <div class="bc-card-heading">
+                <CardTitle class="bc-card-title">Quarterly report</CardTitle>
+                <CardDescription class="bc-card-description">A summary of the last three months.</CardDescription>
+            </div>
+            <CardHeaderAction>
+                @if (shared.Value) {
+                    <Badge class="bc-badge bc-badge-success">Shared</Badge>
+                } else {
+                    <Badge class="bc-badge bc-badge-outline">Private</Badge>
+                }
+            </CardHeaderAction>
+        </CardHeader>
+        <CardContent class="bc-card-content">
+            Revenue grew steadily through the quarter, driven by new subscriptions. All figures are
+            provisional until finance signs off at the end of the month.
+        </CardContent>
+        <CardFooter class="bc-card-footer">
+            <Button class="bc-button" OnClick="@(() => opens.Value++)">Open report</Button>
+            <Button class="bc-button bc-button-outline" OnClick="@(() => shared.Value = !shared.Value)">Toggle sharing</Button>
+            <span class="bc-card-demo-status">Opened @opens times</span>
+        </CardFooter>
+    </Card>
+</section>
+
+@code {
+    private readonly Signal<bool> shared = new(true);
+    private readonly Signal<int> opens = new(0);
+}

@@ -1,0 +1,82 @@
+@using NetWasm.UI.BareComponents.Forms
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Checkbox</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A native <code>&lt;input type="checkbox"&gt;</code> is the widget; the control is a styled
+            box around an indicator that only renders while checked or indeterminate. Every part
+            publishes exactly one of <code>data-checked</code> / <code>data-indeterminate</code> /
+            <code>data-unchecked</code>. The checked state is an ownable triple —
+            <code>Checked</code> / <code>DefaultChecked</code> / <code>OnCheckedChange</code> —
+            and clicking the control or the label toggles the input (the control also moves
+            focus to it). Below, the input is hidden with Tailwind's <code>sr-only</code> and the
+            control keys off the data attributes.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
+            <Checkbox Id="demo-accept" @bind-Checked="accepted" Name="terms" Value="yes" class="flex items-center gap-2">
+                <CheckboxInput class="peer sr-only" />
+                <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white data-[indeterminate]:border-sky-600 data-[indeterminate]:bg-sky-600 data-[indeterminate]:text-white data-[disabled]:opacity-50">
+                    <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                </CheckboxControl>
+                <CheckboxLabel class="text-sm font-medium text-zinc-800 data-[disabled]:text-zinc-400">I agree to the terms</CheckboxLabel>
+            </Checkbox>
+            <p class="text-sm text-zinc-600">Accepted: @if (accepted.Value) { <span>yes</span> } else { <span>no</span> }.</p>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Indeterminate (reactive)</h2>
+            <Checkbox Id="demo-select-some" Indeterminate="@someIndeterminate" class="flex items-center gap-2">
+                <CheckboxInput class="peer sr-only" />
+                <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white data-[indeterminate]:border-sky-600 data-[indeterminate]:bg-sky-600 data-[indeterminate]:text-white">
+                    <CheckboxIndicator class="text-xs leading-none">–</CheckboxIndicator>
+                </CheckboxControl>
+                <CheckboxLabel class="text-sm font-medium text-zinc-800">Select some</CheckboxLabel>
+            </Checkbox>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => someIndeterminate.Value = !someIndeterminate.Value">Toggle indeterminate</button>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Required, with an error</h2>
+            <Checkbox Id="demo-consent" Required="@true" Invalid="@consentInvalid" class="flex items-start gap-2">
+                <CheckboxInput class="peer sr-only" />
+                <CheckboxControl class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-600 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white data-[invalid]:border-rose-500">
+                    <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                </CheckboxControl>
+                <div class="space-y-1">
+                    <CheckboxLabel class="block text-sm font-medium text-zinc-800">
+                        Email me product updates
+                        <template slot="RequiredIndicator"><span class="text-rose-600">*</span></template>
+                    </CheckboxLabel>
+                    <div>
+                        @if (consentInvalid.Value) {
+                            <CheckboxError class="text-xs font-medium text-rose-600">Consent is required to continue.</CheckboxError>
+                        }
+                    </div>
+                </div>
+            </Checkbox>
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => consentInvalid.Value = !consentInvalid.Value">Toggle invalid</button>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Disabled</h2>
+            <Checkbox Id="demo-locked" DefaultChecked="@true" Disabled="@true" class="flex items-center gap-2">
+                <CheckboxInput class="peer sr-only" />
+                <CheckboxControl class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-transparent opacity-50 data-[checked]:border-sky-600 data-[checked]:bg-sky-600 data-[checked]:text-white">
+                    <CheckboxIndicator class="text-xs leading-none">✓</CheckboxIndicator>
+                </CheckboxControl>
+                <CheckboxLabel class="text-sm font-medium text-zinc-400">Locked by your workspace admin</CheckboxLabel>
+            </Checkbox>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> accepted = new(false);
+    private readonly Signal<bool> someIndeterminate = new(true);
+    private readonly Signal<bool> consentInvalid = new(true);
+}

@@ -1,0 +1,39 @@
+@using NetWasm.UI.BareComponents
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Button</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A native <code>button</code> that publishes <code>data-disabled</code>. Styling is entirely
+            the consumer's: the variants below differ only in the Tailwind classes the demo passes in.
+        </p>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Variants</h2>
+        <div class="flex flex-wrap items-center gap-2">
+            <Button class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50">Primary</Button>
+            <Button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50">Outline</Button>
+            <Button class="rounded-lg px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50">Ghost</Button>
+            <Button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50" Disabled="@true">Disabled</Button>
+        </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
+        <h2 class="text-sm font-medium text-zinc-500">Reactive state</h2>
+        <p class="text-sm text-zinc-600">
+            <code>Disabled</code> follows a signal, so flipping the signal disables the button and
+            publishes <code>data-disabled</code>. Clicks are counted the same way.
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => disabled.Value = !disabled.Value">Toggle disabled</button>
+            <Button class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50" Disabled="@disabled" @onclick="() => clicks.Value++">Click me</Button>
+            <span class="text-sm text-zinc-600">Disabled: @disabled · Clicks: @clicks</span>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> disabled = new(false);
+    private readonly Signal<int> clicks = new(0);
+}

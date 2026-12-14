@@ -1,0 +1,116 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Primitives
+
+<section class="bc-dropdown-menu-demo">
+    <div class="bc-dropdown-menu-demo-block">
+        <h3 class="bc-dropdown-menu-demo-heading">Actions, uncontrolled</h3>
+        <p class="bc-dropdown-menu-demo-note">The menu keeps its own open state. ArrowDown opens it on the first item; arrows, Home and End move between items (skipping the disabled one), and typing jumps by each item's <code>TextValue</code>. Selecting the checkbox toggles it and stays open through <code>KeepOpen</code>; the radio items share one controlled value. The Share row opens a submenu on hover, click, Enter or ArrowRight; ArrowLeft or Escape closes it back to the row, and selecting inside it closes the whole menu.</p>
+        <DropdownMenu>
+            <DropdownMenuTrigger class="bc-dropdown-menu-trigger">Actions</DropdownMenuTrigger>
+            <DropdownMenuContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-dropdown-menu-content">
+                <DropdownMenuLabel class="bc-dropdown-menu-label">File</DropdownMenuLabel>
+                <DropdownMenuItem TextValue="New" OnSelect="@OnNew" class="bc-dropdown-menu-item">
+                    New
+                    <DropdownMenuShortcut class="bc-dropdown-menu-shortcut">Ctrl+N</DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuItem TextValue="Open" Disabled="@true" class="bc-dropdown-menu-item">Open (disabled)</DropdownMenuItem>
+                <DropdownMenuItem TextValue="Save" OnSelect="@OnSave" class="bc-dropdown-menu-item">
+                    Save
+                    <DropdownMenuShortcut class="bc-dropdown-menu-shortcut">Ctrl+S</DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger TextValue="Share" class="bc-dropdown-menu-sub-trigger">
+                        Share
+                        <span aria-hidden="true" class="bc-dropdown-menu-sub-chevron">›</span>
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent Side="right" Align="start" class="bc-dropdown-menu-sub-content">
+                        <DropdownMenuItem TextValue="Email link" OnSelect="@OnEmail" class="bc-dropdown-menu-item">Email link</DropdownMenuItem>
+                        <DropdownMenuItem TextValue="Copy link" OnSelect="@OnCopyLink" class="bc-dropdown-menu-item">Copy link</DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSeparator class="bc-dropdown-menu-separator" />
+                <DropdownMenuGroup aria-label="View" class="bc-dropdown-menu-group">
+                    <DropdownMenuLabel class="bc-dropdown-menu-label">View</DropdownMenuLabel>
+                    <DropdownMenuCheckboxItem TextValue="Word wrap" @bind-Checked="wordWrap" OnCheckedChange="@ApplyWordWrap" OnSelect="@KeepOpenSelect" class="bc-dropdown-menu-checkbox-item">
+                        <DropdownMenuItemIndicator class="bc-dropdown-menu-item-indicator">✓</DropdownMenuItemIndicator>
+                        Word wrap
+                    </DropdownMenuCheckboxItem>
+                    <DropdownMenuRadioGroup @bind-Value="zoom" OnValueChange="@ApplyZoom" aria-label="Zoom" class="bc-dropdown-menu-radio-group">
+                        <DropdownMenuRadioItem Value="100" TextValue="100 percent" class="bc-dropdown-menu-radio-item">
+                            <DropdownMenuItemIndicator class="bc-dropdown-menu-item-indicator">✓</DropdownMenuItemIndicator>
+                            100%
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem Value="200" TextValue="200 percent" class="bc-dropdown-menu-radio-item">
+                            <DropdownMenuItemIndicator class="bc-dropdown-menu-item-indicator">✓</DropdownMenuItemIndicator>
+                            200%
+                        </DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
+        <p class="bc-dropdown-menu-demo-note">Last action: @status</p>
+    </div>
+
+    <div class="bc-dropdown-menu-demo-block">
+        <h3 class="bc-dropdown-menu-demo-heading">Controlled open</h3>
+        <p class="bc-dropdown-menu-demo-note">The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>. The page buttons write the signal directly, without firing that handler, while user actions inside the menu report through it.</p>
+        <div class="bc-dropdown-menu-demo-row">
+            <button type="button" class="bc-dropdown-menu-demo-button" @onclick="OpenFromPage">Open from the page</button>
+            <button type="button" class="bc-dropdown-menu-demo-button" @onclick="CloseFromPage">Close from the page</button>
+            <span class="bc-dropdown-menu-demo-note">Last reported change: @controlledStatus.</span>
+        </div>
+        <DropdownMenu @bind-Open="menuOpen" OnOpenChange="@ApplyMenuOpen">
+            <DropdownMenuTrigger class="bc-dropdown-menu-trigger">Open controlled menu</DropdownMenuTrigger>
+            <DropdownMenuContent Side="bottom" Align="start" SideOffset="@(4.0)" class="bc-dropdown-menu-content">
+                <DropdownMenuItem TextValue="Refresh" OnSelect="@OnRefresh" class="bc-dropdown-menu-item">Refresh</DropdownMenuItem>
+                <DropdownMenuItem TextValue="Settings" OnSelect="@OnSettings" class="bc-dropdown-menu-item">Settings</DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> menuOpen = new(false);
+    private readonly Signal<bool> wordWrap = new(true);
+    private readonly Signal<string> zoom = new("100");
+    private readonly Signal<string> status = new("none yet");
+    private readonly Signal<string> controlledStatus = new("none yet");
+
+    private void ApplyMenuOpen(bool open)
+    {
+        menuOpen.Value = open;
+        controlledStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void OpenFromPage() => menuOpen.Value = true;
+
+    private void CloseFromPage() => menuOpen.Value = false;
+
+    private void Pick(string what) => status.Value = what;
+
+    private void OnNew(MenuSelectEventArgs e) => Pick("New");
+
+    private void OnSave(MenuSelectEventArgs e) => Pick("Save");
+
+    private void OnEmail(MenuSelectEventArgs e) => Pick("Email link (from the Share submenu)");
+
+    private void OnCopyLink(MenuSelectEventArgs e) => Pick("Link copied (from the Share submenu)");
+
+    private void OnRefresh(MenuSelectEventArgs e) => Pick("Refresh");
+
+    private void OnSettings(MenuSelectEventArgs e) => Pick("Settings");
+
+    private void KeepOpenSelect(MenuSelectEventArgs e) => e.KeepOpen = true;
+
+    private void ApplyWordWrap(bool wrapped)
+    {
+        wordWrap.Value = wrapped;
+        Pick(wrapped ? "Word wrap on" : "Word wrap off");
+    }
+
+    private void ApplyZoom(string value)
+    {
+        zoom.Value = value;
+        Pick("Zoom " + value + "%");
+    }
+}

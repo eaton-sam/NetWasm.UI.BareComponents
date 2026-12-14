@@ -1,0 +1,79 @@
+@using NetWasm.UI.BareComponents
+@using NetWasm.UI.Color
+
+<section class="space-y-6">
+    <div class="space-y-2">
+        <h1 class="text-2xl font-semibold tracking-tight">Color Swatch</h1>
+        <p class="max-w-2xl text-sm text-zinc-600">
+            A span that presents one color from the culture-free <code>ColorValue</code> core. It
+            publishes <code>data-color</code> (hex), <code>data-alpha</code> while translucent, and
+            the <code>--nwui-color</code> / <code>--nwui-color-alpha</code> custom properties — this
+            page's CSS paints the swatches from those variables, and
+            <code>data-checkerboard</code> hints at drawing a transparency checkerboard. No color,
+            no data attributes, transparent variables.
+        </p>
+    </div>
+
+    <div class="max-w-md space-y-5 rounded-xl border border-zinc-200 p-4">
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Opaque colors</h2>
+            <div class="flex flex-wrap items-end gap-4">
+                <div class="space-y-1">
+                    <ColorSwatch Color="@red" class="block h-16 w-24 rounded-lg border border-zinc-300 [background:var(--nwui-color)]" />
+                    <p class="text-xs text-zinc-500">#FF0000</p>
+                </div>
+                <div class="space-y-1">
+                    <ColorSwatch Color="@steel" class="block h-16 w-24 rounded-lg border border-zinc-300 [background:var(--nwui-color)]" />
+                    <p class="text-xs text-zinc-500">#336699</p>
+                </div>
+                <div class="space-y-1">
+                    <ColorSwatch class="block h-16 w-24 rounded-lg border border-dashed border-zinc-300" />
+                    <p class="text-xs text-zinc-500">No color</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Translucent, with the checkerboard hint</h2>
+            <div class="flex flex-wrap items-end gap-4">
+                <div class="space-y-1">
+                    <ColorSwatch Color="@picked" Checkerboard="@true" class="block h-16 w-28 rounded-lg border border-zinc-300 [background-color:var(--nwui-color)] [background-image:conic-gradient(rgba(0,0,0,0.15)_25%,transparent_0_50%,rgba(0,0,0,0.15)_0_75%,transparent_0)] [background-size:16px_16px]" />
+                    <p class="text-xs text-zinc-500">@pickedText</p>
+                </div>
+                <div class="flex gap-1.5">
+                    <button class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="PickRed">Red</button>
+                    <button class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="PickFadedBlue">Faded blue</button>
+                    <button class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="PickClear">Clear</button>
+                </div>
+            </div>
+            <p class="text-xs text-zinc-500">The swatch follows the signal: <code>data-alpha</code> appears while the color is translucent.</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<ColorValue?> picked = new(new ColorValue(255, 0, 0, 0.5));
+    private readonly Signal<string> pickedText = new("rgba(255, 0, 0, 0.5)");
+    private readonly ColorValue? red = new ColorValue(255, 0, 0, 1.0);
+    private readonly ColorValue? steel = new ColorValue(51, 102, 153, 1.0);
+
+    private void PickRed()
+    {
+        var color = new ColorValue(255, 0, 0, 1.0);
+        picked.Value = color;
+        pickedText.Value = color.ToCssString();
+    }
+
+    private void PickFadedBlue()
+    {
+        var color = new ColorValue(51, 102, 153, 0.5);
+        picked.Value = color;
+        pickedText.Value = color.ToCssString();
+    }
+
+    private void PickClear()
+    {
+        picked.Value = null;
+        pickedText.Value = "none (transparent)";
+    }
+}

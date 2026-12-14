@@ -1,0 +1,59 @@
+@using NetWasm.UI.BareComponents
+
+<section class="bc-popover-demo">
+    <div class="bc-popover-demo-block">
+        <h3 class="bc-popover-demo-heading">Filters, controlled</h3>
+        <p class="bc-popover-demo-note">A non-modal panel anchored to its trigger (there is no separate anchor part): a native <code>popover="auto"</code> element that Escape and an outside click dismiss. The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>; placement comes from the content's <code>Side</code>/<code>Align</code> props.</p>
+        <div class="bc-popover-demo-row">
+            <button type="button" class="bc-popover-demo-button" @onclick="OpenFromPage">Open from the page</button>
+            <button type="button" class="bc-popover-demo-button" @onclick="CloseFromPage">Close from the page</button>
+            <span class="bc-popover-demo-note">Last change: @popoverStatus.</span>
+        </div>
+        <Popover @bind-Open="popoverOpen" OnOpenChange="@ApplyPopoverOpen">
+            <PopoverTrigger class="bc-popover-trigger">Filters</PopoverTrigger>
+            <PopoverContent Side="bottom" Align="start" SideOffset="@(8.0)" aria-label="Filters" class="bc-popover-content">
+                <div class="bc-popover-body">
+                    <p class="bc-popover-title">Filters</p>
+                    <p class="bc-popover-text">Narrow the list below. Close with Done, Escape, a click outside, or the page button above.</p>
+                    <div class="bc-popover-field">
+                        <label for="bc-popover-filter" class="bc-popover-label">Contains</label>
+                        <input @bind="filter" id="bc-popover-filter" type="text" placeholder="Type to filter" class="bc-popover-input" />
+                    </div>
+                    <PopoverClose class="bc-popover-button-secondary">Done</PopoverClose>
+                </div>
+            </PopoverContent>
+        </Popover>
+        <p class="bc-popover-demo-note">Filter text: @(filter.Value.Length == 0 ? "(empty)" : filter.Value)</p>
+    </div>
+
+    <div class="bc-popover-demo-block">
+        <h3 class="bc-popover-demo-heading">Placed above, uncontrolled</h3>
+        <p class="bc-popover-demo-note">The popover keeps its own open state. Focus moves into the panel on open and back to the trigger on close; <code>data-side</code> on the content tells where it actually ended up after collision handling.</p>
+        <Popover>
+            <PopoverTrigger class="bc-popover-trigger">Share</PopoverTrigger>
+            <PopoverContent Side="top" Align="center" SideOffset="@(8.0)" aria-label="Share" class="bc-popover-content">
+                <div class="bc-popover-body">
+                    <p class="bc-popover-title">Share this page</p>
+                    <p class="bc-popover-text">Placed above its trigger this time. Anyone with the link can view it.</p>
+                    <PopoverClose class="bc-popover-button-secondary">Done</PopoverClose>
+                </div>
+            </PopoverContent>
+        </Popover>
+    </div>
+</section>
+
+@code {
+    private readonly Signal<bool> popoverOpen = new(false);
+    private readonly Signal<string> popoverStatus = new("none yet");
+    private readonly Signal<string> filter = new("");
+
+    private void ApplyPopoverOpen(bool open)
+    {
+        popoverOpen.Value = open;
+        popoverStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void OpenFromPage() => popoverOpen.Value = true;
+
+    private void CloseFromPage() => popoverOpen.Value = false;
+}
