@@ -7,8 +7,9 @@ using static NetWasm.UI.Html;
 namespace BareComponents.Site;
 
 /// <summary>
-/// The site layout: a header (brand, Components and API links), a sidebar grouped by area
-/// (from <see cref="SiteCatalog"/>), the routed main area and a footer.
+/// The site layout: a header (brand, Getting Started, Components and API links), a sidebar with
+/// an Overview group and the component areas (from <see cref="SiteCatalog"/>), the routed main
+/// area and a footer.
 /// </summary>
 public sealed class AppRoot : Component
 {
@@ -25,6 +26,7 @@ public sealed class AppRoot : Component
                     Nav(
                         Class("ml-auto flex items-center gap-1"),
                         Attr("aria-label", "Main"),
+                        NavLink("/getting-started", "bg-zinc-900 text-white", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "Getting Started"),
                         NavLink("/components", "bg-zinc-900 text-white", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "Components"),
                         NavLink("/api", "bg-zinc-900 text-white", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "API"),
                         External("https://github.com", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "GitHub")))),
@@ -36,6 +38,8 @@ public sealed class AppRoot : Component
                     Routes(
                         NotFound,
                         Route("/", () => new HomePage().Render()),
+                        Route("/getting-started", () => new GettingStartedPage().Render()),
+                        Route("/styling", () => new StylingGuidePage().Render()),
                         Route("/components", () => new ComponentsIndexPage().Render()),
                         Route("/components/{slug}", p => new ComponentPage { Slug = p.Get("slug") }.Render()),
                         Route("/api", () => new ApiIndexPage().Render()),
@@ -51,6 +55,16 @@ public sealed class AppRoot : Component
         const string linkClass = "rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100";
         const string activeClass = "bg-zinc-900 font-medium text-white hover:bg-zinc-900";
         var groups = new List<Content>();
+        groups.Add(Div(
+            Class("space-y-1"),
+            P(Class("px-2.5 pt-3 text-xs font-semibold tracking-widest text-zinc-400 uppercase first:pt-0"), "Overview"),
+            Nav(
+                Class("flex flex-wrap gap-1 md:flex-col md:items-stretch"),
+                Attr("aria-label", "Overview"),
+                Spread(
+                    NavLink("/", activeClass, Class(linkClass), "Introduction"),
+                    NavLink("/getting-started", activeClass, Class(linkClass), "Getting Started"),
+                    NavLink("/styling", activeClass, Class(linkClass), "Styling")))));
         foreach (var group in SiteCatalog.Groups)
         {
             var entries = SiteCatalog.InGroup(group);

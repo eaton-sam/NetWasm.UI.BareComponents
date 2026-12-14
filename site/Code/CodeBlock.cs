@@ -11,7 +11,7 @@ public sealed class CodeBlock : Component
     /// <summary>The source text to show (and copy).</summary>
     public string Source { get; set; } = "";
 
-    /// <summary><c>cs</c>, <c>nwui</c> or <c>sh</c>.</summary>
+    /// <summary><c>cs</c>, <c>nwui</c>, <c>css</c>, <c>xml</c> or <c>sh</c>.</summary>
     public string Lang { get; set; } = "cs";
 
     /// <summary>The caption in the bar (usually the file name); empty shows just the copy button.</summary>

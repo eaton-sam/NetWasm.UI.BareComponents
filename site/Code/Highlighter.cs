@@ -5,21 +5,22 @@ using static NetWasm.UI.Html;
 namespace BareComponents.Site.Code;
 
 /// <summary>
-/// A tiny syntax highlighter for C# and <c>.nwui</c> snippets, ported from the upstream
-/// NetWasm.UI site's highlighter. ASCII-only on purpose: the Unicode-aware char APIs pull
-/// large tables into the Wasm.
+/// A tiny syntax highlighter for C#, <c>.nwui</c>, CSS, XML and shell snippets, ported from
+/// the upstream NetWasm.UI site's highlighter. ASCII-only on purpose: the Unicode-aware char
+/// APIs pull large tables into the Wasm.
 /// </summary>
 internal static class Highlighter
 {
-    /// <summary>Tokenizes <paramref name="src"/> (<paramref name="lang"/> is <c>cs</c>, <c>nwui</c> or <c>sh</c>) into text and token spans.</summary>
+    /// <summary>Tokenizes <paramref name="src"/> (<paramref name="lang"/> is <c>cs</c>, <c>nwui</c>, <c>css</c>, <c>xml</c> or <c>sh</c>) into text and token spans.</summary>
     /// <param name="src">The source to highlight.</param>
-    /// <param name="lang">The language: <c>cs</c>, <c>nwui</c> or <c>sh</c>.</param>
+    /// <param name="lang">The language: <c>cs</c>, <c>nwui</c>, <c>css</c>, <c>xml</c> or <c>sh</c>.</param>
     public static Content[] Highlight(string src, string lang)
     {
         var parts = new List<Content>();
-        var markup = lang == "nwui";
+        var markup = lang == "nwui" || lang == "xml";
         var shell = lang == "sh";
         var code = lang == "cs";
+        var css = lang == "css";
         var plainStart = 0;
         var i = 0;
 
@@ -49,6 +50,13 @@ internal static class Highlighter
             {
                 var end = IndexOf(src, "-->", i + 4);
                 end = end < 0 ? src.Length : end + 3;
+                Emit(i, end, "tk-com");
+                i = end;
+            }
+            else if (css && StartsWith(src, i, "/*"))
+            {
+                var end = IndexOf(src, "*/", i + 2);
+                end = end < 0 ? src.Length : end + 2;
                 Emit(i, end, "tk-com");
                 i = end;
             }
@@ -104,6 +112,50 @@ internal static class Highlighter
                 Emit(i, end, first < src.Length && src[first] >= 'A' && src[first] <= 'Z' ? "tk-cmp" : "tk-tag");
                 i = end;
             }
+            else if (css && c == '@' && i + 1 < src.Length && IsIdentStart(src[i + 1]))
+            {
+                var end = CssIdentEnd(src, i + 1);
+                Emit(i, end, "tk-dir");
+                i = end;
+            }
+            else if (css && c == '#' && i + 1 < src.Length && IsHex(src[i + 1]))
+            {
+                var end = i + 1;
+                while (end < src.Length && IsHex(src[end]))
+                {
+                    end++;
+                }
+
+                // Only a 3/4/6/8 digit hex color, not an #id selector that happens to start with hex letters.
+                var digits = end - i - 1;
+                if ((digits == 3 || digits == 4 || digits == 6 || digits == 8) && (end >= src.Length || !IsCssIdentPart(src[end])))
+                {
+                    Emit(i, end, "tk-num");
+                    i = end;
+                }
+                else
+                {
+                    i++;
+                }
+            }
+            else if (css && (IsIdentStart(c) || (c == '-' && i + 1 < src.Length && (IsIdentStart(src[i + 1]) || src[i + 1] == '-'))))
+            {
+                var end = CssIdentEnd(src, i);
+                if (end > i)
+                {
+                    var word = src.Substring(i, end - i);
+                    if (word.Length > 1 && word[0] == '-' && word[1] == '-')
+                    {
+                        Emit(i, end, "tk-cmp");
+                    }
+                    else if (IsCssPropertyName(src, i, end))
+                    {
+                        Emit(i, end, "tk-ty");
+                    }
+                }
+
+                i = end > i ? end : i + 1;
+            }
             else if (IsIdentStart(c))
             {
                 var end = IdentEnd(src, i);
@@ -126,7 +178,7 @@ internal static class Highlighter
 
                 i = end;
             }
-            else if (code && c >= '0' && c <= '9')
+            else if ((code || css) && c >= '0' && c <= '9')
             {
                 var end = i + 1;
                 while (end < src.Length && ((src[end] >= '0' && src[end] <= '9') || src[end] == '.' || src[end] == '_'))
@@ -134,6 +186,7 @@ internal static class Highlighter
                     end++;
                 }
 
+                if (css && end < src.Length && (src[end] == '%' || src[end] == 's' || src[end] == 'm')) end++;
                 Emit(i, end, "tk-num");
                 i = end;
             }
@@ -154,6 +207,32 @@ internal static class Highlighter
     private static bool IsIdentStart(char c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 
     private static bool IsIdentPart(char c) => IsIdentStart(c) || (c >= '0' && c <= '9');
+
+    private static bool IsCssIdentPart(char c) => IsIdentPart(c) || c == '-';
+
+    private static bool IsHex(char c) => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+
+    private static int CssIdentEnd(string s, int i)
+    {
+        while (i < s.Length && IsCssIdentPart(s[i]))
+        {
+            i++;
+        }
+
+        return i;
+    }
+
+    // A CSS property name is an identifier followed by a single ':' that starts a declaration
+    // (after '{', ';' or at the start of the block), which keeps pseudo-classes and values plain.
+    private static bool IsCssPropertyName(string s, int start, int end)
+    {
+        var k = end;
+        while (k < s.Length && (s[k] == ' ' || s[k] == '\t')) k++;
+        if (k >= s.Length || s[k] != ':' || (k + 1 < s.Length && s[k + 1] == ':')) return false;
+        var p = start - 1;
+        while (p >= 0 && (s[p] == ' ' || s[p] == '\t' || s[p] == '\n' || s[p] == '\r')) p--;
+        return p < 0 || s[p] == '{' || s[p] == ';';
+    }
 
     private static int IdentEnd(string s, int i)
     {
