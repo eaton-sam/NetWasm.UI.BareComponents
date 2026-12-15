@@ -2,8 +2,7 @@
 
 Unstyled, accessible components for NetWasm.UI, modeled on Kobalte.
 
-The NuGet package is **`NwUi.BareComponents`**; the namespaces are `NetWasm.UI.BareComponents`,
-`NetWasm.UI.Date` and `NetWasm.UI.Color`.
+The NuGet package is **`NwUi.BareComponents`**; the namespace is `NetWasm.UI.BareComponents`.
 
 ## What it is
 

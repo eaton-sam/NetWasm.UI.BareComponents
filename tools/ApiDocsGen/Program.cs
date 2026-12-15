@@ -10,11 +10,11 @@ namespace ApiDocsGen;
 // Host-side generator: <dll> <xml> <output>
 // Loads the library with MetadataLoadContext (inspect only, never execute), reads the XML doc
 // file, and emits site/Api/ApiData.g.cs with ApiType/ApiMember records for the public types in
-// NetWasm.UI.BareComponents (and its sub-namespaces except Internal), NetWasm.UI.Date and
-// NetWasm.UI.Color (and their sub-namespaces).
+// NetWasm.UI.BareComponents and its sub-namespaces (the Forms, Date and Color cores included),
+// except Internal.
 internal static class Program
 {
-    private static readonly string[] RootNamespaces = { "NetWasm.UI.BareComponents", "NetWasm.UI.Date", "NetWasm.UI.Color" };
+    private static readonly string[] RootNamespaces = { "NetWasm.UI.BareComponents" };
 
     private static int Main(string[] args)
     {

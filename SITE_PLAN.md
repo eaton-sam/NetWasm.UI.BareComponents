@@ -127,7 +127,8 @@ compiled in as static data.
   - Inputs: `src/NetWasm.UI.BareComponents/bin/<Configuration>/netstandard2.1/NetWasm.UI.BareComponents.dll`
     and the matching `.xml`.
   - Load the assembly with `MetadataLoadContext` (inspect only, never execute).
-  - Select public types in `NetWasm.UI.BareComponents`, `NetWasm.UI.Date` and `NetWasm.UI.Color`.
+  - Select public types in `NetWasm.UI.BareComponents` and its sub-namespaces (the date and color
+  cores live under it), excluding `Internal`.
   - For each type: name, full name, kind (class/struct/enum), summary and remarks from the XML.
   - For each public property/method/event/field: name, kind, type display string (e.g.
     `Prop<bool>`, `Signal<string>?`, `Action<string>?`), and the XML summary.
