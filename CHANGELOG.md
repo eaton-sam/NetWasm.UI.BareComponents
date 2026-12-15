@@ -11,7 +11,7 @@ All notable changes to NetWasm.UI.BareComponents are recorded here. The format f
 - `NwUi`/`NwUi.Primitives` are upgraded together with this library. A consumer should cap the
   range (`[0.21.0, 0.22.0)`) as described in `AGENTS.md`.
 - The public surface is everything documented in the generated XML docs under
-  `NetWasm.UI.BareComponents` and `NetWasm.UI.{Date,Color}`; `internal` types (contexts, states,
+  `NetWasm.UI.BareComponents` and `NetWasm.UI.BareComponents.{Date,Color}`; `internal` types (contexts, states,
   helpers) are not public API.
 
 ## [0.1.0] - 2026-12-13

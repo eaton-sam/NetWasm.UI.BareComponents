@@ -1,6 +1,6 @@
 using System;
 
-namespace NetWasm.UI.Date;
+namespace NetWasm.UI.BareComponents.Date;
 
 /// <summary>
 /// A calendar date (year, month, day) in the proleptic Gregorian calendar, with no time

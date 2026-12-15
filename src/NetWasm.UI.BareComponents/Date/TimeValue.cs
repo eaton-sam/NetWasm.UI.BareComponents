@@ -1,6 +1,6 @@
 using System;
 
-namespace NetWasm.UI.Date;
+namespace NetWasm.UI.BareComponents.Date;
 
 /// <summary>
 /// A wall-clock time of day (hour, minute, second) with no date, time zone or culture:

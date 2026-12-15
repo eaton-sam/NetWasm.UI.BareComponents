@@ -4,7 +4,7 @@ using System.Globalization;
 using NetWasm.UI;
 using NetWasm.UI.BareComponents;
 using NetWasm.UI.BareComponents.Internal;
-using NetWasm.UI.Color;
+using NetWasm.UI.BareComponents.Color;
 using NetWasm.UI.Dom;
 using NetWasm.UI.Reactive;
 using NetWasm.UI.Testing;

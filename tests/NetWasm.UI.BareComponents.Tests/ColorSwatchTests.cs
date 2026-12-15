@@ -1,6 +1,6 @@
 using NetWasm.UI;
 using NetWasm.UI.BareComponents;
-using NetWasm.UI.Color;
+using NetWasm.UI.BareComponents.Color;
 using NetWasm.UI.Reactive;
 using NetWasm.UI.Testing;
 using static NetWasm.UI.Html;

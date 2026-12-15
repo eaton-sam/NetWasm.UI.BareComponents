@@ -1,4 +1,4 @@
-namespace NetWasm.UI.Color;
+namespace NetWasm.UI.BareComponents.Color;
 
 /// <summary>
 /// One editable channel of a color, as addressed by the color channel field (and later

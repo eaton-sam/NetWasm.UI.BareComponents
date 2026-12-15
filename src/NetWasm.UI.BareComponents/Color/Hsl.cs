@@ -1,6 +1,6 @@
 using System;
 
-namespace NetWasm.UI.Color;
+namespace NetWasm.UI.BareComponents.Color;
 
 /// <summary>
 /// A color in HSL (hue/saturation/lightness) space: hue in degrees, saturation and

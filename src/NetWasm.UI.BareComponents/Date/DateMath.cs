@@ -1,6 +1,6 @@
 using System;
 
-namespace NetWasm.UI.Date;
+namespace NetWasm.UI.BareComponents.Date;
 
 /// <summary>
 /// Pure Gregorian date arithmetic over <see cref="DateValue"/>: the subset of Kobalte's

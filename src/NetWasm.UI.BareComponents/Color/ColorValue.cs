@@ -1,6 +1,6 @@
 using System;
 
-namespace NetWasm.UI.Color;
+namespace NetWasm.UI.BareComponents.Color;
 
 /// <summary>
 /// An RGBA color: red/green/blue bytes plus an alpha in <c>0..1</c>. The pure color

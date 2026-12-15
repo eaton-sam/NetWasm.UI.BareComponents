@@ -1,11 +1,11 @@
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Date
+@using NetWasm.UI.BareComponents.Date
 
 <section class="space-y-6">
     <div class="space-y-2">
         <h1 class="text-2xl font-semibold tracking-tight">Calendar</h1>
         <p class="max-w-2xl text-sm text-zinc-600">
-            A single-date month grid on the pure <code>NetWasm.UI.Date</code> core
+            A single-date month grid on the pure <code>NetWasm.UI.BareComponents.Date</code> core
             (<code>DateValue</code>: ISO <code>yyyy-MM-dd</code> only, no culture tables).
             The selection is an ownable triple — <code>Value</code> / <code>DefaultValue</code>
             / <code>OnValueChange</code> — days publish <code>data-selected</code>,

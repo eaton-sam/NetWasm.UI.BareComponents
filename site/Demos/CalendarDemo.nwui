@@ -1,5 +1,5 @@
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Date
+@using NetWasm.UI.BareComponents.Date
 
 <section class="bc-calendar-demo">
     <div class="bc-calendar-demo-block">

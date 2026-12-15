@@ -272,7 +272,7 @@ internal static class DemoSources
     /// <summary>Source of CalendarDemo.</summary>
     public const string CalendarDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Date
+@using NetWasm.UI.BareComponents.Date
 
 <section class="bc-calendar-demo">
     <div class="bc-calendar-demo-block">
@@ -534,7 +534,7 @@ internal static class DemoSources
     /// <summary>Source of ColorAreaDemo.</summary>
     public const string ColorAreaDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-area-demo">
     <div class="bc-color-area-demo-block">
@@ -581,7 +581,7 @@ internal static class DemoSources
     /// <summary>Source of ColorChannelFieldDemo.</summary>
     public const string ColorChannelFieldDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-channel-field-demo">
     <div class="bc-color-channel-field-demo-block">
@@ -649,7 +649,7 @@ internal static class DemoSources
     /// <summary>Source of ColorFieldDemo.</summary>
     public const string ColorFieldDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-field-demo">
     <div class="bc-color-field-demo-block">
@@ -709,7 +709,7 @@ internal static class DemoSources
     /// <summary>Source of ColorPickerDemo.</summary>
     public const string ColorPickerDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-picker-demo">
     <div class="bc-color-picker-demo-block">
@@ -828,7 +828,7 @@ internal static class DemoSources
     /// <summary>Source of ColorSliderDemo.</summary>
     public const string ColorSliderDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-slider-demo">
     <div class="bc-color-slider-demo-block">
@@ -877,7 +877,7 @@ internal static class DemoSources
     /// <summary>Source of ColorSwatchDemo.</summary>
     public const string ColorSwatchDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-swatch-demo">
     <div class="bc-color-swatch-demo-block">
@@ -946,7 +946,7 @@ internal static class DemoSources
     /// <summary>Source of ColorSwatchPickerDemo.</summary>
     public const string ColorSwatchPickerDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-swatch-picker-demo">
     <div class="bc-color-swatch-picker-demo-block">
@@ -1003,7 +1003,7 @@ internal static class DemoSources
     /// <summary>Source of ColorWheelDemo.</summary>
     public const string ColorWheelDemo = """
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-wheel-demo">
     <div class="bc-color-wheel-demo-block">
@@ -1230,7 +1230,7 @@ internal static class DemoSources
     /// <summary>Source of DateFieldDemo.</summary>
     public const string DateFieldDemo = """
 @using NetWasm.UI.BareComponents.Forms
-@using NetWasm.UI.Date
+@using NetWasm.UI.BareComponents.Date
 
 <section class="bc-date-field-demo">
     <div class="bc-date-field-demo-block">
@@ -1288,7 +1288,7 @@ internal static class DemoSources
     /// <summary>Source of DatePickerDemo.</summary>
     public const string DatePickerDemo = """
 @using NetWasm.UI.BareComponents.Forms
-@using NetWasm.UI.Date
+@using NetWasm.UI.BareComponents.Date
 
 <section class="bc-date-picker-demo">
     <div class="bc-date-picker-demo-block">
@@ -3374,7 +3374,7 @@ internal static class DemoSources
     /// <summary>Source of TimeFieldDemo.</summary>
     public const string TimeFieldDemo = """
 @using NetWasm.UI.BareComponents.Forms
-@using NetWasm.UI.Date
+@using NetWasm.UI.BareComponents.Date
 
 <section class="bc-time-field-demo">
     <div class="bc-time-field-demo-block">

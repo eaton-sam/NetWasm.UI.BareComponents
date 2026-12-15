@@ -1,5 +1,5 @@
 using System;
-using NetWasm.UI.Color;
+using NetWasm.UI.BareComponents.Color;
 
 namespace NetWasm.UI.BareComponents.Tests;
 

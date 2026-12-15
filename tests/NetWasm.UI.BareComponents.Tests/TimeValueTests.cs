@@ -1,5 +1,5 @@
 using System;
-using NetWasm.UI.Date;
+using NetWasm.UI.BareComponents.Date;
 
 namespace NetWasm.UI.BareComponents.Tests;
 

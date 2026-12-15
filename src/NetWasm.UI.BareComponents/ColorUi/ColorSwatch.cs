@@ -1,7 +1,7 @@
 using System;
 using NetWasm.UI;
 using NetWasm.UI.BareComponents.Internal;
-using NetWasm.UI.Color;
+using NetWasm.UI.BareComponents.Color;
 using static NetWasm.UI.Html;
 
 namespace NetWasm.UI.BareComponents;

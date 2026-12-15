@@ -1,5 +1,5 @@
 @using NetWasm.UI.BareComponents.Forms
-@using NetWasm.UI.Date
+@using NetWasm.UI.BareComponents.Date
 
 <section class="space-y-6">
     <div class="space-y-2">

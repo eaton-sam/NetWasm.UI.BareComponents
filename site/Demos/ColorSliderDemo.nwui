@@ -1,5 +1,5 @@
 @using NetWasm.UI.BareComponents
-@using NetWasm.UI.Color
+@using NetWasm.UI.BareComponents.Color
 
 <section class="bc-color-slider-demo">
     <div class="bc-color-slider-demo-block">

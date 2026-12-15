@@ -1,7 +1,7 @@
 using System;
 using NetWasm.UI;
 using NetWasm.UI.BareComponents.Internal;
-using NetWasm.UI.Date;
+using NetWasm.UI.BareComponents.Date;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 

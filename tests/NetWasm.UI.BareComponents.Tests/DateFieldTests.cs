@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using NetWasm.UI;
 using NetWasm.UI.BareComponents.Forms;
-using NetWasm.UI.Date;
+using NetWasm.UI.BareComponents.Date;
 using NetWasm.UI.Reactive;
 using NetWasm.UI.Testing;
 using static NetWasm.UI.Html;

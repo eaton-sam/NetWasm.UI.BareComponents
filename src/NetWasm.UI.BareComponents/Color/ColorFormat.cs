@@ -1,4 +1,4 @@
-namespace NetWasm.UI.Color;
+namespace NetWasm.UI.BareComponents.Color;
 
 /// <summary>
 /// A text format a color can be displayed in (for example the normalized text a
