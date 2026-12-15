@@ -4,6 +4,8 @@ Unstyled, accessible components for NetWasm.UI, modeled on Kobalte.
 
 The NuGet package is **`NwUi.BareComponents`**; the namespace is `NetWasm.UI.BareComponents`.
 
+**[See the interactive docs/demo](https://eaton-sam.github.io/NetWasm.UI.BareComponents/)**
+
 > [!WARNING]
 > This library is an **AI-driven port of [Kobalte](https://kobalte.dev) to NetWasm.UI** and is
 > **experimental**. The components were implemented by AI agents from Kobalte's source and tests,
@@ -125,8 +127,8 @@ it is false, never `"false"`.
 
 ## Documentation
 
-- Docs site: <https://eaton-sam.github.io/NetWasm.UI.BareComponents/> — the site's address; it is
-  not published yet (see [Building from source](#building-from-source) to run it locally).
+- Docs site: <https://eaton-sam.github.io/NetWasm.UI.BareComponents/> (see
+  [Building from source](#building-from-source) to run it locally).
 - [Accessibility audit](https://github.com/eaton-sam/NetWasm.UI.BareComponents/blob/main/docs/accessibility.md)
   (`docs/accessibility.md` in the repository): per-family WAI-ARIA verdicts, findings and fixed
   issues.
