@@ -13,7 +13,7 @@
 
     <!-- NuGet: dotnet pack -c Release. -->
     <PackageId>NwUi.BareComponents</PackageId>
-    <Version>0.1.0</Version>
+    <!-- The version comes from the release tag: release.yml passes -p:Version=$VERSION. -->
     <Description>Unstyled, accessible components for NetWasm.UI, modeled on Kobalte.</Description>
     <PackageTags>netwasm;netwasm-ui;components;headless;accessible;webassembly</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
