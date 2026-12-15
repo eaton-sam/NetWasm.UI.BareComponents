@@ -125,8 +125,8 @@ it is false, never `"false"`.
 
 ## Documentation
 
-- Docs site: <https://eaton-sam.github.io/NetWasm.UI.BareComponents/> — the site's address; it is
-  not published yet (see [Building from source](#building-from-source) to run it locally).
+- Docs site: <https://eaton-sam.github.io/NetWasm.UI.BareComponents/> (see
+  [Building from source](#building-from-source) to run it locally).
 - [Accessibility audit](https://github.com/eaton-sam/NetWasm.UI.BareComponents/blob/main/docs/accessibility.md)
   (`docs/accessibility.md` in the repository): per-family WAI-ARIA verdicts, findings and fixed
   issues.
