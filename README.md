@@ -4,6 +4,8 @@ Unstyled, accessible components for NetWasm.UI, modeled on Kobalte.
 
 The NuGet package is **`NwUi.BareComponents`**; the namespace is `NetWasm.UI.BareComponents`.
 
+**[See the interactive docs/demo](https://eaton-sam.github.io/NetWasm.UI.BareComponents/)**
+
 > [!WARNING]
 > This library is an **AI-driven port of [Kobalte](https://kobalte.dev) to NetWasm.UI** and is
 > **experimental**. The components were implemented by AI agents from Kobalte's source and tests,
