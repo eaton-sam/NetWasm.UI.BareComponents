@@ -1,0 +1,85 @@
+name: Docs
+
+# Deploys the docs site in site/ to GitHub Pages.
+# One-time setup: Settings -> Pages -> Source = "GitHub Actions".
+# GitHub Pages needs the repository to be public (or a plan that allows Pages for private repos);
+# the repository is private today, so this workflow will not run successfully until that changes.
+#
+# Pages serves project sites under /<repo>/, so the published index.html is prepared for the
+# sub-path: a <base href> is added right after <head>, root-absolute asset URLs become relative,
+# and the patched index.html is copied to 404.html (Pages has no SPA fallback; an unknown path
+# loads the app and the router renders the page).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - src/**
+      - tools/**
+      - .config/dotnet-tools.json
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Publish
+        # Relative preload URLs: the page will have a <base href> pointing at the Pages sub-path.
+        run: dotnet publish site -c Release -o docs-output -p:NetWasmUIPreloadUrlPrefix=
+
+      - name: Prepare for Pages (base path, 404 fallback)
+        run: |
+          cd docs-output
+          # Insert the sub-path <base href> right after <head>, so the router and relative asset
+          # URLs resolve under /<repo>/.
+          sed -i 's|<head>|<head>\n  <base href="/NetWasm.UI.BareComponents/" />|' index.html
+          # Module specifiers ignore <base>, so app.mjs imports its module relatively; the
+          # document's own asset references become relative too, resolving against <base>.
+          sed -i 's|href="/app.css"|href="app.css"|' index.html
+          sed -i 's|src="/app.mjs"|src="app.mjs"|' index.html
+          grep -q '<base href="/NetWasm.UI.BareComponents/" />' index.html
+          grep -q 'href="app.css"' index.html
+          grep -q 'src="app.mjs"' index.html
+          # Pages has no SPA fallback: unknown paths get 404.html, which loads the same app.
+          cp index.html 404.html
+          # Skip Jekyll processing.
+          touch .nojekyll
+          ls -lR .
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs-output
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
