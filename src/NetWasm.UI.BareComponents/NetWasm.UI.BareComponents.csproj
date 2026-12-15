@@ -12,7 +12,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
 
     <!-- NuGet: dotnet pack -c Release. -->
-    <PackageId>NetWasm.UI.BareComponents</PackageId>
+    <PackageId>NwUi.BareComponents</PackageId>
     <Version>0.1.0</Version>
     <Description>Unstyled, accessible components for NetWasm.UI, modeled on Kobalte.</Description>
     <PackageTags>netwasm;netwasm-ui;components;headless;accessible;webassembly</PackageTags>

@@ -29,7 +29,7 @@ public sealed class HomePage : Component
                 "Accessible, Kobalte-style components for NetWasm.UI with behavior, state and ARIA built in, and no CSS at all."),
             Div(
                 Class("max-w-xl"),
-                new CodeBlock { Source = "dotnet add package NetWasm.UI.BareComponents", Lang = "sh", Caption = "Install" }),
+                new CodeBlock { Source = "dotnet add package NwUi.BareComponents", Lang = "sh", Caption = "Install" }),
             Div(
                 Class("flex flex-wrap items-center gap-2 pt-1"),
                 Link("/getting-started", Class("rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700"), "Get started"),

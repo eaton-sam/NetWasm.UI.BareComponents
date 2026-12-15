@@ -19,6 +19,9 @@ All notable changes to NetWasm.UI.BareComponents are recorded here. The format f
 First release: 60 Kobalte-parity component families plus extensions, all unstyled and
 accessible, with 1174 unit tests and a demo app with one route per component.
 
+The NuGet package is `NwUi.BareComponents`. Namespaces stay `NetWasm.UI.BareComponents`, the way
+the `NwUi` packages use `NetWasm.UI.*` namespaces.
+
 ### Added
 
 - **Foundations**: `Controllable<T>`, `DataState`, `Part` and `Presence` helpers; `FormControl`

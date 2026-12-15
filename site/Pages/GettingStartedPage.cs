@@ -10,7 +10,7 @@ namespace BareComponents.Site.Pages;
 /// </summary>
 public sealed class GettingStartedPage : Component
 {
-    private const string InstallCommand = "dotnet add package NetWasm.UI.BareComponents";
+    private const string InstallCommand = "dotnet add package NwUi.BareComponents";
 
     private const string BrowserCsproj = """
         <Project Sdk="NetWasm.Sdk">
