@@ -1,5 +1,8 @@
 name: Docs
 
+# DISABLED: this file is renamed to docs.yml.disabled so GitHub Actions does not run it.
+# Rename it back to docs.yml once the repository is public (or Pages is enabled for it).
+#
 # Deploys the docs site in site/ to GitHub Pages.
 # One-time setup: Settings -> Pages -> Source = "GitHub Actions".
 # GitHub Pages needs the repository to be public (or a plan that allows Pages for private repos);
