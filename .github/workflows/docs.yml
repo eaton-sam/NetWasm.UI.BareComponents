@@ -48,8 +48,9 @@ jobs:
         run: dotnet tool restore
 
       - name: Publish
-        # Relative preload URLs: the page will have a <base href> pointing at the Pages sub-path.
-        run: dotnet publish site -c Release -o docs-output -p:NetWasmUIPreloadUrlPrefix=
+        # The preload links must point under the Pages sub-path; the SDK defaults the prefix to
+        # "/" when the source page has no <base href>, which 404s on a project site.
+        run: dotnet publish site -c Release -o docs-output -p:NetWasmUIPreloadUrlPrefix=/NetWasm.UI.BareComponents/
 
       - name: Prepare for Pages (base path, 404 fallback)
         run: |
