@@ -1,0 +1,41 @@
+# Publishes the NuGet package when a GitHub Release is published.
+# Setup required once:
+#   - nuget.org -> Trusted Publishing: a policy for eaton-sam/NetWasm.UI.BareComponents,
+#     workflow file release.yml (and the "nuget" environment if you keep it below).
+#   - GitHub repository variable NUGET_USER = your nuget.org profile name (not your email).
+# The package version comes from the release tag (v0.2.0 -> 0.2.0).
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # required for the OIDC token
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: nuget
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet tool restore
+      - run: dotnet test
+      - name: Version from the release tag
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - run: dotnet pack src/NetWasm.UI.BareComponents -c Release -o artifacts -p:Version=$VERSION
+      - name: NuGet login (OIDC -> temporary API key)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
