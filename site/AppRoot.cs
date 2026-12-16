@@ -111,7 +111,40 @@ public sealed class AppRoot : Component
                 dark.Value = !dark.Value;
                 SiteJs.SetTheme(dark.Value ? "dark" : "light");
             }),
-            Text(() => dark.Value ? "☀" : "☾"));
+            When(() => dark.Value, SunIcon, MoonIcon));
+
+    /// <summary>The crescent-moon icon shown in light mode (same 20px box as <see cref="SunIcon"/>).</summary>
+    private static Node MoonIcon() =>
+        SvgEl(
+            "svg",
+            Class("block h-5 w-5 shrink-0"),
+            Attr("viewBox", "0 0 24 24"),
+            Attr("width", "20"),
+            Attr("height", "20"),
+            Attr("fill", "none"),
+            Attr("stroke", "currentColor"),
+            Attr("stroke-width", "1.75"),
+            Attr("stroke-linecap", "round"),
+            Attr("stroke-linejoin", "round"),
+            Attr("aria-hidden", "true"),
+            SvgEl("path", Attr("d", "M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z")));
+
+    /// <summary>The sun icon shown in dark mode (same 20px box as <see cref="MoonIcon"/>).</summary>
+    private static Node SunIcon() =>
+        SvgEl(
+            "svg",
+            Class("block h-5 w-5 shrink-0"),
+            Attr("viewBox", "0 0 24 24"),
+            Attr("width", "20"),
+            Attr("height", "20"),
+            Attr("fill", "none"),
+            Attr("stroke", "currentColor"),
+            Attr("stroke-width", "1.75"),
+            Attr("stroke-linecap", "round"),
+            Attr("stroke-linejoin", "round"),
+            Attr("aria-hidden", "true"),
+            SvgEl("circle", Attr("cx", "12"), Attr("cy", "12"), Attr("r", "4")),
+            SvgEl("path", Attr("d", "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41")));
 
     /// <summary>A link that leaves the site (the router ignores it) and opens in a new tab.</summary>
     public static Element External(string href, params Content[] content) =>
