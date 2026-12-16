@@ -1,0 +1,154 @@
+/* Fresh Mint — the docs site's light and dark theme.
+   Light: crisp white surfaces, emerald/teal accents and a soft mint wash.
+   Dark: a deep forest green with mint/teal highlights.
+   The palette drives everything through the Tailwind colour variables plus a few
+   shared component rules. Imported from tailwind.css so it lands in wwwroot/app.css. */
+
+html[data-theme="light"] {
+  --color-white: #ffffff;
+  --color-zinc-50: #f3faf7;
+  --color-zinc-100: #e8f5ef;
+  --color-zinc-200: #d3eae0;
+  --color-zinc-300: #b3d8c9;
+  --color-zinc-400: #82b3a0;
+  --color-zinc-500: #5c8a77;
+  --color-zinc-600: #466d5e;
+  --color-zinc-700: #37564a;
+  --color-zinc-800: #263d35;
+  --color-zinc-900: #172923;
+  --color-zinc-950: #0c1714;
+
+  --mint-accent: #10b981;
+  --mint-accent-2: #0d9488;
+  --mint-accent-strong: #047857;
+  --mint-accent-ink: #ffffff;
+  --mint-accent-soft: rgba(16, 185, 129, 0.12);
+  --mint-label: #4f9a80;
+  --mint-page-bg:
+    radial-gradient(1000px 560px at 86% -10%, #d7f7ea 0%, transparent 60%),
+    radial-gradient(860px 480px at -8% 8%, #d9f3ee 0%, transparent 55%),
+    #fbfefd;
+  --mint-header-bg: rgba(255, 255, 255, 0.8);
+  --mint-card-bg: rgba(255, 255, 255, 0.84);
+  --mint-card-border: #d3eae0;
+  --mint-card-shadow: 0 10px 28px -24px rgba(4, 120, 87, 0.45);
+  --mint-card-hover-shadow: 0 14px 32px -22px rgba(16, 185, 129, 0.5);
+  --mint-pill-shadow: 0 6px 16px -7px rgba(16, 185, 129, 0.45);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --color-white: #f5faf8;
+  --color-zinc-50: #f3f8f6;
+  --color-zinc-100: #e8efec;
+  --color-zinc-200: #cdd9d5;
+  --color-zinc-300: #a7b8b2;
+  --color-zinc-400: #7e928b;
+  --color-zinc-500: #5c7069;
+  --color-zinc-600: #41534d;
+  --color-zinc-700: #2d3b37;
+  --color-zinc-800: #1e2825;
+  --color-zinc-900: #141a18;
+  --color-zinc-950: #0b0f0e;
+
+  --mint-accent: #34d399;
+  --mint-accent-2: #2dd4bf;
+  --mint-accent-strong: #6ee7b7;
+  --mint-accent-ink: #04211a;
+  --mint-accent-soft: rgba(52, 211, 153, 0.10);
+  --mint-label: #34d399;
+  --mint-page-bg:
+    radial-gradient(1050px 560px at 84% -12%, rgba(52, 211, 153, 0.06) 0%, transparent 62%),
+    radial-gradient(880px 480px at -8% 6%, rgba(45, 212, 191, 0.04) 0%, transparent 55%),
+    #0b0f0e;
+  --mint-header-bg: rgba(11, 15, 14, 0.82);
+  --mint-card-bg: linear-gradient(180deg, rgba(20, 26, 24, 0.94), rgba(15, 20, 18, 0.94));
+  --mint-card-border: #1c2824;
+  --mint-card-shadow: 0 6px 16px -16px rgba(0, 0, 0, 0.45);
+  --mint-card-hover-shadow: 0 8px 18px -16px rgba(0, 0, 0, 0.55);
+  --mint-pill-shadow: 0 4px 10px -8px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+html[data-theme] body {
+  background: var(--mint-page-bg) !important;
+}
+
+/* Glassy sticky header with an accent wordmark. */
+html[data-theme] header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--mint-header-bg);
+  backdrop-filter: blur(14px) saturate(1.35);
+  border-color: var(--color-zinc-200);
+}
+html[data-theme] header > div > a:first-child {
+  background: linear-gradient(95deg, var(--mint-accent), var(--mint-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme] header nav a:hover,
+html[data-theme] header nav button:hover {
+  background: var(--mint-accent-soft);
+  color: var(--mint-accent-strong);
+}
+
+/* Accent active pills in both header and sidebar. */
+html[data-theme] header nav a.bg-zinc-900,
+html[data-theme] aside nav a.bg-zinc-900 {
+  background: linear-gradient(135deg, var(--mint-accent), var(--mint-accent-2)) !important;
+  color: var(--mint-accent-ink) !important;
+  font-weight: 600;
+  box-shadow: var(--mint-pill-shadow);
+}
+html[data-theme] aside nav a:hover {
+  background: var(--mint-accent-soft);
+  color: var(--mint-accent-strong);
+}
+html[data-theme] aside p {
+  color: var(--mint-label) !important;
+  letter-spacing: 0.14em;
+}
+
+/* Cards and table shells. */
+html[data-theme] main div.rounded-xl:not(.bg-zinc-950) {
+  border-color: var(--mint-card-border);
+  background: var(--mint-card-bg);
+  box-shadow: var(--mint-card-shadow);
+}
+html[data-theme] main a.rounded-xl:hover {
+  border-color: var(--mint-accent) !important;
+  background: var(--mint-accent-soft) !important;
+  box-shadow: var(--mint-card-hover-shadow);
+}
+html[data-theme] main a.underline {
+  color: var(--mint-accent-strong);
+}
+html[data-theme] main a.rounded-lg.bg-zinc-900,
+html[data-theme] main a.rounded-lg.dark\:bg-zinc-100 {
+  background: linear-gradient(135deg, var(--mint-accent), var(--mint-accent-2)) !important;
+  color: var(--mint-accent-ink) !important;
+  border-color: transparent !important;
+  font-weight: 600;
+}
+html[data-theme] main a.rounded-lg.border {
+  border-color: var(--mint-card-border);
+  background: var(--mint-card-bg);
+}
+html[data-theme] main a.rounded-lg.border:hover {
+  background: var(--mint-accent-soft);
+  border-color: var(--mint-accent);
+}
+
+/* Hero eyebrow. */
+html[data-theme] main section > div:first-child > p:first-child {
+  color: var(--mint-accent-strong) !important;
+}
+html[data-theme="dark"] main h1 {
+  background: linear-gradient(95deg, #f6fffb 15%, #6ee7b7 70%, #5eead4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

@@ -5,14 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BareComponents · Unstyled components for NetWasm.UI</title>
   <link rel="icon" href="data:," />
-  <!-- Apply the saved (or system) theme before first paint so dark mode never flashes light. -->
+  <!-- Default to the user's system theme (until they explicitly toggle), applied before first
+       paint so dark mode never flashes light. -->
   <script>
     (function () {
-      var dark = false;
+      var saved = null;
       try {
-        var saved = localStorage.getItem("theme");
-        dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        saved = localStorage.getItem("theme");
       } catch (_) {}
+      var explicit = saved === "dark" || saved === "light";
+      var dark = explicit
+        ? saved === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
       document.documentElement.dataset.theme = dark ? "dark" : "light";
     })();
   </script>

@@ -72,6 +72,7 @@
 @import "./examples/color-swatch-picker.css";
 @import "./examples/color-picker.css";
 @import "./examples/i18n-provider.css";
+@import "./theme-mint.css";
 
 @source "..";
 @source not "../bin";
