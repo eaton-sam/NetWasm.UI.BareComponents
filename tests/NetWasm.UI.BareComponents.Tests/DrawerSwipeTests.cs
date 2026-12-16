@@ -523,6 +523,99 @@ public class DrawerSwipeTests
     }
 
     [Fact]
+    public void Reopening_resets_a_controlled_active_snap_point_left_at_closed_to_the_default_silently()
+    {
+        var openChanges = new List<bool>();
+        var snapChanges = new List<DrawerSnapPoint>();
+        var open = new Signal<bool>(true);
+        var active = new Signal<DrawerSnapPoint>(DrawerSnapPoint.Fraction(1));
+        using var r = TestRenderer.Render(MakeDrawer(
+            openChanges, snapChanges, open,
+            placement: "bottom",
+            snapPoints: ThreeSnaps(),
+            activeSnapPoint: active));
+        var content = r.Find("dialog");
+        r.SetRect(content, new Rect(0, 200, 800, 600));
+
+        // Drag most of the way down to dismiss: the user change writes the closed snap point 0
+        // into the controlled signal and closes the drawer.
+        TestKit.PointerDownAt(r, content, 100, 400);
+        TestKit.PointerMove(r, content, 100, 950);
+        TestKit.PointerUp(r, content, 100, 950);
+        Assert.False(open.Value);
+        Assert.Equal(DrawerSnapPoint.Fraction(0), active.Value);
+        Assert.Equal([DrawerSnapPoint.Fraction(0)], snapChanges);
+        Assert.Equal([false], openChanges);
+
+        // Reopening re-seats the closed value at the default (fully open) without firing the
+        // snap callback, so the open drawer is on screen instead of translated offscreen.
+        open.Value = true;
+        Assert.Equal(DrawerSnapPoint.Fraction(1), active.Value);
+        Assert.Equal("1", content.GetAttribute("data-snap-point"));
+        Assert.Contains("--nwui-drawer-swipe:0px", content.GetAttribute("style"));
+        Assert.Equal([DrawerSnapPoint.Fraction(0)], snapChanges);
+        Assert.Equal([false], openChanges);
+    }
+
+    [Fact]
+    public void A_controlled_active_snap_point_at_an_open_snap_is_kept_when_the_drawer_opens()
+    {
+        var openChanges = new List<bool>();
+        var snapChanges = new List<DrawerSnapPoint>();
+        var open = new Signal<bool>(false);
+        var active = new Signal<DrawerSnapPoint>(DrawerSnapPoint.Fraction(0.5));
+        using var r = TestRenderer.Render(MakeDrawer(
+            openChanges, snapChanges, open,
+            placement: "bottom",
+            snapPoints: ThreeSnaps(),
+            activeSnapPoint: active));
+        var content = r.Find("dialog");
+        r.SetRect(content, new Rect(0, 200, 800, 600));
+
+        open.Value = true;
+        Assert.Equal(DrawerSnapPoint.Fraction(0.5), active.Value);
+        Assert.Equal("0.5", content.GetAttribute("data-snap-point"));
+        Assert.Contains("--nwui-drawer-swipe:300px", content.GetAttribute("style"));
+        Assert.Empty(snapChanges);
+        Assert.Empty(openChanges);
+    }
+
+    [Fact]
+    public void Tracking_a_drag_suppresses_text_selection_until_the_pointer_is_released()
+    {
+        var openChanges = new List<bool>();
+        var snapChanges = new List<DrawerSnapPoint>();
+        var open = new Signal<bool>(true);
+        using var r = TestRenderer.Render(MakeDrawer(openChanges, snapChanges, open));
+        var content = r.Find("dialog");
+        r.SetRect(content, new Rect(400, 0, 400, 600));
+
+        Assert.DoesNotContain("user-select:none", content.GetAttribute("style"));
+        Assert.DoesNotContain("-webkit-user-select:none", content.GetAttribute("style"));
+
+        TestKit.PointerDownAt(r, content, 500, 100);
+        Assert.Contains("user-select:none", content.GetAttribute("style"));
+        Assert.Contains("-webkit-user-select:none", content.GetAttribute("style"));
+
+        TestKit.PointerMove(r, content, 540, 100);
+        Assert.Contains("user-select:none", content.GetAttribute("style"));
+
+        TestKit.PointerUp(r, content, 540, 100);
+        Assert.DoesNotContain("user-select:none", content.GetAttribute("style"));
+        Assert.DoesNotContain("-webkit-user-select:none", content.GetAttribute("style"));
+
+        // A press the swipe ignores (on the close button, or on the backdrop) does not guard selection.
+        var close = r.Find(".close");
+        TestKit.PointerDownAt(r, close, 700, 100);
+        Assert.DoesNotContain("user-select:none", content.GetAttribute("style"));
+        TestKit.PointerUp(r, close, 700, 100);
+
+        TestKit.PointerDownAt(r, content, 10, 300);
+        Assert.DoesNotContain("user-select:none", content.GetAttribute("style"));
+        TestKit.PointerUp(r, content, 10, 300);
+    }
+
+    [Fact]
     public void Reopening_resets_an_uncontrolled_drawer_to_the_default_snap_point_silently()
     {
         var openChanges = new List<bool>();

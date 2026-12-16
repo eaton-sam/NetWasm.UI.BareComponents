@@ -232,6 +232,14 @@ internal sealed class DrawerState
     /// <summary>The panel's translate offset while a swipe follows the pointer (meaningful only at <c>"start"</c>/<c>"move"</c>).</summary>
     public Signal<double> DragTranslateSignal { get; } = new(0);
 
+    /// <summary>
+    /// Whether a valid pointer press is being tracked (from the pointerdown that may start a
+    /// swipe until its pointerup/pointercancel, including before the first move). Read by
+    /// <see cref="StyleText"/> to suppress text selection (<c>user-select: none</c>) during the
+    /// gesture.
+    /// </summary>
+    public Signal<bool> TrackingSignal { get; } = new(false);
+
     /// <summary>The rendered content element (recorded by <see cref="DrawerContent"/> while it is built; the rect-read and backdrop-guard target).</summary>
     public Element? ContentElement { get; set; }
 
@@ -271,23 +279,34 @@ internal sealed class DrawerState
     public double ActiveOffset() => ActiveSnapPoint.Peek().ResolveOffset(DrawerSizeSignal.Peek());
 
     /// <summary>
-    /// Settles the drawer for a fresh open: back to the default snap point (uncontrolled only;
-    /// a controlled signal is the caller's to move, silently either way: no callback) and the
-    /// swipe phase cleared. Called from the root's open effect.
+    /// Settles the drawer for a fresh open: back to the default snap point (silently either way:
+    /// no callback) and the swipe phase cleared. Called from the root's open effect. An
+    /// uncontrolled drawer always resets; a controlled <see cref="ActiveSnapPoint"/> is the
+    /// caller's to move, except that a signal left at the closed value (0) by a dismissing
+    /// swipe is re-seated at <see cref="DefaultSnapPoint"/> so an open drawer is never
+    /// translated fully offscreen.
     /// </summary>
     public void ResetForOpen()
     {
-        if (!ActiveSnapPointControlled) ActiveSnapPoint.Value = DefaultSnapPoint;
+        if (!ActiveSnapPointControlled || ActiveSnapPoint.Peek().Value <= 0)
+        {
+            ActiveSnapPoint.Value = DefaultSnapPoint;
+        }
+
         SwipeStateSignal.Value = null;
         tracking = false;
         started = false;
         dragTranslate = 0;
+        TrackingSignal.Value = false;
     }
 
     /// <summary>Closes the drawer as a user change: writes the shared open signal and reports it, exactly like the primitive's close paths. A no-op while already closed.</summary>
     public void CloseByUser()
     {
         if (!Open.Peek()) return;
+        tracking = false;
+        started = false;
+        TrackingSignal.Value = false;
         Open.Value = false;
         onOpenChange?.Invoke(false);
     }
@@ -349,6 +368,7 @@ internal sealed class DrawerState
         if (drawerSize <= 0) return;
 
         tracking = true;
+        TrackingSignal.Value = true;
         started = false;
         startX = e.ClientX;
         startY = e.ClientY;
@@ -373,6 +393,7 @@ internal sealed class DrawerState
         {
             tracking = false;
             started = false;
+            TrackingSignal.Value = false;
             return;
         }
 
@@ -410,6 +431,7 @@ internal sealed class DrawerState
     {
         if (!tracking) return;
         tracking = false;
+        TrackingSignal.Value = false;
         if (!started || !Open.Peek())
         {
             started = false;
@@ -501,7 +523,11 @@ internal sealed class DrawerState
     /// active snap point's offset) and <c>--nwui-drawer-snap-size</c> (the active snap point's
     /// visible size). Empty while closed or before the first measurement; consumer CSS moves and
     /// sizes the panel from these (e.g. <c>transform: translateX(var(--nwui-drawer-swipe))</c> on
-    /// a right drawer, <c>translateY(...)</c> on a bottom one, negated on left/top).
+    /// a right drawer, <c>translateY(...)</c> on a bottom one, negated on left/top). While a
+    /// pointer press is tracked for a swipe (from its pointerdown until its pointerup or
+    /// pointercancel) the style also sets <c>user-select: none</c> (and the WebKit-prefixed form)
+    /// so dragging the panel never starts a text selection; this is gesture behavior, not visual
+    /// styling, and clears again when the gesture ends.
     /// </summary>
     /// <returns>The style text, or empty.</returns>
     public string StyleText()
@@ -515,7 +541,8 @@ internal sealed class DrawerState
         var translate = swiping ? DragTranslateSignal.Value : activeOffset;
         return "--nwui-drawer-swipe:" + TextFieldState.FormatInt((int)Math.Round(translate)) + "px"
             + ";--nwui-drawer-snap-offset:" + TextFieldState.FormatInt((int)Math.Round(activeOffset)) + "px"
-            + ";--nwui-drawer-snap-size:" + TextFieldState.FormatInt((int)Math.Round(active.ResolveSize(size))) + "px";
+            + ";--nwui-drawer-snap-size:" + TextFieldState.FormatInt((int)Math.Round(active.ResolveSize(size))) + "px"
+            + (TrackingSignal.Value ? ";user-select:none;-webkit-user-select:none" : "");
     }
 }
 
@@ -549,7 +576,9 @@ internal sealed class DrawerState
 /// ownable the same way (<see cref="ActiveSnapPoint"/>/<see cref="DefaultActiveSnapPoint"/>/
 /// <see cref="OnActiveSnapPointChange"/>): a released swipe that settles elsewhere writes the
 /// caller's signal and fires the callback; a caller write never fires it; (re)opening settles
-/// an uncontrolled drawer at the default snap point without firing it.
+/// an uncontrolled drawer at the default snap point without firing it, and re-seats a
+/// controlled signal left at the closed value (0) by a dismissing swipe at the default (so
+/// reopening never opens at an offscreen snap point) without firing it.
 /// </para>
 /// <para>
 /// Swipe-to-dismiss and snap points (Kobalte's <c>snapPoints</c>/<c>activeSnapPoint</c> machine,
@@ -627,7 +656,7 @@ public sealed class Drawer : Component
     /// <summary>The controlled active snap point, owned by the caller. Leave it null (the default) to let the drawer keep its own, seeded from <see cref="DefaultActiveSnapPoint"/>. A released swipe that settles elsewhere writes this signal (like the primitive writes a controlled <see cref="Open"/>).</summary>
     public Signal<DrawerSnapPoint>? ActiveSnapPoint { get; set; }
 
-    /// <summary>The snap point an uncontrolled drawer starts at and re-settles at on each open. Null (the default) is fully open (<see cref="DrawerSnapPoint.Fraction"/>(1), Kobalte's <c>defaultSnapPoint</c> default). Ignored while <see cref="ActiveSnapPoint"/> is set.</summary>
+    /// <summary>The snap point an uncontrolled drawer starts at and re-settles at on each open. Null (the default) is fully open (<see cref="DrawerSnapPoint.Fraction"/>(1), Kobalte's <c>defaultSnapPoint</c> default). Ignored while <see cref="ActiveSnapPoint"/> is set, except that a controlled signal left at the closed value (0) by a dismissing swipe is re-seated at this default when the drawer next opens (an open drawer at 0 would be translated fully offscreen); a controlled value set to any other snap point is kept.</summary>
     public DrawerSnapPoint? DefaultActiveSnapPoint { get; set; }
 
     /// <summary>Called with the new snap point when a released swipe settles at a different one (including the closed point, just before <see cref="OnOpenChange"/> reports the close); never when the caller writes <see cref="ActiveSnapPoint"/>, and not for the silent re-settle on open.</summary>
@@ -725,7 +754,10 @@ public sealed class DrawerTrigger : Component
 /// primitive does not expose them), no <c>id</c> prop (the primitive generates it; a caller
 /// <c>id</c> attribute still wins through the splat), and the swipe/snap deviations listed on
 /// <see cref="Drawer"/> (consumer-CSS transform instead of a component-set inline transform, no
-/// velocity/breakpoints/damping/scrollable handoff, partial interactive-element guard).
+/// velocity/breakpoints/damping/scrollable handoff, partial interactive-element guard). While a
+/// pointer press is tracked for a swipe the content's inline style also carries
+/// <c>user-select: none</c> (and <c>-webkit-user-select: none</c>) so the drag never selects the
+/// drawer's text; it clears when the gesture ends.
 /// </remarks>
 public sealed class DrawerContent : Component
 {

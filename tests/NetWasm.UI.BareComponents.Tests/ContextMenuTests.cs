@@ -151,6 +151,32 @@ public class ContextMenuTests
     }
 
     [Fact]
+    public void A_plain_left_click_and_dropdown_keys_do_not_open_the_menu()
+    {
+        var o = new Options();
+        using var r = TestRenderer.Render(NewMenu(o));
+        var trigger = r.Find(".area");
+        var content = r.Find(".content");
+
+        // The click is swallowed before the primitive trigger's click toggle sees it.
+        r.Click(trigger);
+        Assert.Equal("closed", content.GetAttribute("data-state"));
+        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Empty(o.OpenChanges);
+
+        // Enter/Space synthesize a click; ArrowDown/ArrowUp are the primitive trigger's
+        // dropdown opening keys. None of them open a context menu.
+        r.Click(trigger);
+        TestKit.Press(r, trigger, "Enter");
+        TestKit.Press(r, trigger, " ");
+        TestKit.ArrowDown(r, trigger);
+        TestKit.ArrowUp(r, trigger);
+        Assert.Equal("closed", content.GetAttribute("data-state"));
+        Assert.Null(content.GetAttribute("data-anchor-x"));
+        Assert.Empty(o.OpenChanges);
+    }
+
+    [Fact]
     public void The_click_following_a_right_click_does_not_toggle_the_menu_shut()
     {
         var o = new Options();

@@ -10,14 +10,15 @@ namespace NetWasm.UI.BareComponents.Tests;
 /// <summary>
 /// Covers point anchoring in <see cref="ContextMenuTests"/>'s companion: the menu opens at the
 /// pointer of a right click (<c>contextmenu</c> <c>clientX</c>/<c>clientY</c>) and of a touch
-/// long press, at the trigger's top-left corner for a keyboard opening (Shift+F10, the
-/// ContextMenu key, ArrowDown) and for a plain click, with the primitive's collision avoidance
-/// flipping the panel at the viewport edge. The mechanism is the invisible zero-size anchor
-/// trigger (<c>data-slot="context-menu-anchor"</c>) the primitive places from, so the tests
-/// assert its functional style and the content's <c>data-anchor-x</c>/<c>data-anchor-y</c>
-/// rather than pixels. Also: a controlled opening sets no anchor until a gesture does, a second
-/// right-click while open moves the anchor without re-reporting, focus restored to the anchor
-/// lands on the visible trigger instead, and the caller's attributes still land.
+/// long press, and at the trigger's top-left corner for a keyboard opening (Shift+F10 or the
+/// ContextMenu key), with the primitive's collision avoidance flipping the panel at the
+/// viewport edge. A plain click and ArrowDown/ArrowUp do not open the menu or set an anchor.
+/// The mechanism is the invisible zero-size anchor trigger
+/// (<c>data-slot="context-menu-anchor"</c>) the primitive places from, so the tests assert its
+/// functional style and the content's <c>data-anchor-x</c>/<c>data-anchor-y</c> rather than
+/// pixels. Also: a controlled opening sets no anchor until a gesture does, a second right-click
+/// while open moves the anchor without re-reporting, focus restored to the anchor lands on the
+/// visible trigger instead, and the caller's attributes still land.
 /// </summary>
 public class ContextMenuAnchorTests
 {
@@ -151,7 +152,7 @@ public class ContextMenuAnchorTests
     }
 
     [Fact]
-    public void A_plain_click_and_ArrowDown_anchor_at_the_triggers_top_left()
+    public void A_plain_click_and_ArrowDown_do_not_open_or_anchor_the_menu()
     {
         var o = new Options();
         using (var r = TestRenderer.Render(NewMenu(o)))
@@ -161,9 +162,10 @@ public class ContextMenuAnchorTests
 
             r.Click(trigger);
 
-            Assert.Equal("open", r.Find(".content").GetAttribute("data-state"));
-            Assert.Equal("10", r.Find(".content").GetAttribute("data-anchor-x"));
-            Assert.Equal("20", r.Find(".content").GetAttribute("data-anchor-y"));
+            Assert.Equal("closed", r.Find(".content").GetAttribute("data-state"));
+            Assert.Null(r.Find(".content").GetAttribute("data-anchor-x"));
+            Assert.Null(r.Find(".content").GetAttribute("data-anchor-y"));
+            Assert.Empty(o.OpenChanges);
         }
 
         var o2 = new Options();
@@ -172,10 +174,11 @@ public class ContextMenuAnchorTests
         r2.SetRect(trigger2, new Rect(15, 25, 80, 20));
 
         TestKit.ArrowDown(r2, trigger2);
+        TestKit.ArrowUp(r2, trigger2);
 
-        Assert.Equal("open", r2.Find(".content").GetAttribute("data-state"));
-        Assert.Equal("15", r2.Find(".content").GetAttribute("data-anchor-x"));
-        Assert.Equal("25", r2.Find(".content").GetAttribute("data-anchor-y"));
+        Assert.Equal("closed", r2.Find(".content").GetAttribute("data-state"));
+        Assert.Null(r2.Find(".content").GetAttribute("data-anchor-x"));
+        Assert.Empty(o2.OpenChanges);
     }
 
     [Fact]

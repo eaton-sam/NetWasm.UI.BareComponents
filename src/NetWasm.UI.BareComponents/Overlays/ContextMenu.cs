@@ -10,7 +10,7 @@ namespace NetWasm.UI.BareComponents;
 /// <summary>
 /// The point (in viewport pixels) the menu content is anchored at: the pointer position of the
 /// right click or long press that opened it, or the visible trigger's top-left corner for a
-/// keyboard/click opening. <see cref="HasValue"/> is false before any gesture (and between a
+/// keyboard opening. <see cref="HasValue"/> is false before any gesture (and between a
 /// close and the next opening), when the anchor element sits at the viewport's top-left, the
 /// same initial anchor Kobalte's popper uses. Internal.
 /// </summary>
@@ -39,10 +39,9 @@ internal readonly struct ContextMenuAnchor
 
 /// <summary>
 /// What the parts of a <see cref="ContextMenu"/> share: the open signal the menu primitive
-/// drives, the caller's change callback (with the last reported value, so the click that follows
-/// a context-menu or long-press opening is not reported twice), the pending long-press timer,
-/// the "swallow the next click" flag, the anchor point the content is placed at (a signal the
-/// invisible anchor element's style and the content's <c>data-anchor-x</c>/<c>data-anchor-y</c>
+/// drives, the caller's change callback (with the last reported value so a change is not
+/// reported twice), the pending long-press timer, the anchor point the content is placed at (a
+/// signal the invisible anchor element's style and the content's <c>data-anchor-x</c>/<c>data-anchor-y</c>
 /// read), and the visible trigger and anchor elements (for reading the trigger's rect for a
 /// keyboard opening and for returning focus to the visible trigger when the primitive restores
 /// it to the anchor). Internal: callers talk to the parts only, and a context menu part used
@@ -60,7 +59,6 @@ internal sealed class ContextMenuState
     private readonly Action<bool>? onOpenChange;
     private IDisposable? longPressTimer;
     private bool lastReported;
-    private bool suppressNextClick;
 
     /// <summary>Creates the shared context-menu state.</summary>
     /// <param name="open">The open signal handed to the menu primitive (the caller's, or one seeded from <see cref="ContextMenu.DefaultOpen"/>).</param>
@@ -112,20 +110,14 @@ internal sealed class ContextMenuState
 
         open.Value = value;
         Report(value);
-        if (!value)
-        {
-            suppressNextClick = false;
-        }
     }
 
     /// <summary>
-    /// Adopt a change the primitive already made and reported through its own callback (the
-    /// trigger's click toggle, Escape, Tab, a light dismiss, an item selection): the signal is
-    /// already written, so this only cancels any pending long press, clears the click
-    /// suppression and the anchor on close, returns any focus the primitive restored to the
-    /// invisible anchor to the visible trigger, and forwards the report to the caller, unless
-    /// it matches the last value already reported (the swallowed click that follows a
-    /// context-menu opening re-opens through the primitive; see <see cref="Clicked"/>).
+    /// Adopt a change the primitive already made and reported through its own callback (Escape,
+    /// Tab, a light dismiss, an item selection): the signal is already written, so this only
+    /// cancels any pending long press, clears the anchor on close, returns any focus the
+    /// primitive restored to the invisible anchor to the visible trigger, and forwards the
+    /// report to the caller unless it matches the last value already reported.
     /// </summary>
     /// <param name="value">The state the primitive just set.</param>
     public void PrimitiveChanged(bool value)
@@ -134,7 +126,6 @@ internal sealed class ContextMenuState
         if (!value)
         {
             Coordinator.Entered(null);
-            suppressNextClick = false;
             AnchorSignal.Value = default;
             RestoreTriggerFocusIfAnchored();
         }
@@ -142,22 +133,21 @@ internal sealed class ContextMenuState
         Report(value);
     }
 
-    /// <summary>The trigger got its <c>contextmenu</c> event: cancel any long press, suppress the click that follows the right click, anchor the menu at the event's pointer position and open the menu (when already open, only the anchor moves; see <see cref="ContextMenu"/>).</summary>
+    /// <summary>The trigger got its <c>contextmenu</c> event: cancel any long press, anchor the menu at the event's pointer position and open the menu (when already open, only the anchor moves; see <see cref="ContextMenu"/>).</summary>
     /// <param name="clientX">The event's <c>clientX</c>, in viewport pixels.</param>
     /// <param name="clientY">The event's <c>clientY</c>, in viewport pixels.</param>
     public void ContextMenuOpened(double clientX, double clientY)
     {
         CancelLongPress();
-        suppressNextClick = true;
         AnchorSignal.Value = new ContextMenuAnchor(clientX, clientY, true);
         SetOpen(true);
     }
 
     /// <summary>
-    /// A pointer press on the trigger: clears any stale click suppression, and for touch or pen
-    /// anchors the menu at the press point and starts the <see cref="LongPressMs"/> timer that
-    /// opens it there. Mouse presses start no timer (a mouse opens with the right click's
-    /// <c>contextmenu</c> event instead) and set no anchor.
+    /// A pointer press on the trigger: for touch or pen anchors the menu at the press point and
+    /// starts the <see cref="LongPressMs"/> timer that opens it there. Mouse presses start no
+    /// timer (a mouse opens with the right click's <c>contextmenu</c> event instead) and set no
+    /// anchor.
     /// </summary>
     /// <param name="isTouchOrPen">Whether the press is a touch or pen press.</param>
     /// <param name="disabled">Whether the trigger is disabled.</param>
@@ -165,7 +155,6 @@ internal sealed class ContextMenuState
     /// <param name="clientY">The press's <c>clientY</c>, in viewport pixels.</param>
     public void PointerDown(bool isTouchOrPen, bool disabled, double clientX, double clientY)
     {
-        suppressNextClick = false;
         if (disabled || !isTouchOrPen)
         {
             return;
@@ -176,12 +165,11 @@ internal sealed class ContextMenuState
         longPressTimer = After(LongPressMs, () =>
         {
             longPressTimer = null;
-            suppressNextClick = true;
             SetOpen(true);
         });
     }
 
-    /// <summary>The pointer was released, cancelled or left the trigger: cancel the pending long press, and clear its anchor while the menu stayed closed (so a later keyboard/click opening anchors at the trigger, not at a press that never opened).</summary>
+    /// <summary>The pointer was released, cancelled or left the trigger: cancel the pending long press, and clear its anchor while the menu stayed closed (so a later keyboard opening anchors at the trigger, not at a press that never opened).</summary>
     public void PointerReleased()
     {
         CancelLongPress();
@@ -192,11 +180,8 @@ internal sealed class ContextMenuState
     }
 
     /// <summary>
-    /// Anchors the menu at the visible trigger's top-left corner: the keyboard opening's anchor
-    /// (the ContextMenu key and Shift+F10), and the fallback for openings the primitive trigger
-    /// drives itself (a plain click, Enter/Space, ArrowUp/ArrowDown), whose handlers run after
-    /// this part's and read the anchor the panel is placed from. A no-op when the trigger's rect
-    /// cannot be read.
+    /// Anchors the menu at the visible trigger's top-left corner for a keyboard opening (the
+    /// ContextMenu key and Shift+F10). A no-op when the trigger's rect cannot be read.
     /// </summary>
     public void AnchorFromVisibleTrigger()
     {
@@ -276,35 +261,11 @@ internal sealed class ContextMenuState
     }
 
     /// <summary>
-    /// A click on the trigger. The click that follows a <c>contextmenu</c> or long-press opening
-    /// must not toggle the menu shut again, so when suppression is armed this writes the signal
-    /// closed without reporting, letting the primitive's own click handler re-open the menu,
-    /// whose report the last-reported dedupe in <see cref="PrimitiveChanged"/> then swallows. A
-    /// plain left click keeps the primitive trigger's toggle behavior (see <see cref="ContextMenuTrigger"/>);
-    /// its handler runs after this one, so an unsuppressed click that opens anchors at the
-    /// trigger's top-left first (the click that follows a keyboard Enter/Space opening included).
-    /// </summary>
-    public void Clicked()
-    {
-        if (suppressNextClick)
-        {
-            suppressNextClick = false;
-            open.Value = false;
-            return;
-        }
-
-        if (!open.Peek())
-        {
-            AnchorFromVisibleTrigger();
-        }
-    }
-
-    /// <summary>
-    /// A keydown on the trigger: the ContextMenu key and Shift+F10 anchor at the trigger's
-    /// top-left corner and open the menu (when not disabled). ArrowDown/ArrowUp while closed
-    /// only anchor at the trigger's top-left: the primitive trigger's own handler, which runs
-    /// after this one, opens on its first/last item from there. Other keys are the primitive
-    /// trigger's (Enter/Space open through the click path in <see cref="Clicked"/>).
+    /// A keydown on the trigger: only the ContextMenu key and Shift+F10 anchor at the trigger's
+    /// top-left corner and open the menu (when not disabled). Other keys do nothing; the
+    /// trigger suppresses the native button click and the primitive menu trigger's dropdown
+    /// key bindings, so Enter/Space and ArrowDown/ArrowUp never open a context menu (see
+    /// <see cref="ContextMenuTrigger"/>).
     /// </summary>
     /// <param name="key">The <c>keydown</c> key.</param>
     /// <param name="shift">Whether Shift was held.</param>
@@ -320,10 +281,6 @@ internal sealed class ContextMenuState
         {
             AnchorFromVisibleTrigger();
             SetOpen(true);
-        }
-        else if ((key == "ArrowDown" || key == "ArrowUp") && !open.Peek())
-        {
-            AnchorFromVisibleTrigger();
         }
     }
 
@@ -375,8 +332,11 @@ internal sealed class ContextMenuState
 /// Kobalte's initial anchor rect, and a second right-click while open updates the anchor (and
 /// the content's <c>data-anchor-x</c>/<c>data-anchor-y</c>) but the panel only moves on the
 /// primitive's next reposition (a resize or scroll); the trigger is the primitive's
-/// <c>&lt;button&gt;</c> (see <see cref="ContextMenuTrigger"/>), so a plain left click or
-/// Enter/Space on it also toggles the menu, unlike Kobalte's <c>&lt;div&gt;</c> trigger; the
+/// <c>&lt;button&gt;</c> (see <see cref="ContextMenuTrigger"/>), where Kobalte uses a
+/// <c>&lt;div&gt;</c>: both swallow plain clicks so only the context-menu gestures (right click,
+/// long press, the ContextMenu key and Shift+F10) open the menu, and the button's native click
+/// (including Enter/Space) and the primitive trigger's ArrowDown/ArrowUp dropdown keys are
+/// suppressed; the
 /// long press waits <see cref="ContextMenuState.LongPressMs"/> (500&nbsp;ms) and is cancelled
 /// by pointerup/pointercancel/pointerleave only; Kobalte also cancels on pointer movement;
 /// the right-click handler always prevents the browser menu (there is no consumer handler to
@@ -426,9 +386,15 @@ public sealed class ContextMenu : Component
 /// the browser menu where possible; the ContextMenu key and Shift+F10 anchor it at this area's
 /// top-left corner and open it; a touch or pen press anchors it at the press point and opens it
 /// after <see cref="ContextMenuState.LongPressMs"/>, cancelled by releasing, cancelling or
-/// leaving the trigger. The click that follows a right-click or long-press opening is swallowed
-/// once so it cannot toggle the menu shut again. A caller's own handlers for the same events
-/// still run: both listeners are attached. Must be used inside a <see cref="ContextMenu"/>
+/// leaving the trigger. Plain clicks are swallowed: the click's default action (the button's
+/// native <c>popovertarget</c> toggle) is prevented and it never reaches the primitive menu
+/// trigger's click handler, so neither a plain left click nor the click that follows a
+/// right-click, long-press, Enter/Space activation or the trigger's other keys opens or closes
+/// the menu. Caller handlers for <c>contextmenu</c> and pointer events still run alongside the
+/// part's listeners: both are attached. The trigger's capture-phase click and keydown
+/// suppression stops the event's bubble path, so delegated handlers for those two events
+/// (including the primitive menu trigger's and a caller's click/keydown handler on the
+/// trigger) do not run. Must be used inside a <see cref="ContextMenu"/>
 /// (using it outside throws the context error).
 /// </summary>
 /// <remarks>
@@ -448,13 +414,17 @@ public sealed class ContextMenu : Component
 /// </para>
 /// <para>
 /// Deviations from Kobalte: Kobalte's trigger is a <c>&lt;div&gt;</c> whose left click does
-/// nothing; the primitive's fixed element is a <c>&lt;button&gt;</c>, so a plain left click and
-/// Enter/Space toggle the menu like a dropdown trigger (and Enter/Space/ArrowDown/ArrowUp follow
-/// the primitive trigger's first/last-item opening, anchored at the trigger's top-left corner).
-/// <see cref="Disabled"/> sets the native <c>disabled</c> attribute and <c>data-disabled</c>:
-/// while disabled the gestures are inert and the browser's own context menu is left alone.
-/// There is no consumer <c>contextmenu</c> handler prop and no <c>-webkit-touch-callout</c>
-/// suppression (the long-press timer is the simple version described on <see cref="ContextMenu"/>).
+/// nothing; the primitive's fixed element is a <c>&lt;button&gt;</c>, so the trigger installs a
+/// capture-phase <c>click</c> listener that calls <c>preventDefault()</c> and stops the click
+/// from bubbling (preventing the button's native <c>popovertarget</c> toggle and the
+/// primitive menu trigger's click toggle) and a capture-phase <c>keydown</c> handler that
+/// stops the primitive trigger's ArrowDown/ArrowUp/Enter/Space menu keys. Only right click
+/// (<c>contextmenu</c>), a touch/pen long press, the ContextMenu key and Shift+F10 open the
+/// menu, as in Kobalte. <see cref="Disabled"/> sets the native <c>disabled</c> attribute and
+/// <c>data-disabled</c>: while disabled the gestures are inert and the browser's own context
+/// menu is left alone. There is no consumer <c>contextmenu</c> handler prop and no
+/// <c>-webkit-touch-callout</c> suppression (the long-press timer is the simple version
+/// described on <see cref="ContextMenu"/>).
 /// </para>
 /// </remarks>
 public sealed class ContextMenuTrigger : Component
@@ -484,8 +454,17 @@ public sealed class ContextMenuTrigger : Component
             On("pointerup", () => state.PointerReleased()),
             On("pointercancel", () => state.PointerReleased()),
             On("pointerleave", () => state.PointerReleased()),
-            On("click", () => state.Clicked()),
-            OnKeyDown(e => state.KeyDown(e.Key, e.Shift, disabled.Value)),
+
+            // Swallow every click before the primitive menu trigger's delegated click handler
+            // sees it: preventDefault cancels the button's native popovertarget toggle and
+            // stopping propagation keeps the primitive from toggling the menu, so a plain left
+            // click (and the synthetic click from Enter/Space, or the click that follows a
+            // right-click/long press) does nothing.
+            On("click", () => { }, ListenerFlags.Capture | ListenerFlags.PreventDefault | ListenerFlags.StopPropagation),
+
+            // Handle only the context-menu keys and stop the primitive menu trigger's delegated
+            // keydown handler from opening on ArrowDown/ArrowUp/Enter/Space.
+            On("keydown", e => state.KeyDown(e.Key, e.Shift, disabled.Value), ListenerFlags.Capture | ListenerFlags.StopPropagation),
         };
         var merged = new Content[own.Length + Attributes.Length + 1];
         merged[0] = Part.Slot("context-menu-trigger");
