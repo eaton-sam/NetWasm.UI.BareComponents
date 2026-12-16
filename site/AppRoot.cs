@@ -8,8 +8,8 @@ using static NetWasm.UI.Html;
 namespace BareComponents.Site;
 
 /// <summary>
-/// The site layout: a header (brand, Getting Started, Components and API links, the theme
-/// toggle and GitHub), a sidebar with an Overview group and the component areas (from
+/// The site layout: a header (brand, Getting Started, Components and API links, GitHub and
+/// the theme toggle), a sidebar with an Overview group and the component areas (from
 /// <see cref="SiteCatalog"/>), the routed main area and a footer.
 /// </summary>
 public sealed class AppRoot : Component
@@ -36,8 +36,8 @@ public sealed class AppRoot : Component
                         NavLink("/getting-started", ActiveClass, Class(NavClass), "Getting Started"),
                         NavLink("/components", ActiveClass, Class(NavClass), "Components"),
                         NavLink("/api", ActiveClass, Class(NavClass), "API"),
-                        ThemeToggle(dark),
-                        External("https://github.com/eaton-sam/NetWasm.UI.BareComponents/", Class(NavClass), "GitHub")))),
+                        External("https://github.com/eaton-sam/NetWasm.UI.BareComponents/", Class(NavClass), "GitHub"),
+                        ThemeToggle(dark)))),
             Div(
                 Class("mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 md:flex-row md:gap-8"),
                 Sidebar(),
