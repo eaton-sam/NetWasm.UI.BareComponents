@@ -1,0 +1,77 @@
+namespace NetWasm.UI.BareComponents.BrowserTests;
+
+/// <summary>
+/// Every component family slug the docs site lists under <c>/components</c>. The coverage guard
+/// test reads the live index and fails when a family there is missing from this list, so a new
+/// component family cannot ship without the browser test catalog noticing it.
+/// </summary>
+public static class BrowserTestCatalog
+{
+    /// <summary>All family slugs under <c>/components/&lt;slug&gt;</c>, matching <c>site/SiteCatalog.cs</c>.</summary>
+    public static readonly IReadOnlyList<string> All = new[]
+    {
+        "button",
+        "separator",
+        "badge",
+        "card",
+        "skeleton",
+        "alert",
+        "link",
+        "divider",
+        "breadcrumbs",
+        "progress",
+        "meter",
+        "statistic",
+        "image",
+        "form-control",
+        "text-field",
+        "password-input",
+        "search",
+        "live-announcer",
+        "i18n-provider",
+        "checkbox",
+        "switch",
+        "toggle-button",
+        "toggle-group",
+        "checkbox-group",
+        "radio-group",
+        "segmented-control",
+        "rating",
+        "number-field",
+        "otp-field",
+        "file-field",
+        "dialog",
+        "alert-dialog",
+        "drawer",
+        "popover",
+        "tooltip",
+        "hover-card",
+        "collapsible",
+        "dropdown-menu",
+        "context-menu",
+        "menubar",
+        "navigation-menu",
+        "toast",
+        "tabs",
+        "accordion",
+        "select",
+        "combobox",
+        "multi-combobox",
+        "pagination",
+        "steps",
+        "slider",
+        "resizable",
+        "calendar",
+        "date-field",
+        "time-field",
+        "date-picker",
+        "color-swatch",
+        "color-field",
+        "color-channel-field",
+        "color-area",
+        "color-slider",
+        "color-wheel",
+        "color-swatch-picker",
+        "color-picker",
+    };
+}

@@ -26,6 +26,12 @@
         <TextFieldTextArea Rows="@(3)" class="bc-text-field-input" />
     </TextField>
 
+    <TextField Id="bc-tf-disabled" DefaultValue="Locked" Disabled="@true" class="bc-text-field">
+        <TextFieldLabel class="bc-text-field-label">Disabled</TextFieldLabel>
+        <TextFieldInput class="bc-text-field-input" />
+        <TextFieldDescription class="bc-text-field-description">Disabled fields ignore typing.</TextFieldDescription>
+    </TextField>
+
     <p class="bc-text-field-demo-status">@(emailInvalid.Value ? "Email: invalid, so its error part is rendered." : "Email: valid, so no error part is rendered.")</p>
 </section>
 

@@ -1489,7 +1489,7 @@ internal static class DemoSources
 
     <div class="bc-drawer-demo-block">
         <h3 class="bc-drawer-demo-heading">Snap points, swipe to settle</h3>
-        <p class="bc-drawer-demo-note">Drag the bottom sheet and release: it settles at the nearest snap point (0, 0.5 or 1), translated by <code>--nwui-drawer-swipe</code> while <code>data-swipe</code> reports the gesture. Drag it most of the way down to dismiss. The active snap point is controlled here, currently <code>@snapText</code> (published on the content as <code>data-snap-point</code>).</p>
+        <p class="bc-drawer-demo-note">Drag the bottom sheet and release: it settles at the nearest snap point (0, 0.5 or 1), translated by <code>--nwui-drawer-swipe</code> while <code>data-swipe</code> reports the gesture. Drag it most of the way down to dismiss. The active snap point is controlled here, currently <code>@activeSnap</code> (published on the content as <code>data-snap-point</code>).</p>
         <Drawer Placement="bottom" SnapPoints="@snapPoints" @bind-ActiveSnapPoint="activeSnap" OnActiveSnapPointChange="@ApplySnap">
             <DrawerTrigger class="bc-drawer-trigger">Open snap drawer</DrawerTrigger>
             <DrawerContent class="bc-drawer-content">
@@ -1513,7 +1513,6 @@ internal static class DemoSources
     private readonly Signal<string> placement = new("right");
     private readonly Signal<string> drawerStatus = new("none yet");
     private readonly Signal<DrawerSnapPoint> activeSnap = new(DrawerSnapPoint.Fraction(1));
-    private readonly Signal<string> snapText = new("1");
     private readonly System.Collections.Generic.IReadOnlyList<DrawerSnapPoint> snapPoints = new DrawerSnapPoint[]
     {
         DrawerSnapPoint.Fraction(0),
@@ -1527,11 +1526,7 @@ internal static class DemoSources
         drawerStatus.Value = open ? "opened by the user" : "closed by the user";
     }
 
-    private void ApplySnap(DrawerSnapPoint value)
-    {
-        activeSnap.Value = value;
-        snapText.Value = value.ToString();
-    }
+    private void ApplySnap(DrawerSnapPoint value) => activeSnap.Value = value;
 
     private void SetPlacement(int index) =>
         placement.Value = index == 0 ? "right" : index == 1 ? "left" : index == 2 ? "top" : "bottom";
@@ -3328,6 +3323,12 @@ internal static class DemoSources
     <TextField Id="bc-tf-bio" DefaultValue="Notes for the Analytical Engine." class="bc-text-field">
         <TextFieldLabel class="bc-text-field-label">Bio</TextFieldLabel>
         <TextFieldTextArea Rows="@(3)" class="bc-text-field-input" />
+    </TextField>
+
+    <TextField Id="bc-tf-disabled" DefaultValue="Locked" Disabled="@true" class="bc-text-field">
+        <TextFieldLabel class="bc-text-field-label">Disabled</TextFieldLabel>
+        <TextFieldInput class="bc-text-field-input" />
+        <TextFieldDescription class="bc-text-field-description">Disabled fields ignore typing.</TextFieldDescription>
     </TextField>
 
     <p class="bc-text-field-demo-status">@(emailInvalid.Value ? "Email: invalid, so its error part is rendered." : "Email: valid, so no error part is rendered.")</p>
