@@ -52,6 +52,15 @@ Environment variables:
 | --- | --- |
 | `PLAYWRIGHT_CHROMIUM` | Path to an existing Chromium/Chrome executable. When unset, the Playwright-managed Chromium is used. |
 | `BC_SITE_PUBLISH` | Serve an existing site publish directory instead of publishing a fresh one. |
+| `BC_HEADED` | `1` shows the browser window instead of running headless, so you can watch the tests. |
+| `BC_SLOWMO` | Milliseconds to slow each browser action down (e.g. `250`), useful together with `BC_HEADED`. |
+
+To watch a subset in a visible browser:
+
+```powershell
+$env:BC_HEADED = "1"; $env:BC_SLOWMO = "250"
+dotnet test tests/NetWasm.UI.BareComponents.BrowserTests -c Release --filter "FullyQualifiedName~ButtonBrowserTests|FullyQualifiedName~DialogBrowserTests"
+```
 
 ## Layout
 

@@ -60,9 +60,13 @@ public sealed class SiteFixture : IAsyncLifetime
             BrowserExecutable = executable;
         }
 
+        // Watch the tests run: BC_HEADED=1 shows the browser and BC_SLOWMO=<ms> slows each action.
+        var headed = Environment.GetEnvironmentVariable("BC_HEADED") == "1";
+        var slowMo = int.TryParse(Environment.GetEnvironmentVariable("BC_SLOWMO"), out var delay) ? delay : 0;
         browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
         {
-            Headless = true,
+            Headless = !headed,
+            SlowMo = slowMo,
             ExecutablePath = string.IsNullOrWhiteSpace(executable) ? null : executable,
         });
     }
