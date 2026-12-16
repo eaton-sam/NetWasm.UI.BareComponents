@@ -14,4 +14,12 @@ internal static partial class SiteJs
     /// <summary>Sets the document title (used for the 404 page, which has no route title).</summary>
     [JSImport("setTitle", Module)]
     public static extern void SetTitle(string title);
+
+    /// <summary>The current theme, <c>"dark"</c> or <c>"light"</c> (from the <c>data-theme</c> attribute on &lt;html&gt;).</summary>
+    [JSImport("getTheme", Module)]
+    public static extern string GetTheme();
+
+    /// <summary>Applies and persists a theme, <c>"dark"</c> or <c>"light"</c>.</summary>
+    [JSImport("setTheme", Module)]
+    public static extern void SetTheme(string theme);
 }

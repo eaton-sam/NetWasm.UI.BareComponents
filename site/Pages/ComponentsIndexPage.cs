@@ -15,7 +15,7 @@ public sealed class ComponentsIndexPage : Component
             Div(
                 Class("space-y-2"),
                 H1(Class("text-3xl font-semibold tracking-tight"), "Components"),
-                P(Class("max-w-2xl text-sm leading-relaxed text-zinc-600"), "One page per family: live demos, the source that produced them, and the generated API reference.")),
+                P(Class("max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"), "One page per family: live demos, the source that produced them, and the generated API reference.")),
         };
 
         foreach (var group in SiteCatalog.Groups)
@@ -27,9 +27,9 @@ public sealed class ComponentsIndexPage : Component
             {
                 cards.Add(Link(
                     entry.Path,
-                    Class("block space-y-1 rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-400 hover:bg-zinc-50"),
-                    Span(Class("block text-sm font-semibold text-zinc-900"), entry.Name),
-                    Span(Class("block text-sm leading-relaxed text-zinc-600"), entry.Description)));
+                    Class("block space-y-1 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-900"),
+                    Span(Class("block text-sm font-semibold text-zinc-900 dark:text-zinc-100"), entry.Name),
+                    Span(Class("block text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"), entry.Description)));
             }
             parts.Add(Section(
                 Class("space-y-3"),

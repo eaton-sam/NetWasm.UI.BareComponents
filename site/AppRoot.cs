@@ -1,35 +1,43 @@
 using System.Collections.Generic;
 using BareComponents.Site.Pages;
 using NetWasm.UI;
+using NetWasm.UI.Reactive;
 using NetWasm.UI.Routing;
 using static NetWasm.UI.Html;
 
 namespace BareComponents.Site;
 
 /// <summary>
-/// The site layout: a header (brand, Getting Started, Components and API links), a sidebar with
-/// an Overview group and the component areas (from <see cref="SiteCatalog"/>), the routed main
-/// area and a footer.
+/// The site layout: a header (brand, Getting Started, Components and API links, the theme
+/// toggle and GitHub), a sidebar with an Overview group and the component areas (from
+/// <see cref="SiteCatalog"/>), the routed main area and a footer.
 /// </summary>
 public sealed class AppRoot : Component
 {
+    private const string NavClass = "rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100 dark:hover:bg-zinc-800";
+
+    // Inactive links inherit the page's text colour; the active class supplies its own.
+    private const string ActiveClass = "bg-zinc-900 font-medium text-white hover:bg-zinc-900 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-800";
+
     /// <inheritdoc/>
     protected override Node Build()
     {
+        var dark = new Signal<bool>(SiteJs.GetTheme() == "dark");
         return Div(
-            Class("flex min-h-screen flex-col bg-white text-zinc-900"),
+            Class("flex min-h-screen flex-col bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100"),
             Header(
-                Class("border-b border-zinc-200"),
+                Class("border-b border-zinc-200 dark:border-zinc-800"),
                 Div(
                     Class("mx-auto flex max-w-6xl items-center gap-4 px-4 py-3"),
-                    Link("/", Class("font-semibold hover:text-zinc-700"), "BareComponents"),
+                    Link("/", Class("font-semibold hover:text-zinc-700 dark:hover:text-zinc-300"), "BareComponents"),
                     Nav(
                         Class("ml-auto flex items-center gap-1"),
                         Attr("aria-label", "Main"),
-                        NavLink("/getting-started", "bg-zinc-900 text-white", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "Getting Started"),
-                        NavLink("/components", "bg-zinc-900 text-white", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "Components"),
-                        NavLink("/api", "bg-zinc-900 text-white", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "API"),
-                        External("https://github.com", Class("rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100"), "GitHub")))),
+                        NavLink("/getting-started", ActiveClass, Class(NavClass), "Getting Started"),
+                        NavLink("/components", ActiveClass, Class(NavClass), "Components"),
+                        NavLink("/api", ActiveClass, Class(NavClass), "API"),
+                        ThemeToggle(dark),
+                        External("https://github.com/eaton-sam/NetWasm.UI.BareComponents/", Class(NavClass), "GitHub")))),
             Div(
                 Class("mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 md:flex-row md:gap-8"),
                 Sidebar(),
@@ -45,19 +53,18 @@ public sealed class AppRoot : Component
                         Route("/api", () => new ApiIndexPage().Render()),
                         Route("/api/{slug}", p => new ApiTypePage { Slug = p.Get("slug") }.Render())))),
             Footer(
-                Class("mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-zinc-500"),
+                Class("mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-zinc-500 dark:text-zinc-400"),
                 P("Unstyled components for NetWasm.UI. This site is a NetWasm.UI app: C# compiled to WebAssembly.")));
     }
 
     private static Node Sidebar()
     {
-        // No text colour here: the active class supplies text-white, inactive links inherit zinc-900.
-        const string linkClass = "rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100";
-        const string activeClass = "bg-zinc-900 font-medium text-white hover:bg-zinc-900";
+        const string linkClass = "rounded-md px-2.5 py-1.5 text-sm transition hover:bg-zinc-100 dark:hover:bg-zinc-800";
+        const string activeClass = "bg-zinc-900 font-medium text-white hover:bg-zinc-900 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-800";
         var groups = new List<Content>();
         groups.Add(Div(
             Class("space-y-1"),
-            P(Class("px-2.5 pt-3 text-xs font-semibold tracking-widest text-zinc-400 uppercase first:pt-0"), "Overview"),
+            P(Class("px-2.5 pt-3 text-xs font-semibold tracking-widest text-zinc-400 uppercase first:pt-0 dark:text-zinc-500"), "Overview"),
             Nav(
                 Class("flex flex-wrap gap-1 md:flex-col md:items-stretch"),
                 Attr("aria-label", "Overview"),
@@ -76,7 +83,7 @@ public sealed class AppRoot : Component
             }
             groups.Add(Div(
                 Class("space-y-1"),
-                P(Class("px-2.5 pt-3 text-xs font-semibold tracking-widest text-zinc-400 uppercase first:pt-0"), group),
+                P(Class("px-2.5 pt-3 text-xs font-semibold tracking-widest text-zinc-400 uppercase first:pt-0 dark:text-zinc-500"), group),
                 Nav(
                     Class("flex flex-wrap gap-1 md:flex-col md:items-stretch"),
                     Attr("aria-label", group),
@@ -91,6 +98,21 @@ public sealed class AppRoot : Component
             Div(Class("max-h-56 space-y-4 overflow-y-auto pr-1 md:max-h-none md:overflow-visible md:pr-0"), Spread(groups.ToArray())));
     }
 
+    /// <summary>The dark-mode switch in the header: an icon button that toggles and persists the theme.</summary>
+    private static Element ThemeToggle(Signal<bool> dark) =>
+        Button(
+            Class(NavClass),
+            Attr("type", "button"),
+            Attr("aria-label", "Toggle dark mode"),
+            Attr("aria-pressed", () => dark.Value ? "true" : "false"),
+            Attr("title", () => dark.Value ? "Switch to light mode" : "Switch to dark mode"),
+            OnClick(() =>
+            {
+                dark.Value = !dark.Value;
+                SiteJs.SetTheme(dark.Value ? "dark" : "light");
+            }),
+            Text(() => dark.Value ? "☀" : "☾"));
+
     /// <summary>A link that leaves the site (the router ignores it) and opens in a new tab.</summary>
     public static Element External(string href, params Content[] content) =>
         A(Href(href), Attr("target", "_blank"), Attr("rel", "noopener"), Spread(content));
@@ -100,5 +122,5 @@ public sealed class AppRoot : Component
             Class("space-y-3"),
             H1(Class("text-2xl font-semibold"), "404"),
             P("Nothing lives at ", Html.Code(Text(() => Router.Current!.PathName)), "."),
-            Link("/", Class("text-sm font-medium text-zinc-900 underline"), "Back home"));
+            Link("/", Class("text-sm font-medium text-zinc-900 underline dark:text-zinc-100"), "Back home"));
 }

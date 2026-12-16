@@ -22,26 +22,26 @@ public sealed class HomePage : Component
     private static Node Hero() =>
         Div(
             Class("space-y-5 pt-2"),
-            P(Class("text-xs font-semibold tracking-widest text-zinc-500 uppercase"), "Unstyled components for NetWasm.UI"),
+            P(Class("text-xs font-semibold tracking-widest text-zinc-500 dark:text-zinc-400 uppercase"), "Unstyled components for NetWasm.UI"),
             H1(Class("text-4xl font-semibold tracking-tight"), "BareComponents"),
             P(
-                Class("max-w-2xl text-lg leading-relaxed text-zinc-600"),
+                Class("max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400"),
                 "Accessible, Kobalte-style components for NetWasm.UI with behavior, state and ARIA built in, and no CSS at all."),
             Div(
                 Class("max-w-xl"),
                 new CodeBlock { Source = "dotnet add package NwUi.BareComponents", Lang = "sh", Caption = "Install" }),
             Div(
                 Class("flex flex-wrap items-center gap-2 pt-1"),
-                Link("/getting-started", Class("rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700"), "Get started"),
-                Link("/components", Class("rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-zinc-100"), "Browse components"),
-                Link("/api", Class("rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-zinc-100"), "API reference")));
+                Link("/getting-started", Class("rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"), "Get started"),
+                Link("/components", Class("rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:hover:bg-zinc-800"), "Browse components"),
+                Link("/api", Class("rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:hover:bg-zinc-800"), "API reference")));
 
     private static Node WhatItIs() =>
         Section(
             Class("space-y-4"),
             H2(Class("text-xl font-semibold"), "What is BareComponents?"),
             P(
-                Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                 "BareComponents is a headless component library for NetWasm.UI. It mirrors Kobalte's component families, part names and prop semantics in C# and ",
                 Html.Code(".nwui"),
                 ", and builds on the primitives NwUi.Primitives already ships (Dialog, Popover, Menu, Select, Combobox, Tabs, Accordion, Tooltip, FocusScope, RovingFocus, Typeahead and the rest) instead of re-implementing their behavior."),
@@ -107,14 +107,14 @@ public sealed class HomePage : Component
 
     private static Content FeatureCard(string title, string text) =>
         Div(
-            Class("rounded-xl border border-zinc-200 p-4"),
-            H3(Class("text-sm font-semibold text-zinc-900"), title),
-            P(Class("mt-1 text-sm leading-relaxed text-zinc-600"), text));
+            Class("rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"),
+            H3(Class("text-sm font-semibold text-zinc-900 dark:text-zinc-100"), title),
+            P(Class("mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"), text));
 
     private static Content NextCard(string href, string title, string text) =>
         Link(
             href,
-            Class("block space-y-1 rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-400 hover:bg-zinc-50"),
-            Span(Class("block text-sm font-semibold text-zinc-900"), title),
-            Span(Class("block text-sm leading-relaxed text-zinc-600"), text));
+            Class("block space-y-1 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-900"),
+            Span(Class("block text-sm font-semibold text-zinc-900 dark:text-zinc-100"), title),
+            Span(Class("block text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"), text));
 }

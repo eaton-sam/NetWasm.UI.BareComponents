@@ -5,10 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BareComponents · Unstyled components for NetWasm.UI</title>
   <link rel="icon" href="data:," />
+  <!-- Apply the saved (or system) theme before first paint so dark mode never flashes light. -->
+  <script>
+    (function () {
+      var dark = false;
+      try {
+        var saved = localStorage.getItem("theme");
+        dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      } catch (_) {}
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
   <!-- Absolute URLs so that deep links such as /components/button still find the assets. -->
   <link rel="stylesheet" href="/app.css" />
 </head>
-<body class="antialiased">
+<body class="bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
   <div id="app"></div>
   <script type="module" src="/app.mjs"></script>
 </body>

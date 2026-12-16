@@ -123,20 +123,20 @@ public sealed class StylingGuidePage : Component
             Class("space-y-10"),
             Div(
                 Class("space-y-2"),
-                P(Class("text-xs font-semibold tracking-widest text-zinc-500 uppercase"), "Overview"),
+                P(Class("text-xs font-semibold tracking-widest text-zinc-500 dark:text-zinc-400 uppercase"), "Overview"),
                 H1(Class("text-3xl font-semibold tracking-tight"), "Styling"),
                 P(
-                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "BareComponents ships zero CSS. Every component renders semantic HTML and publishes the hooks a stylesheet needs (part names, state attributes and a few CSS custom properties), so you can style it with plain CSS, Tailwind's data-* variants or any CSS-in-JS solution.")),
 
             Section(
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "The unstyled model"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "The library owns behavior, state and accessibility, never appearance. It sets no colors, spacing, typography or layout, so there is nothing to override. Instead every part publishes three kinds of styling hooks:"),
                 Ul(
-                    Class("max-w-3xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     Li(
                         Html.Code("data-slot=\"<part>\""),
                         " on every part, for example ",
@@ -174,7 +174,7 @@ public sealed class StylingGuidePage : Component
                         Html.Code("--nwui-color"),
                         ", instead of inline layout styles.")),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Boolean state attributes are empty attributes: present while the state is true and absent while it is false, never set to ",
                     Html.Code("\"false\""),
                     ". Selectors like ",
@@ -185,7 +185,7 @@ public sealed class StylingGuidePage : Component
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "Styling a part and caller attributes"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Pass ",
                     Html.Code("class"),
                     " (or any other HTML attribute) to a part and it lands on the root element the part renders. Internally every part splats caller attributes with ",
@@ -197,7 +197,7 @@ public sealed class StylingGuidePage : Component
                     " are joined with the component's values, and any other caller attribute wins. Compound parts forward their attributes to the primitive part they wrap, so the rule holds everywhere."),
                 new CodeBlock { Source = MarkupSnippet, Lang = "nwui", Caption = "MyDialog.nwui" },
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "You can style the class you passed, the published slot name, or both:"),
                 new CodeBlock { Source = PartCss, Lang = "css", Caption = "dialog.css" }),
 
@@ -205,7 +205,7 @@ public sealed class StylingGuidePage : Component
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "Styling state"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "When a part changes state its ",
                     Html.Code("data-*"),
                     " attributes change with it, so an attribute selector styles any state:"),
@@ -232,7 +232,7 @@ public sealed class StylingGuidePage : Component
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "CSS variables"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Parts whose geometry or color changes with interaction publish it as a CSS custom property rather than an inline layout style. Read the variable in your own CSS:"),
                 new CodeBlock { Source = VariableCss, Lang = "css", Caption = "variables.css" },
                 ReferenceTable(
@@ -258,40 +258,40 @@ public sealed class StylingGuidePage : Component
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "Before and after"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "A button with a class and a disabled state starts as semantic markup:"),
                 new CodeBlock { Source = SaveMarkup, Lang = "nwui", Caption = "SaveButton.nwui" },
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Add a base rule for the class you passed, then a state rule keyed on the attribute the component publishes:"),
                 Div(
                     Class("grid gap-3 lg:grid-cols-2"),
                     Div(Class("min-w-0"), new CodeBlock { Source = BeforeCss, Lang = "css", Caption = "before.css" }),
                     Div(Class("min-w-0"), new CodeBlock { Source = AfterCss, Lang = "css", Caption = "after.css" })),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Every family page shows this in practice: each live demo is styled by a small stylesheet targeting the ",
                     Html.Code("data-slot"),
                     " names and state attributes of the real component. Start with ",
-                    Link("/components/button", Class("font-medium text-zinc-900 underline"), "Button"),
+                    Link("/components/button", Class("font-medium text-zinc-900 dark:text-zinc-100 underline"), "Button"),
                     ", ",
-                    Link("/components/slider", Class("font-medium text-zinc-900 underline"), "Slider"),
+                    Link("/components/slider", Class("font-medium text-zinc-900 dark:text-zinc-100 underline"), "Slider"),
                     " or ",
-                    Link("/components/dialog", Class("font-medium text-zinc-900 underline"), "Dialog"),
+                    Link("/components/dialog", Class("font-medium text-zinc-900 dark:text-zinc-100 underline"), "Dialog"),
                     ".")),
 
             Nav(
-                Class("flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-6"),
+                Class("flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 dark:border-zinc-800 pt-6"),
                 Attr("aria-label", "Overview pages"),
-                Link("/getting-started", Class("rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-zinc-100"), "← Getting Started"),
-                Link("/components", Class("rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-zinc-100"), "Browse components →")));
+                Link("/getting-started", Class("rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:hover:bg-zinc-800"), "← Getting Started"),
+                Link("/components", Class("rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:hover:bg-zinc-800"), "Browse components →")));
 
     private static Content ReferenceTable(string[] headers, string[][] rows)
     {
         var headCells = new List<Content>();
         foreach (var header in headers)
         {
-            headCells.Add(Th(Class("border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase"), header));
+            headCells.Add(Th(Class("border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 dark:text-zinc-400 uppercase"), header));
         }
 
         var bodyRows = new List<Content>();
@@ -302,15 +302,15 @@ public sealed class StylingGuidePage : Component
             {
                 cells.Add(Td(
                     Class(i == 0
-                        ? "px-4 py-2 align-top font-mono text-[0.8125rem] text-zinc-900"
-                        : "px-4 py-2 align-top text-sm text-zinc-700"),
+                        ? "px-4 py-2 align-top font-mono text-[0.8125rem] text-zinc-900 dark:text-zinc-100"
+                        : "px-4 py-2 align-top text-sm text-zinc-700 dark:text-zinc-300"),
                     row[i]));
             }
             bodyRows.Add(Tr(Spread(cells.ToArray())));
         }
 
         return Div(
-            Class("overflow-x-auto rounded-xl border border-zinc-200"),
+            Class("overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800"),
             Table(
                 Class("w-full text-left text-sm"),
                 Thead(Tr(Spread(headCells.ToArray()))),

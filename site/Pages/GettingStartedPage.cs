@@ -96,10 +96,10 @@ public sealed class GettingStartedPage : Component
             Class("space-y-10"),
             Div(
                 Class("space-y-2"),
-                P(Class("text-xs font-semibold tracking-widest text-zinc-500 uppercase"), "Overview"),
+                P(Class("text-xs font-semibold tracking-widest text-zinc-500 dark:text-zinc-400 uppercase"), "Overview"),
                 H1(Class("text-3xl font-semibold tracking-tight"), "Getting Started"),
                 P(
-                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "BareComponents is a netstandard2.1 library, so the same components work from a NetWasm.UI browser app and from a plain net10.0 test project. Install it, pick the right project kind, and render your first component in C# or ",
                     Html.Code(".nwui"),
                     ".")),
@@ -108,13 +108,13 @@ public sealed class GettingStartedPage : Component
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "Installation"),
                 P(
-                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Add the package to your project with the .NET CLI:"),
                 Div(
                     Class("max-w-xl"),
                     new CodeBlock { Source = InstallCommand, Lang = "sh", Caption = "Terminal" }),
                 P(
-                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "The package carries no CSS and no JavaScript of its own. Its dependencies are ",
                     Html.Code("NwUi"),
                     " and ",
@@ -125,15 +125,15 @@ public sealed class GettingStartedPage : Component
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "Project kinds"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Two kinds of project consume the library, and they reference different NwUi packages:"),
                 Div(
                     Class("grid gap-3 md:grid-cols-2"),
                     Div(
-                        Class("rounded-xl border border-zinc-200 p-4"),
-                        H3(Class("text-sm font-semibold text-zinc-900"), "Browser app"),
+                        Class("rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"),
+                        H3(Class("text-sm font-semibold text-zinc-900 dark:text-zinc-100"), "Browser app"),
                         P(
-                            Class("mt-1 text-sm leading-relaxed text-zinc-600"),
+                            Class("mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                             "Targets ",
                             Html.Code("net10.0-netwasm"),
                             " with the NetWasm SDK and references ",
@@ -146,10 +146,10 @@ public sealed class GettingStartedPage : Component
                             Html.Code("app.mjs"),
                             " and CSS.")),
                     Div(
-                        Class("rounded-xl border border-zinc-200 p-4"),
-                        H3(Class("text-sm font-semibold text-zinc-900"), "Tests"),
+                        Class("rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"),
+                        H3(Class("text-sm font-semibold text-zinc-900 dark:text-zinc-100"), "Tests"),
                         P(
-                            Class("mt-1 text-sm leading-relaxed text-zinc-600"),
+                            Class("mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                             "Targets ",
                             Html.Code("net10.0"),
                             " and references ",
@@ -164,14 +164,14 @@ public sealed class GettingStartedPage : Component
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "Your first component"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Every component is an ordinary NetWasm.UI component: its ",
                     Html.Code("Build()"),
                     " method runs once and returns a node tree, and reactivity comes from signals read inside reactive lambdas. The same example in both authoring styles:"),
                 H3(Class("text-base font-semibold"), "In C#"),
                 new CodeBlock { Source = CSharpSnippet, Lang = "cs", Caption = "SaveButton.cs" },
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Caller attributes go in ",
                     Html.Code("Attributes"),
                     " (here the ",
@@ -181,7 +181,7 @@ public sealed class GettingStartedPage : Component
                     " keeps the label reactive without rebuilding the component."),
                 H3(Class("text-base font-semibold"), "In .nwui"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Templates compile to the same tree: component tags are PascalCase, properties are attributes, and an ",
                     Html.Code("@code"),
                     " block holds the signals."),
@@ -191,7 +191,7 @@ public sealed class GettingStartedPage : Component
                 Class("space-y-3"),
                 H2(Class("text-xl font-semibold"), "Where to put your CSS"),
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "The library ships no stylesheet. Put your CSS in the app's ",
                     Html.Code("wwwroot/"),
                     " folder (for example ",
@@ -205,9 +205,9 @@ public sealed class GettingStartedPage : Component
                     " .NET tool, with no npm)."),
                 new CodeBlock { Source = CssSnippet, Lang = "css", Caption = "wwwroot/app.css" },
                 P(
-                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "See the ",
-                    Link("/styling", Class("font-medium text-zinc-900 underline"), "Styling guide"),
+                    Link("/styling", Class("font-medium text-zinc-900 dark:text-zinc-100 underline"), "Styling guide"),
                     " for the full list of published part markers, state attributes and CSS variables.")),
 
             Section(
@@ -231,7 +231,7 @@ public sealed class GettingStartedPage : Component
     private static Content NextCard(string href, string title, string text) =>
         Link(
             href,
-            Class("block space-y-1 rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-400 hover:bg-zinc-50"),
-            Span(Class("block text-sm font-semibold text-zinc-900"), title),
-            Span(Class("block text-sm leading-relaxed text-zinc-600"), text));
+            Class("block space-y-1 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-900"),
+            Span(Class("block text-sm font-semibold text-zinc-900 dark:text-zinc-100"), title),
+            Span(Class("block text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"), text));
 }
