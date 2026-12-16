@@ -17,7 +17,7 @@ public sealed class ApiIndexPage : Component
                 Class("space-y-2"),
                 H1(Class("text-3xl font-semibold tracking-tight"), "API reference"),
                 P(
-                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600"),
+                    Class("max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
                     "Generated from the library's XML doc comments (plus the type signatures, read "
                     + "host-side with MetadataLoadContext): every public type in the component library, "
                     + "the Date core and the Color core.")),
@@ -31,9 +31,9 @@ public sealed class ApiIndexPage : Component
             {
                 items.Add(Li(
                     Class("flex flex-wrap items-baseline gap-2 py-1"),
-                    Link("/api/" + ApiDocs.SlugOf(type), Class("font-mono text-sm font-medium text-zinc-900 hover:underline"), type.Name),
-                    Span(Class("font-mono text-xs text-zinc-400"), type.Kind),
-                    Span(Class("text-xs text-zinc-500"), type.FullName)));
+                    Link("/api/" + ApiDocs.SlugOf(type), Class("font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:underline"), type.Name),
+                    Span(Class("font-mono text-xs text-zinc-400 dark:text-zinc-500"), type.Kind),
+                    Span(Class("text-xs text-zinc-500 dark:text-zinc-400"), type.FullName)));
             }
             parts.Add(Section(
                 Class("space-y-2"),

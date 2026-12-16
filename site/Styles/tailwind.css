@@ -4,6 +4,11 @@
    which style the live demos through semantic bc-* classes. Built into wwwroot/app.css by the
    BuildTailwind target; the library itself ships no CSS. */
 @import "tailwindcss";
+
+/* The theme toggle sets data-theme on <html> (see wwwroot/index.html and site.interop.mjs),
+   so dark: utilities follow the attribute instead of the OS preference. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @import "./examples/button.css";
 @import "./examples/link.css";
 @import "./examples/separator.css";
@@ -71,6 +76,10 @@
 @source "..";
 @source not "../bin";
 @source not "../obj";
+
+/* Native controls, scrollbars and form widgets follow the active theme. */
+:root { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
 
 /* Syntax-highlight token colours (see Code/Highlighter.cs), for the dark code blocks. */
 .tk-kw { color: #c792ea; }

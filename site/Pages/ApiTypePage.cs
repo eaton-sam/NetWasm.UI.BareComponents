@@ -20,14 +20,14 @@ public sealed class ApiTypePage : Component
             return Section(
                 Class("space-y-3"),
                 H1(Class("text-3xl font-semibold tracking-tight"), "Not found"),
-                P(Class("text-sm text-zinc-600"), "No documented type has the slug ", Html.Code(Slug), "."),
-                Link("/api", Class("text-sm font-medium text-zinc-900 underline"), "Browse the API index"));
+                P(Class("text-sm text-zinc-600 dark:text-zinc-400"), "No documented type has the slug ", Html.Code(Slug), "."),
+                Link("/api", Class("text-sm font-medium text-zinc-900 dark:text-zinc-100 underline"), "Browse the API index"));
         }
 
         return Section(
             Class("space-y-6"),
             P(
-                Class("text-sm text-zinc-500"),
+                Class("text-sm text-zinc-500 dark:text-zinc-400"),
                 Link("/api", Class("hover:underline"), "API"),
                 " / ",
                 type.FullName),

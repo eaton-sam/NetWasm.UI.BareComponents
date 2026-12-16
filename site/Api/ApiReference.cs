@@ -25,18 +25,18 @@ public sealed class ApiReference : Component
             return Section(
                 Class("space-y-2"),
                 H3(Class("text-lg font-semibold"), ShortName(FullName)),
-                P(Class("text-sm text-zinc-500"), "No generated API documentation for ", Html.Code(FullName), " yet."));
+                P(Class("text-sm text-zinc-500 dark:text-zinc-400"), "No generated API documentation for ", Html.Code(FullName), " yet."));
         }
 
         var parts = new List<Content>
         {
-            H3(Class("text-lg font-semibold"), type.Name, Span(Class("ml-2 align-middle font-mono text-xs font-normal text-zinc-500"), type.Kind)),
+            H3(Class("text-lg font-semibold"), type.Name, Span(Class("ml-2 align-middle font-mono text-xs font-normal text-zinc-500 dark:text-zinc-400"), type.Kind)),
         };
-        parts.Add(P(Class("font-mono text-xs text-zinc-500"), type.FullName));
+        parts.Add(P(Class("font-mono text-xs text-zinc-500 dark:text-zinc-400"), type.FullName));
 
         foreach (var paragraph in Paragraphs(type.Summary))
         {
-            parts.Add(P(Class("text-sm leading-relaxed text-zinc-700"), paragraph));
+            parts.Add(P(Class("text-sm leading-relaxed text-zinc-700 dark:text-zinc-300"), paragraph));
         }
 
         if (type.Remarks.Length > 0)
@@ -44,7 +44,7 @@ public sealed class ApiReference : Component
             parts.Add(H3(Class("pt-2 text-base font-semibold"), "Remarks"));
             foreach (var paragraph in Paragraphs(type.Remarks))
             {
-                parts.Add(P(Class("text-sm leading-relaxed text-zinc-700"), paragraph));
+                parts.Add(P(Class("text-sm leading-relaxed text-zinc-700 dark:text-zinc-300"), paragraph));
             }
         }
 
@@ -63,11 +63,11 @@ public sealed class ApiReference : Component
                 rows.Add(Tr(Td(Class("px-4 py-2 font-mono text-[0.8125rem]"), Html.Code(attribute))));
             }
             parts.Add(Div(
-                Class("overflow-x-auto rounded-xl border border-zinc-200"),
+                Class("overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800"),
                 Table(
                     Class("w-full text-left text-sm"),
                     Thead(Tr(
-                        Th(Class("border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase"), "Attribute"))),
+                        Th(Class("border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 dark:text-zinc-400 uppercase"), "Attribute"))),
                     Tbody(Spread(rows.ToArray())))));
         }
 
@@ -81,21 +81,21 @@ public sealed class ApiReference : Component
         {
             if (member.Kind != kind) continue;
             rows.Add(Tr(
-                Td(Class("px-4 py-2 align-top font-mono text-[0.8125rem] font-medium whitespace-nowrap text-zinc-900"), member.Name),
-                Td(Class("px-4 py-2 align-top font-mono text-[0.8125rem] whitespace-nowrap text-zinc-600"), member.TypeDisplay),
-                Td(Class("px-4 py-2 align-top text-sm text-zinc-700"), member.Summary)));
+                Td(Class("px-4 py-2 align-top font-mono text-[0.8125rem] font-medium whitespace-nowrap text-zinc-900 dark:text-zinc-100"), member.Name),
+                Td(Class("px-4 py-2 align-top font-mono text-[0.8125rem] whitespace-nowrap text-zinc-600 dark:text-zinc-400"), member.TypeDisplay),
+                Td(Class("px-4 py-2 align-top text-sm text-zinc-700 dark:text-zinc-300"), member.Summary)));
         }
         if (rows.Count == 0) return;
 
         parts.Add(H3(Class("pt-2 text-base font-semibold"), heading));
         parts.Add(Div(
-            Class("overflow-x-auto rounded-xl border border-zinc-200"),
+            Class("overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800"),
             Table(
                 Class("w-full text-left text-sm"),
                 Thead(Tr(
-                    Th(Class("border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase"), "Name"),
-                    Th(Class("border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase"), "Type"),
-                    Th(Class("border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase"), "Description"))),
+                    Th(Class("border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 dark:text-zinc-400 uppercase"), "Name"),
+                    Th(Class("border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 dark:text-zinc-400 uppercase"), "Type"),
+                    Th(Class("border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-xs font-semibold tracking-wide text-zinc-500 dark:text-zinc-400 uppercase"), "Description"))),
                 Tbody(Spread(rows.ToArray())))));
     }
 

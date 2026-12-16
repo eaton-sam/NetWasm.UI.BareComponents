@@ -30,8 +30,8 @@ public sealed class ComponentPage : Component
             return Section(
                 Class("space-y-3"),
                 H1(Class("text-3xl font-semibold tracking-tight"), "Not found"),
-                P(Class("text-sm text-zinc-600"), "No component family has the slug ", Html.Code(Slug), "."),
-                Link("/components", Class("text-sm font-medium text-zinc-900 underline"), "Browse the index"));
+                P(Class("text-sm text-zinc-600 dark:text-zinc-400"), "No component family has the slug ", Html.Code(Slug), "."),
+                Link("/components", Class("text-sm font-medium text-zinc-900 dark:text-zinc-100 underline"), "Browse the index"));
         }
 
         var showCode = new Signal<bool>(true);
@@ -39,9 +39,9 @@ public sealed class ComponentPage : Component
         {
             Div(
                 Class("space-y-2"),
-                P(Class("text-xs font-semibold tracking-widest text-zinc-500 uppercase"), entry.Group),
+                P(Class("text-xs font-semibold tracking-widest text-zinc-500 dark:text-zinc-400 uppercase"), entry.Group),
                 H1(Class("text-3xl font-semibold tracking-tight"), entry.Name),
-                P(Class("max-w-2xl text-sm leading-relaxed text-zinc-600"), entry.Description)),
+                P(Class("max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"), entry.Description)),
         };
 
         if (entry.ApiTypes.Length > 0)
@@ -53,7 +53,7 @@ public sealed class ComponentPage : Component
                 anatomy += ShortName(fullName);
             }
             parts.Add(P(
-                Class("text-sm text-zinc-600"),
+                Class("text-sm text-zinc-600 dark:text-zinc-400"),
                 Strong("Anatomy: "),
                 Html.Code(anatomy)));
         }
@@ -61,7 +61,7 @@ public sealed class ComponentPage : Component
         if (entry.Demos.Length == 0)
         {
             parts.Add(Div(
-                Class("rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500"),
+                Class("rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-6 text-sm text-zinc-500 dark:text-zinc-400"),
                 P("A live demo for ", Strong(entry.Name), " is on its way. Its API reference below is generated from the library's XML docs in the meantime.")));
         }
 
@@ -71,21 +71,23 @@ public sealed class ComponentPage : Component
                 Class("space-y-3"),
                 H2(Class("text-lg font-semibold"), demo.Title),
                 Div(
-                    Class("overflow-hidden rounded-xl border border-zinc-200"),
+                    Class("overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800"),
                     Div(
-                        Class("flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-2"),
-                        Span(Class("text-xs font-semibold tracking-wide text-zinc-500 uppercase"), "Live demo"),
+                        Class("flex items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-2"),
+                        Span(Class("text-xs font-semibold tracking-wide text-zinc-500 dark:text-zinc-400 uppercase"), "Live demo"),
                         Button(
-                            Class("rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"),
+                            Class("rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"),
                             Attr("type", "button"),
                             Attr("aria-expanded", () => showCode.Value ? "true" : "false"),
                             OnClick(() => showCode.Value = !showCode.Value),
                             Text(() => showCode.Value ? "Hide code" : "Show code"))),
-                    Div(Class("p-4"), demo.Render()),
+                    // The examples are styled with literal light CSS, so they keep a light
+                    // stage in both themes instead of going half-dark around the components.
+                    Div(Class("bg-white p-4 text-zinc-900"), demo.Render()),
                     When(
                         () => showCode.Value,
                         () => Div(
-                            Class("border-t border-zinc-200 p-4"),
+                            Class("border-t border-zinc-200 dark:border-zinc-800 p-4"),
                             new CodeTabs
                             {
                                 NwuiSource = DemoSource(demo.SourceKey),
@@ -118,7 +120,7 @@ public sealed class ComponentPage : Component
                 var prev = SiteCatalog.All[index - 1];
                 navParts.Add(Link(
                     prev.Path,
-                    Class("rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-zinc-100"),
+                    Class("rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:hover:bg-zinc-800"),
                     "← Previous: " + prev.Name));
             }
             else
@@ -130,11 +132,11 @@ public sealed class ComponentPage : Component
                 var next = SiteCatalog.All[index + 1];
                 navParts.Add(Link(
                     next.Path,
-                    Class("rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-zinc-100"),
+                    Class("rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-medium transition hover:bg-zinc-100 dark:hover:bg-zinc-800"),
                     "Next: " + next.Name + " →"));
             }
             parts.Add(Nav(
-                Class("flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-6"),
+                Class("flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 dark:border-zinc-800 pt-6"),
                 Attr("aria-label", "Component pages"),
                 Spread(navParts.ToArray())));
         }
