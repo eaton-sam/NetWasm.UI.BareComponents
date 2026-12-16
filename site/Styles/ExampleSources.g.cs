@@ -1264,6 +1264,7 @@ internal static class ExampleSources
   border: 1px solid #d4d4d8;
   border-radius: 0.75rem;
   touch-action: none;
+  user-select: none;
   background-image:
     linear-gradient(to top, #000, transparent, #fff),
     linear-gradient(
@@ -1288,6 +1289,7 @@ internal static class ExampleSources
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
   transform: translate(-50%, -50%);
   touch-action: none;
+  user-select: none;
   cursor: grab;
 }
 
