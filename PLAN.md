@@ -3,9 +3,10 @@
 Implement Kobalte's component set for NetWasm.UI as unstyled C# components on top of
 `NwUi.Primitives`, using Kobalte's logic and tests as the behavior reference.
 
-- Status: phases 0-7 complete (every Kobalte-parity component with tests and demo pages,
-  1186 tests); phase 8 (i18n and parity audit) is mostly done; the docs site is planned in
-  `SITE_PLAN.md`
+- Status: phases 0-7 complete (every Kobalte-parity component with tests and demo pages); phase 8
+  is mostly done (i18n, parity audit and the docs site are in place) and the 1.0 checklist holds
+  what is left. The docs site lives in `site/`, and a Playwright browser suite covers every
+  interactive family.
 - Reference: Kobalte v2 (`kobaltedev/kobalte@main`), https://kobalte.dev
 - Framework: NetWasm.UI 0.21 (`netwasm-ui` reference), `NwUi.Primitives`
 - Goal: every component in Kobalte's public inventory has a C# counterpart with the same
@@ -99,7 +100,8 @@ Deliverables:
       (`src/NetWasm.UI.BareComponents/Internal/`).
 - [x] `FormControl` context: label/description/error/required/invalid wiring shared by every field
       (`src/NetWasm.UI.BareComponents/Forms/`).
-- [x] `LiveAnnouncer` (polite/assertive regions); Toast and fields still have to consume it.
+- [x] `LiveAnnouncer` (polite/assertive regions) exposed publicly; fields and Toast use their own
+      live regions where they need one.
 - [x] Test kit on `NwUi.Testing`: render helper, key sequences, focus assertions, `SetRect`
       pointer helpers, controlled-state assertions (`tests/.../TestKit.cs`).
 - [x] Demo harness: one route per component, demo-only CSS, no library styles
@@ -124,7 +126,7 @@ These establish the trivial-markup pattern; many need no state at all.
 | Separator | Markup only | `role="separator"`, orientation, decorative. |
 | Divider | Separator | Kobalte keeps both; Divider is legacy. |
 | Skeleton | Markup only | `aria-hidden`, arbitrary children. |
-| Button | Markup | Disabled, `As` for `<a>`, `data-disabled`. |
+| Button | Markup | Disabled, `data-disabled`; use `Link` for anchors. |
 | Link | Markup | Anchor, disabled state via `aria-disabled`. |
 | Alert | Markup | `role="alert"`, title/description parts. |
 | Breadcrumbs | Markup | `nav`, `ol`, `aria-current`, separator part. |
@@ -292,14 +294,14 @@ demo pages. Kobalte's format-switching and eye-dropper parts are left for the ph
       LiveAnnouncer and the FormControl family. File Field's event file delivery is limited by
       the pinned NwUi 0.21 (see Risks); everything else is implemented, not deferred.
 - [x] Demo covers every component: `ComponentCatalog` has one `/components/<slug>` route per
-      component family (64 entries).
+      component family (63 entries).
 - [ ] Accessibility pass per component (ARIA snapshot + screen reader spot checks): the ARIA
       roles/states and keyboard behavior were implemented and reviewed per component; screen
       reader spot checks are still pending (no screen reader in this environment).
-- [ ] Size report and budget per package.
-- [ ] XML docs and a per-component docs page: XML docs ship with the package
-      (`GenerateDocumentationFile`). The docs site is being rebuilt as a NetWasm.UI app after the
-      Lunet attempt was dropped - see `SITE_PLAN.md`.
+- [x] Size report and budget per package (`size-budget.json`, one package).
+- [x] XML docs and a per-component docs page: XML docs ship with the package
+      (`GenerateDocumentationFile`), and the NetWasm.UI docs site in `site/` has a page per
+      component family with live demos, code and the generated API reference.
 - [x] Package split decision: **one package** for 1.0 (open question 1 resolved). NetWasm is a
       closed-world AOT compiler: components an app never references are not linked into its
       Wasm, so an app using only core does not download the forms/date/color code just because
@@ -312,13 +314,13 @@ demo pages. Kobalte's format-switching and eye-dropper parts are left for the ph
   - [ ] Accessibility pass: ARIA/role/keyboard review per component done and the fixable
         findings fixed (`docs/accessibility.md`); screen-reader spot checks still pending (no
         screen reader in this environment).
-  - [ ] Per-component docs pages: the NetWasm.UI docs site planned in `SITE_PLAN.md`.
+  - [x] Per-component docs pages: the NetWasm.UI docs site in `site/`.
   - [x] Size report and budget (`size-budget.json`, Brotli-11 baseline, updated per change).
   - [x] Package split decided (one package, above).
   - [ ] Public API review before tagging 1.0; the changelog and versioning policy are in
         `CHANGELOG.md`.
-  - [x] `dotnet pack` validation of the NuGet package
-        (`artifacts/NetWasm.UI.BareComponents.0.1.0.nupkg`; the package still needs a readme).
+  - [x] `dotnet pack` validation of the NuGet package (`NwUi.BareComponents`, versioned from
+        the release tag, with `README.md` included).
 
 ## Definition of done (every component)
 
@@ -338,10 +340,9 @@ demo pages. Kobalte's format-switching and eye-dropper parts are left for the ph
 - **Unit (NwUi.Testing, every component):** markup contract, ARIA, keyboard, focus moves,
   outside clicks, controlled/uncontrolled behavior, disabled and form states.
 - **Golden markup:** snapshot the rendered HTML for stable parts.
-- **Browser E2E (Playwright, per phase):** pointer interactions, CSS-dependent behavior,
-  animations and real form submission in the demo. Deferred for now: the repo has no E2E
-  toolchain yet (no npm by design), so browser-only defects (native file input state, OTP paste
-  truncation) were found by manual browser checks and are not regression-tested.
+- **Browser E2E (Playwright, .NET):** `tests/NetWasm.UI.BareComponents.BrowserTests` drives every
+  interactive component family on the docs site in Chromium (67 passing, 1 documented skip), with
+  a coverage guard against the components index. No npm: Playwright is a NuGet package.
 - **Accessibility:** ARIA tree snapshots plus manual screen-reader checks per phase.
 - **Size:** record Brotli Wasm size per phase and fail on unexplained growth.
 
@@ -360,10 +361,10 @@ demo pages. Kobalte's format-switching and eye-dropper parts are left for the ph
 
 Open questions for the first review:
 
-1. One package or split (`Core`, `Forms`, `Date`, `Color`)?
+1. One package or split (`Core`, `Forms`, `Date`, `Color`)? Resolved: one package (Phase 8).
 2. Mirror Kobalte part names exactly (`Root`, `Trigger`, …) or use suffix-free names
-   (`Dialog`, `DialogTrigger`, …)? The plan assumes suffix-free.
+   (`Dialog`, `DialogTrigger`, …)? Resolved: suffix-free.
 3. Do we re-export/wrap `NwUi.Primitives` components directly, or always provide our own
-   API surface? The plan assumes our own surface, composing theirs.
-4. Is `As` polymorphism in scope for v1?
+   API surface? Resolved: our own surface, composing theirs.
+4. Is `As` polymorphism in scope for v1? Resolved: no (see `AGENTS.md`).
 5. Which Kobalte version is the parity target: v2.x today, or wait for 3.0?

@@ -4,7 +4,7 @@ using Xunit;
 namespace NetWasm.UI.BareComponents.BrowserTests;
 
 /// <summary>
-/// Known issue 2 from <c>BROWSER_TEST_PLAN.md</c>: overlays were reported to flash at the
+/// Known issue 2: overlays were reported to flash at the
 /// top-left before positioning.
 /// </summary>
 /// <remarks>

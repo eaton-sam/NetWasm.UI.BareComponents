@@ -75,4 +75,4 @@ dotnet test tests/NetWasm.UI.BareComponents.BrowserTests -c Release --filter "Fu
 - `SmokeTests.cs` — smoke tests for `/`, `/components`, `/api` and `/components/button`, and the
   coverage guard.
 - `ContextMenuBrowserTests.cs`, `DrawerBrowserTests.cs`, `OverlayFlashBrowserTests.cs` — the
-  known issues from `BROWSER_TEST_PLAN.md` (milestone 2), each reproduced against the live site.
+  known issues that drove the first harness pass, each reproduced against the live site.

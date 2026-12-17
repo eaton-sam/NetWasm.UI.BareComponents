@@ -26,7 +26,7 @@ global.json                           # .NET SDK + NetWasm.Sdk pin
 Directory.Build.props
 opencode.json                         # OpenCode config with upstream references
 .config/dotnet-tools.json              # tailwindcss.cli for the demo's CSS (no npm)
-docs/                                 # accessibility audit report and the docs-site plan
+docs/                                 # accessibility audit report
 AGENTS.md
 PLAN.md                               # Kobalte parity inventory, phases and per-component notes
 src/NetWasm.UI.BareComponents/         # the library (unstyled components)
