@@ -230,25 +230,120 @@ OnKeyDown(e => { if (e.Key == "Enter" || e.Key == " ") OpenPicker(); }); // scro
   aria-label="Filters" Side="bottom">…</PopoverContent></Popover>` — the trigger is also the
   anchor, and the content needs its own accessible name.
 
-## Overlay first-frame flash (investigation result)
-- **Affected:** anchored popovers/panels — `Popover`, `DropdownMenu`, `ContextMenu`,
-  `Tooltip`, `Select`, `DatePicker`, `ColorPicker`; `Dialog`/`AlertDialog` are centered by
-  CSS and `Drawer` is edge-pinned (`tests/NetWasm.UI.BareComponents.BrowserTests/OverlayFlashBrowserTests.cs`).
-- **Finding:** A known issue reported overlays flashing at the top-left before positioning.
-  An rAF probe over the live Release site in Chromium 153.0.8010.12 (Playwright 1.63)
-  showed the first painted open frame already has its final inline placement and expected
-  rect, never `(0, 0)`. Root cause is not in the BareComponents wrappers: `AnchoredPanel`
-  (`NwUi.Primitives`) calls `showPopover()` then `Position()` synchronously in the same
-  `OnMount` task, and `Position()` reads rects (flushing the queued style op) and sets
-  inline top/left before paint
-  (`tests/NetWasm.UI.BareComponents.BrowserTests/OverlayFlashBrowserTests.cs`).
-- **Workaround / impact:** None needed on the pinned versions; no flash is observable. The
-  probe test stays skipped as a future-browser regression check. If a future browser or
-  framework paints between show and position, a "hidden until positioned" hook belongs in
-  `NwUi.Primitives.AnchoredPanel`, which this library cannot change.
-- **Example:**
+## What could be solved without NwUi.Primitives
+The table splits the remaining limitations into the work this library can do itself with the
+existing DOM API (`Html`, `Element`, `Attr`, listeners), work that needs a `NetWasm.UI` core
+change (`DomEvent`, element queries, listeners or interop), and work that needs a
+`NwUi.Primitives` seam. A verdict can be a combination; a limitation that is partly solvable
+locally appears in both buckets. "Core" includes the JS-interop escape hatch where one exists,
+but plain C# on the current DOM API cannot remove it. Package claims were checked against the
+pinned `NetWasm.UI.XML` and `NetWasm.UI.Primitives.XML` docs (0.21.0).
 
-```csharp
-[Fact(Skip = "Not reproducible on Chromium 153 / Playwright 1.63: first painted open frame is already placed; kept as a probe for future browsers.")]
-public async Task Popover_first_painted_frame_is_already_near_the_trigger() { /* probe */ }
-```
+| # | Limitation (affected component; source) | Verdict | What removes it |
+| --- | --- | --- | --- |
+| 1 | File delivery — `FileField` (`Forms/FileField.cs`, `Forms/BrowserFile.cs`) | needs core | `DomEvent.Files`/`BrowserFile` and a files-only drop flag; the library already owns the `BrowserFile` shim and `ReadEventFiles` seam, but the event carries no files. |
+| 2 | Pointer id/capture — `Slider`, `Resizable`, `Drawer`, `Toast`, `ColorArea`, `ColorWheel` (`Pointer/Slider.cs`, `Pointer/Resizable.cs`, `Overlays/Drawer.cs`, `Overlays/Toast.cs`, `ColorUi/ColorArea.cs`, `ColorUi/ColorWheel.cs`) | needs core | Pointer id on `DomEvent`. `Element.Call("setPointerCapture", …)` exists, but there is no id to pass to it. |
+| 3 | Per-key `preventDefault` — `FileField`, `Slider`/`Resizable`/`ColorSlider`, `Combobox`/`MultiCombobox` (`Forms/FileField.cs`, `docs/accessibility.md` m3, `Navigation/Combobox.cs`) | needs core | Event-level or per-key cancel. `ListenerFlags.PreventDefault` is unconditional per listener; `PreventDefaultPlainClick` covers only plain clicks. |
+| 4 | Wheel delta — `NumberField` (`Forms/NumberField.cs`) | needs core | Wheel delta fields on `DomEvent`; the event carries no delta, so the library cannot know the step direction. |
+| 5 | Caps lock — `PasswordInput` (`Forms/PasswordInput.cs`) | needs core | Caps-lock/modifier-state on keyboard events; the library's letter-case guess is the most plain C# can do. |
+| 6 | Caret position — `MultiCombobox` chips (`Navigation/MultiCombobox.cs`) | needs core | Input selection/caret read; the library has no API to read `selectionStart`/`selectionEnd` (only `Element.Select`). |
+| 7 | Target queries — `Drawer` swipe guard (`Overlays/Drawer.cs`) | needs core | Tag/attribute/ancestor query by target node id. `DomEvent.TargetId` is only an integer and `Element.Contains` needs a handle; arbitrary caller controls cannot be inspected. |
+| 8 | Form-reset notification — `TextField`, `Checkbox`, `Switch`, `RadioGroup`, `NumberField`, `Rating`, `OTPField`, `DateField`, `TimeField`, `ColorField`, Color widgets, `Slider` (`Forms/TextField.cs`, `Forms/NumberField.cs`, `Pointer/Slider.cs`, …) | needs core | A reset notification (or target-to-form association); without it a custom control cannot tell that its owning `<form>` reset. |
+| 9 | Clipboard-text API — `OTPField` paste (`Forms/OTPField.cs`), site copy buttons (`site/SiteJs.cs`, `site/site.interop.mjs`) | needs core | Clipboard read/write in the core (or explicit JS interop; plain C# has no clipboard API). |
+| 10 | Content text reading/filtering — `Combobox`, `MultiCombobox`, `Select`, menu typeahead in `DropdownMenu`/`ContextMenu`/`Menubar` (`Navigation/Combobox.cs`, `Navigation/MultiCombobox.cs`, `Navigation/Select.cs`, `Overlays/DropdownMenu.cs`) | ours to fix + needs primitive change | Filtering over registered `Value`/`TextValue` can be owned by the library wrapper (it can always own `Query`); reading rendered content and primitive typeahead/trigger text needs the primitive to expose item text (#83 in the primitive XML). |
+| 11 | Primitive-owned keys: vertical `Menubar` and menu triggers — `Menubar`, `ContextMenu` (`Overlays/Menubar.cs`, `Overlays/ContextMenu.cs`, `docs/accessibility.md` M2) | ours to fix + needs primitive change | `ContextMenu` already proves capture-phase listeners with `StopPropagation` can suppress the primitive trigger; the same pattern can route vertical menubar keys. A clean trigger-key opt-out belongs in `MenuTrigger`. |
+| 12 | Regenerated content ids and submenu placement — `DropdownMenuSubContent`, `ContextMenuSubContent`, `MenubarSubContent` (`Overlays/MenuSubmenu.cs`, `Overlays/DropdownMenu.cs`, `Overlays/ContextMenu.cs`, `Overlays/Menubar.cs`) | ours to fix + needs primitive change | Submenu placement and pointer-grace timing are library-side (rects + timers); `aria-controls` needs the primitive's content id to be controllable/exposed, and a row/virtual anchor belongs in `AnchoredPanel`. |
+| 13 | Popover missing parts — `Popover`, `HoverCard` (`Overlays/Popover.cs`, `Overlays/HoverCard.cs`) | ours to fix + needs primitive change | Title/Description parts can be added locally (markup + ids wired through attributes; `Portal` is not needed for a native popover). A separate Anchor needs a primitive `Popover` anchor part/anchor prop. |
+| 14 | Overlay handler props — `Popover`, `Dialog`, `AlertDialog`, `Drawer`, `DropdownMenu` (`Overlays/Popover.cs`, `Overlays/Dialog.cs`, `Overlays/AlertDialog.cs`, `Overlays/Drawer.cs`, `Overlays/DropdownMenu.cs`) | needs primitive change | Auto-focus, Escape-keydown and outside-interaction callbacks must come from the primitive; its content types expose no such props. |
+| 15 | Collapsible parts/seams — `Collapsible` (`Overlays/Collapsible.cs`) | ours to fix + needs primitive change | A local disclosure (button + panel + open signal) would provide `Root`/`Trigger`/`Content` and CSS variables; keeping `NwUi.Primitives.Disclosure` needs attribute/slot seams on its trigger and panel. |
+| 16 | Tabs parts/props — `Tabs`, `Tab`, `TabPanel` (`Navigation/Tabs.cs`) | ours to fix + needs primitive change | The wrapper can publish orientation on tabs/panels, propagate root `Disabled` through context, and measure an indicator locally (as `NavigationMenu` does). Manual activation and id control need the primitive's tabs options. |
+| 17 | AlertDialog backdrop — `AlertDialog` (`Overlays/AlertDialog.cs`) | ours to fix + needs primitive change | The wrapper can detect a backdrop click on the native dialog (target check + `GetRect`) and write the shared open state; the clean fix is `CloseOnBackdrop` on `AlertDialogContent`, matching `DialogContent`. |
+| 18 | NavigationMenu popover mismatch — `NavigationMenu` (`Overlays/NavigationMenu.cs`) | ours to fix | Already solved locally: the component renders its own panels, viewport, indicator and CSS variables because a primitive popover keeps closed content mounted. No framework change required. |
+
+**Counts (18 limitations, counting both fully and partly):**
+
+- **needs core:** 9 (9 fully core-reliant; rows 1–9).
+- **needs primitive change:** 8 (1 fully primitive-reliant, row 14; 7 partly, rows 10–13 and 15–17).
+- **ours to fix:** 8 (1 fully ours, row 18; 7 partly, rows 10–13 and 15–17).
+
+Rows 10–13 and 15–17 are the seven combinations (ours + primitive); rows 1–9 are core-only,
+row 14 is primitive-only and row 18 is ours-only.
+
+## Required NetWasm.UI changes
+These are the exact additions the framework would need. They were checked against the pinned
+package XML docs: none of the members below exists in 0.21.0. (Interface names are
+descriptive; the change is what matters.)
+
+### Core (`NetWasm.UI`)
+
+- **File events (`FileField`, row 1):** add the framework `BrowserFile` type and
+  `DomEvent.Files` (populated for `change` and `drop`), plus a files-only prevent-default
+  flag for drop listeners. `NetWasm.UI.XML` `DomEvent` has no `Files`; `ListenerFlags` has no
+  files-only option.
+- **Pointer identity and capture (`Slider`, `Resizable`, `Drawer`, `Toast`, `ColorArea`,
+  `ColorWheel`, row 2):** add a pointer id to `DomEvent` for `pointer*` events and typed
+  `SetPointerCapture`/`ReleasePointerCapture` helpers (or document `Element.Call` for them,
+  which already exists but has no pointer id to pass). `DomEvent.PointerType` exists; no
+  pointer id or capture property exists.
+- **Event-level/per-key `preventDefault` (`FileField`, `Slider`, `Resizable`, `ColorSlider`,
+  `Combobox`, `MultiCombobox`, row 3):** let a listener cancel the default for selected keys
+  (or expose a cancelable event to the handler). The current `ListenerFlags` values are
+  `PreventDefault` (unconditional), `StopPropagation`, `PreventDefaultPlainClick` (plain
+  clicks only), `Capture` and `Passive`; there is no per-key/event-level cancel.
+- **Wheel delta (`NumberField`, row 4):** add wheel delta fields (`deltaX`/`deltaY`) to
+  `DomEvent`. The pinned `DomEvent` has no wheel data.
+- **Caps-lock/modifier state (`PasswordInput`, row 5):** add CapsLock (or
+  `getModifierState`-style modifier state) to keyboard events. `DomEvent` currently exposes
+  `Ctrl`, `Shift`, `Alt`, `Meta` and `Modifiers` only.
+- **Caret/selection position (`MultiCombobox` chips, row 6):** expose the input's
+  `selectionStart`/`selectionEnd` (and a set-caret counterpart). `Element` has `Select` (select
+  all) but no caret/selection read.
+- **Target element queries by node id (`Drawer` swipe guard, row 7):** add queries from a
+  `DomEvent` target/related-target node id to tag name, attribute and ancestor/closest
+  element. `DomEvent.TargetId` is only an id; `DomEvent.IsTarget` compares one known handle;
+  `Dom.IDomQueries` exposes only `GetRect`, `ActiveElementId`, `Contains` and `Viewport`.
+- **Form-reset notification (`TextField`/`Checkbox`/`NumberField`/…, row 8):** notify custom
+  controls when their owning form resets (or provide the form-owner/ancestor lookup and target
+  mapping needed to associate a `reset` event with the control). No such notification exists
+  in `NetWasm.UI.XML`; `Forms.Form.Reset` only resets the core form model.
+- **Clipboard text (`OTPField`, row 9):** add clipboard read/write text API to the core.
+  Nothing in `NetWasm.UI.XML` exposes the clipboard; the site currently uses its own
+  `[JSImport]` (`site/SiteJs.cs`, `site/site.interop.mjs`).
+
+### Primitives (`NwUi.Primitives`)
+
+- **`AnchoredPanel` virtual anchor / `getAnchorRect` (submenus, rows 12–13):** let an
+  anchored panel take a caller element or computed rect instead of only its own trigger
+  element. `AnchoredPanel.Anchor`/`Position` only measure the bound element; there is no
+  virtual-anchor or rect provider. This also gives submenus a real row anchor and lets
+  `ContextMenu` drop its hidden second trigger.
+- **Menu content id control (submenus, row 12):** let `MenuContent` accept a caller id (or
+  expose its generated id) so a sub trigger can point `aria-controls` at it. The primitive
+  generates the id internally; `MenuContent` has only placement props.
+- **Trigger click/keydown opt-out (`Menubar`/`ContextMenu`, row 11):** let `MenuTrigger` opt
+  out of the left-click toggle and the ArrowUp/ArrowDown/Enter/Space open keys (or configure
+  its open keys). `MenuTrigger` has no such props; the primitive unconditionally owns them.
+- **Item text exposure for typeahead/selection (`Combobox`, `MultiCombobox`, `Select`, menu
+  typeahead, row 10):** read the rendered item content (or expose an item text accessor) when
+  `TextValue` is not set, for typeahead, picked/trigger text. `TextValue` already exists on
+  menu/select/combobox items, but the primitive cannot read content text (the primitive XML
+  references issue #83) and does not filter options itself.
+- **Disclosure attribute/slot seams (`Collapsible`, row 15):** accept caller attributes,
+  data slots and content hooks for the trigger and panel (and optionally content-size CSS
+  variables). `Disclosure` exposes only `Open`/`DefaultOpen`/`OnOpenChange`/`Disabled`,
+  `Trigger` and `ChildContent`; its trigger/panel markup has no seam.
+- **Tabs options/parts (`Tabs`, row 16):** add manual activation mode, root-level `Disabled`,
+  an indicator part (or selected-tab geometry/CSS variables), and id control/prefix (the
+  current ids are generated and `Tab.Value` must be id-safe). `Tabs` currently has only
+  `Value`/`DefaultValue`/`OnValueChange`/`Vertical`/`Dir`, and `Tab.Disabled` is per tab.
+- **Popover `Anchor` part (row 13):** allow a separate anchor element for
+  `PopoverContent` instead of always using `PopoverTrigger`. `Primitives.Popover` has only
+  `PopoverTrigger`, `PopoverContent` and `PopoverClose`; no `Anchor` part.
+- **AlertDialog backdrop-dismiss prop (row 17):** add `CloseOnBackdrop` to
+  `AlertDialogContent` (or its root) like `DialogContent.CloseOnBackdrop` already exists;
+  `AlertDialogContent` currently hard-codes no backdrop close.
+- **Overlay event-handler hooks (row 14):** add handler props for auto-focus on open, focus
+  restore/callbacks on close, Escape keydown and outside interaction on the overlay content
+  (Popover, Dialog, AlertDialog, Drawer, menu). `DialogContent`/`PopoverContent` expose only
+  the `AutoFocus` boolean; no handler props exist. `PopoverContent` and `MenuContent` also
+  generate their ids, so caller `id` props do not win.
