@@ -223,8 +223,7 @@ public sealed class SiteFixture : IAsyncLifetime
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "NetWasm.UI.BareComponents.slnx")) ||
-                File.Exists(Path.Combine(dir.FullName, "BROWSER_TEST_PLAN.md")))
+            if (File.Exists(Path.Combine(dir.FullName, "NetWasm.UI.BareComponents.slnx")))
             {
                 return dir.FullName;
             }

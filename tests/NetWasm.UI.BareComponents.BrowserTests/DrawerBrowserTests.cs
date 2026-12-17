@@ -3,7 +3,7 @@ using Xunit;
 namespace NetWasm.UI.BareComponents.BrowserTests;
 
 /// <summary>
-/// Known issue 3 from <c>BROWSER_TEST_PLAN.md</c>: the snap-point drawer must stay on screen at
+/// Known issue 3: the snap-point drawer must stay on screen at
 /// every snap point (including after it was dismissed and reopened), and dragging the panel must
 /// never start a text selection. The old dismiss path left a controlled active snap point at 0 so
 /// the reopened drawer was open yet translated fully offscreen, and the drag had no

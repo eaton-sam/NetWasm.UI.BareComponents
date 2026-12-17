@@ -3,9 +3,8 @@
 Implement Kobalte's component set for NetWasm.UI as unstyled C# components on top of
 `NwUi.Primitives`, using Kobalte's logic and tests as the behavior reference.
 
-- Status: phases 0-7 complete (every Kobalte-parity component with tests and demo pages,
-  1186 tests); phase 8 (i18n and parity audit) is mostly done; the docs site is planned in
-  `SITE_PLAN.md`
+- Status: phases 0-7 complete (every Kobalte-parity component with tests and demo pages);
+  phase 8 (i18n and parity audit) is mostly done; the docs site lives in `site/`
 - Reference: Kobalte v2 (`kobaltedev/kobalte@main`), https://kobalte.dev
 - Framework: NetWasm.UI 0.21 (`netwasm-ui` reference), `NwUi.Primitives`
 - Goal: every component in Kobalte's public inventory has a C# counterpart with the same
@@ -299,7 +298,7 @@ demo pages. Kobalte's format-switching and eye-dropper parts are left for the ph
 - [ ] Size report and budget per package.
 - [ ] XML docs and a per-component docs page: XML docs ship with the package
       (`GenerateDocumentationFile`). The docs site is being rebuilt as a NetWasm.UI app after the
-      Lunet attempt was dropped - see `SITE_PLAN.md`.
+      Lunet attempt was dropped; the NetWasm.UI docs site is in `site/`.
 - [x] Package split decision: **one package** for 1.0 (open question 1 resolved). NetWasm is a
       closed-world AOT compiler: components an app never references are not linked into its
       Wasm, so an app using only core does not download the forms/date/color code just because
@@ -312,7 +311,7 @@ demo pages. Kobalte's format-switching and eye-dropper parts are left for the ph
   - [ ] Accessibility pass: ARIA/role/keyboard review per component done and the fixable
         findings fixed (`docs/accessibility.md`); screen-reader spot checks still pending (no
         screen reader in this environment).
-  - [ ] Per-component docs pages: the NetWasm.UI docs site planned in `SITE_PLAN.md`.
+  - [ ] Per-component docs pages: the NetWasm.UI docs site in `site/`.
   - [x] Size report and budget (`size-budget.json`, Brotli-11 baseline, updated per change).
   - [x] Package split decided (one package, above).
   - [ ] Public API review before tagging 1.0; the changelog and versioning policy are in

@@ -5,7 +5,7 @@ using Xunit;
 namespace NetWasm.UI.BareComponents.BrowserTests;
 
 /// <summary>
-/// Known issue 1 from <c>BROWSER_TEST_PLAN.md</c>: a context menu must open only on a right click,
+/// Known issue 1: a context menu must open only on a right click,
 /// a touch/pen long press, Shift+F10 or the ContextMenu key. A plain left click (and the button's
 /// synthetic Enter/Space/ArrowDown/ArrowUp dropdown activations) must do nothing; the composed
 /// <c>MenuTrigger</c> click toggle previously opened it.
