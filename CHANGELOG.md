@@ -9,10 +9,21 @@ All notable changes to NetWasm.UI.BareComponents are recorded here. The format f
 - While the version is `0.x`, a minor release may change the public API; every such change is
   listed here. From `1.0` on, breaking changes need a major version.
 - `NwUi`/`NwUi.Primitives` are upgraded together with this library. A consumer should cap the
-  range (`[0.21.0, 0.22.0)`) as described in `AGENTS.md`.
+  range (`[0.22.0, 0.23.0)`) as described in `AGENTS.md`.
 - The public surface is everything documented in the generated XML docs under
   `NetWasm.UI.BareComponents` and `NetWasm.UI.BareComponents.{Date,Color}`; `internal` types (contexts, states,
   helpers) are not public API.
+
+## Unreleased
+
+### Changed
+
+- Upgraded to NetWasm.UI 0.22.0 (`NwUi`, `NwUi.Primitives`, `NwUi.Browser`, `NwUi.Testing` and
+  `NwUi.AspNetCore`).
+- `FileField` now reads picked and dropped files from `DomEvent.Files` using the framework's
+  `NetWasm.UI.BrowserFile`, and its drop zone uses the files-only `ListenerFlags.PreventDefaultFiles`
+  flag. The library's temporary `NetWasm.UI.BrowserFile` shim was removed; the type now comes
+  from `NwUi` with the same namespace and public surface.
 
 ## [0.1.0] - 2026-12-13
 

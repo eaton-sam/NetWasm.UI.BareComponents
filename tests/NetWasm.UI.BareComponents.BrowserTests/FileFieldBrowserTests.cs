@@ -76,4 +76,34 @@ public sealed class FileFieldBrowserTests
 
         page.AssertNoErrors();
     }
+
+    [Fact]
+    public async Task Picking_a_file_updates_the_controlled_list()
+    {
+        await using var page = await fixture.OpenAsync("/components/file-field");
+        await BrowserAssertions.AssertComponentPageAsync(page, "File Field", "file-field");
+
+        var field = page.Page.Locator(".bc-file-field-demo [data-slot=file-field]").Nth(0);
+        var input = field.Locator("input[data-slot=file-field-input]");
+        var list = field.Locator("[data-slot=file-field-list]");
+        var description = field.Locator("[data-slot=file-field-description]");
+
+        await input.SetInputFilesAsync(new[]
+        {
+            new FilePayload
+            {
+                Name = "picked.txt",
+                MimeType = "text/plain",
+                Buffer = new byte[] { 104, 105 },
+            },
+        });
+
+        var items = list.Locator("[data-slot=file-field-item]");
+        Assert.Equal(3, await items.CountAsync());
+        await BrowserAssertions.ExpectTextContainsAsync(items.Nth(2), "picked.txt - 2 bytes", "picked file");
+        await BrowserAssertions.ExpectTextAsync(description, "Currently held: 3 files", "description");
+        await page.ExpectAttributeAsync(input, "name", "attachments");
+
+        page.AssertNoErrors();
+    }
 }

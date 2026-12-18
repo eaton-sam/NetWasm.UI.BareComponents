@@ -1677,7 +1677,7 @@ internal static class DemoSources
         <FileFieldList class="bc-file-field-list" />
     </FileField>
 
-    <p class="bc-file-field-demo-status">Note: on NwUi 0.21 browser events carry no picked files yet, so Choose files and dropping are inert in this build. The lists above flow through the controlled Files signal and the default-files path instead, and Clear all is a real user change: it empties the list through OnFilesChange.</p>
+    <p class="bc-file-field-demo-status">Choosing or dropping files updates the controlled list through OnFilesChange; Clear all empties it the same way and removes the input's name so a cleared field stops contributing to form submission.</p>
 </section>
 
 @code {

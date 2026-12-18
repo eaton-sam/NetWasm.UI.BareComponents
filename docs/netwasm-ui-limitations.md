@@ -1,5 +1,5 @@
 # NetWasm.UI Limitations Affecting BareComponents
-`NetWasm.UI.BareComponents` is built on **NetWasm.UI and `NwUi.Primitives` 0.21.0**. Some
+`NetWasm.UI.BareComponents` is built on **NetWasm.UI and `NwUi.Primitives` 0.22.0**. Some
 Kobalte behavior cannot be ported exactly because of gaps in those packages. These are
 framework limitations, not component defects; each component works around the gap where it
 can and records the deviation in its XML docs (also in `PLAN.md` and
@@ -7,33 +7,40 @@ can and records the deviation in its XML docs (also in `PLAN.md` and
 
 File paths below are relative to `src/NetWasm.UI.BareComponents/` unless prefixed. The
 pinned package API docs referenced as *NetWasm.UI.XML* / *NetWasm.UI.Primitives.XML* are the
-`netstandard2.1` XML docs shipped with the `NwUi` and `NwUi.Primitives` 0.21.0 NuGet packages.
+`netstandard2.1` XML docs shipped with the `NwUi` and `NwUi.Primitives` 0.22.0 NuGet packages.
 
 ## Event data in the core
-The pinned `DomEvent` carries only the values in its API docs (target/related-target node
-ids, `Key`, `Value`, `Values`, `PointerType`, modifier booleans, `Button`, `Repeat`,
-`IsComposing`). Several browser-event capabilities Kobalte reads are absent.
+The `DomEvent` carries target/related-target node ids, `Key`, `Value`, `Values`,
+`PointerType`, modifier booleans, `Button`, `Repeat`, `IsComposing` and (new in 0.22.0) the
+file list (`Files`, `CarriesFiles`, `FilesCut`). Several other browser-event capabilities
+Kobalte reads are still absent.
 
-### File delivery: no `DomEvent.Files` or `BrowserFile`
+### File delivery — resolved in 0.22.0
 - **Affected:** `FileField` (`FileField`, `FileFieldInput`, `FileFieldDropZone`).
-- **Missing:** `DomEvent.Files` and the framework `BrowserFile` type are upstream-unreleased
-  in 0.21.0, so `change` and `drop` events carry no files (`Forms/BrowserFile.cs`,
-  `Forms/FileField.cs`, `PLAN.md` Risks). The drop zone also lacks a files-only
-  `PreventDefaultFiles` flag and uses the plain `PreventDefault` flag.
-- **Workaround:** The library ships a mirroring `NetWasm.UI.BrowserFile` shim (same
-  constructor/properties, no-op `Release()`). The input and drop zone call one seam,
-  `FileFieldState.ReadEventFiles(DomEvent)`, returning empty on 0.21 (`Forms/FileField.cs`);
-  files still arrive through `DefaultFiles`/controlled `Files` and `HandleFiles`. Since the
-  native picker's value cannot be cleared through the framework, the input publishes `name`
-  only while the file list is non-empty, so a cleared field stops submitting.
-- **Impact:** In a real 0.21 browser, picking or dropping a file does not update the file
-  list; validation, previews and submission of user-picked files require the framework fix
-  or a caller-provided handler.
+- **Was missing in 0.21.0:** `DomEvent.Files`, the framework `BrowserFile` type and a
+  files-only drop flag. The library shipped a mirroring `NetWasm.UI.BrowserFile` shim and
+  returned empty from `FileFieldState.ReadEventFiles`, and the drop zone used the plain
+  `PreventDefault` flag.
+- **Now provided by 0.22.0:** `NetWasm.UI.BrowserFile` (`Name`, `RelativePath`, `Size`,
+  `ContentType`, `LastModified`, `Id`, `Release`, `Keep`), `DomEvent.Files`/`CarriesFiles`/
+  `FilesCut`, `ListenerFlags.PreventDefaultFiles`, `Binding.BindFile`, and the
+  `NwUi.Primitives` `DropZone`, `FileEvents` and `FileValidators` helpers.
+- **Library change:** the shim was deleted and `FileFieldState.ReadEventFiles` now returns
+  `e.Files` (`Forms/FileField.cs`), so input `change` and drop events deliver picked and
+  dropped files through the user-change path. The drop zone's `dragenter`/`dragover`/`drop`
+  listeners use `ListenerFlags.PreventDefaultFiles`, which prevents the default only for
+  file drags (text and links are dragged as usual).
+- **Remaining note:** clearing the list does not reset the native picker's selection, so the
+  input still publishes `name` only while the held list is non-empty. Browser files read from
+  an event are held for the scope of the handler that read them unless released with
+  `Release()`.
+- **Impact:** none for file delivery; picking and dropping now update the file list in the
+  browser.
 - **Example:**
 
 ```csharp
-// Forms/FileField.cs — the one-line seam once the package ships file events:
-public static IReadOnlyList<BrowserFile> ReadEventFiles(DomEvent e) => Empty; // => e.Files
+// Forms/FileField.cs — the seam now reads the framework's files:
+public static IReadOnlyList<BrowserFile> ReadEventFiles(DomEvent e) => e.Files;
 ```
 
 ### No pointer capture (and no pointer id)
@@ -52,7 +59,7 @@ public static IReadOnlyList<BrowserFile> ReadEventFiles(DomEvent e) => Empty; //
 - **Example:**
 
 ```csharp
-OnWindow("pointermove", e => state.WindowPointerMove(e)); // no setPointerCapture in 0.21
+OnWindow("pointermove", e => state.WindowPointerMove(e)); // no pointer id for setPointerCapture (0.22)
 ```
 
 ```css
@@ -169,7 +176,7 @@ OnKeyDown(e => { if (e.Key == "Enter" || e.Key == " ") OpenPicker(); }); // scro
 </Combobox>
 ```
 
-## Primitives seams and ownership (`NwUi.Primitives` 0.21)
+## Primitives seams and ownership (`NwUi.Primitives` 0.22)
 ### Primitive-owned keys: vertical `Menubar` and menu triggers
 - **Affected:** `Menubar` (`Overlays/Menubar.cs`), `ContextMenu` (`Overlays/ContextMenu.cs`).
 - **Missing:** The primitive `MenuTrigger` unconditionally owns ArrowUp/ArrowDown as its
@@ -189,7 +196,7 @@ OnKeyDown(e => { if (e.Key == "Enter" || e.Key == " ") OpenPicker(); }); // scro
 ### Regenerated content ids and submenu placement
 - **Affected:** `DropdownMenuSubContent`, `ContextMenuSubContent`, `MenubarSubContent`
   via `Overlays/MenuSubmenu.cs` (`DropdownMenu`, `ContextMenu`, `Menubar`).
-- **Missing:** The 0.21 menu primitive anchors panels to its own trigger element, not to a
+- **Missing:** The menu primitive anchors panels to its own trigger element, not to a
   row, regenerates the content element's id internally, and exposes no submenu placement
   hook, pointer-grace area or shortcut part (`Overlays/MenuSubmenu.cs`,
   `Overlays/DropdownMenu.cs`, `Overlays/ContextMenu.cs`, `Overlays/Menubar.cs`).
@@ -206,7 +213,7 @@ OnKeyDown(e => { if (e.Key == "Enter" || e.Key == " ") OpenPicker(); }); // scro
 ### Missing parts and seams: Popover, Collapsible, Tabs, Dialog/AlertDialog, NavigationMenu
 - **Affected:** `Popover`, `HoverCard`, `Collapsible`, `Tabs`, `Accordion`, `Dialog`,
   `AlertDialog`, `Drawer`, `NavigationMenu`.
-- **Popover Anchor:** NwUi 0.21 has no separate anchor part, so `PopoverTrigger` is the
+- **Popover Anchor:** NwUi 0.22 has no separate anchor part, so `PopoverTrigger` is the
   anchor; no `Portal` (content is a native top-layer popover), no `Title`/`Description`
   parts, and no `onOpenAutoFocus`/`onCloseAutoFocus`/`onEscapeKeyDown`/outside-interaction
   handler props (the primitive does not expose them; same handler gap on `Dialog`,
@@ -237,11 +244,11 @@ change (`DomEvent`, element queries, listeners or interop), and work that needs 
 `NwUi.Primitives` seam. A verdict can be a combination; a limitation that is partly solvable
 locally appears in both buckets. "Core" includes the JS-interop escape hatch where one exists,
 but plain C# on the current DOM API cannot remove it. Package claims were checked against the
-pinned `NetWasm.UI.XML` and `NetWasm.UI.Primitives.XML` docs (0.21.0).
+pinned `NetWasm.UI.XML` and `NetWasm.UI.Primitives.XML` docs (0.22.0).
 
 | # | Limitation (affected component; source) | Verdict | What removes it |
 | --- | --- | --- | --- |
-| 1 | File delivery — `FileField` (`Forms/FileField.cs`, `Forms/BrowserFile.cs`) | needs core | `DomEvent.Files`/`BrowserFile` and a files-only drop flag; the library already owns the `BrowserFile` shim and `ReadEventFiles` seam, but the event carries no files. |
+| 1 | File delivery — `FileField` (`Forms/FileField.cs`) | resolved in 0.22 | `DomEvent.Files`/`BrowserFile` and `ListenerFlags.PreventDefaultFiles` now exist in 0.22.0; the shim was deleted and `ReadEventFiles` returns `e.Files`. |
 | 2 | Pointer id/capture — `Slider`, `Resizable`, `Drawer`, `Toast`, `ColorArea`, `ColorWheel` (`Pointer/Slider.cs`, `Pointer/Resizable.cs`, `Overlays/Drawer.cs`, `Overlays/Toast.cs`, `ColorUi/ColorArea.cs`, `ColorUi/ColorWheel.cs`) | needs core | Pointer id on `DomEvent`. `Element.Call("setPointerCapture", …)` exists, but there is no id to pass to it. |
 | 3 | Per-key `preventDefault` — `FileField`, `Slider`/`Resizable`/`ColorSlider`, `Combobox`/`MultiCombobox` (`Forms/FileField.cs`, `docs/accessibility.md` m3, `Navigation/Combobox.cs`) | needs core | Event-level or per-key cancel. `ListenerFlags.PreventDefault` is unconditional per listener; `PreventDefaultPlainClick` covers only plain clicks. |
 | 4 | Wheel delta — `NumberField` (`Forms/NumberField.cs`) | needs core | Wheel delta fields on `DomEvent`; the event carries no delta, so the library cannot know the step direction. |
@@ -262,24 +269,26 @@ pinned `NetWasm.UI.XML` and `NetWasm.UI.Primitives.XML` docs (0.21.0).
 
 **Counts (18 limitations, counting both fully and partly):**
 
-- **needs core:** 9 (9 fully core-reliant; rows 1–9).
+- **resolved in 0.22.0:** 1 (row 1).
+- **needs core:** 8 (8 fully core-reliant; rows 2–9).
 - **needs primitive change:** 8 (1 fully primitive-reliant, row 14; 7 partly, rows 10–13 and 15–17).
 - **ours to fix:** 8 (1 fully ours, row 18; 7 partly, rows 10–13 and 15–17).
 
-Rows 10–13 and 15–17 are the seven combinations (ours + primitive); rows 1–9 are core-only,
+Rows 10–13 and 15–17 are the seven combinations (ours + primitive); rows 2–9 are core-only,
 row 14 is primitive-only and row 18 is ours-only.
 
 ## Required NetWasm.UI changes
-These are the exact additions the framework would need. They were checked against the pinned
-package XML docs: none of the members below exists in 0.21.0. (Interface names are
-descriptive; the change is what matters.)
+These are the remaining additions the framework would need, checked against the 0.22.0 package
+XML docs: none of the members below exists in 0.22.0 apart from the file-events additions
+delivered in that release (listed first). (Interface names are descriptive; the change is what
+matters.)
 
 ### Core (`NetWasm.UI`)
 
-- **File events (`FileField`, row 1):** add the framework `BrowserFile` type and
-  `DomEvent.Files` (populated for `change` and `drop`), plus a files-only prevent-default
-  flag for drop listeners. `NetWasm.UI.XML` `DomEvent` has no `Files`; `ListenerFlags` has no
-  files-only option.
+- **File events (`FileField`, row 1): delivered in 0.22.0.** `BrowserFile`, `DomEvent.Files`
+  (`CarriesFiles`, `FilesCut`), `ListenerFlags.PreventDefaultFiles`, `Binding.BindFile` and
+  the `NwUi.Primitives` `DropZone`/`FileEvents`/`FileValidators` helpers now exist; the
+  library's shim was removed and `Forms/FileField.cs` uses them.
 - **Pointer identity and capture (`Slider`, `Resizable`, `Drawer`, `Toast`, `ColorArea`,
   `ColorWheel`, row 2):** add a pointer id to `DomEvent` for `pointer*` events and typed
   `SetPointerCapture`/`ReleasePointerCapture` helpers (or document `Element.Call` for them,
@@ -287,9 +296,10 @@ descriptive; the change is what matters.)
   pointer id or capture property exists.
 - **Event-level/per-key `preventDefault` (`FileField`, `Slider`, `Resizable`, `ColorSlider`,
   `Combobox`, `MultiCombobox`, row 3):** let a listener cancel the default for selected keys
-  (or expose a cancelable event to the handler). The current `ListenerFlags` values are
+  (or expose a cancelable event to the handler). The 0.22.0 `ListenerFlags` values are
   `PreventDefault` (unconditional), `StopPropagation`, `PreventDefaultPlainClick` (plain
-  clicks only), `Capture` and `Passive`; there is no per-key/event-level cancel.
+  clicks only), `PreventDefaultFiles` (file drags/pastes only), `Capture` and `Passive`;
+  there is no per-key/event-level cancel.
 - **Wheel delta (`NumberField`, row 4):** add wheel delta fields (`deltaX`/`deltaY`) to
   `DomEvent`. The pinned `DomEvent` has no wheel data.
 - **Caps-lock/modifier state (`PasswordInput`, row 5):** add CapsLock (or
@@ -311,6 +321,9 @@ descriptive; the change is what matters.)
   `[JSImport]` (`site/SiteJs.cs`, `site/site.interop.mjs`).
 
 ### Primitives (`NwUi.Primitives`)
+
+0.22.0 added only the file helpers (`DropZone`, `FileEvents`, `FileValidators`); the items
+below are still absent.
 
 - **`AnchoredPanel` virtual anchor / `getAnchorRect` (submenus, rows 12–13):** let an
   anchored panel take a caller element or computed rect instead of only its own trigger

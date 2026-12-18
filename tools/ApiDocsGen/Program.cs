@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Xml.Linq;
 
@@ -424,11 +426,48 @@ internal static class Program
 
         var nuget = Environment.GetEnvironmentVariable("NUGET_PACKAGES")
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
+        var wantedVersion = ReferencedNwUiVersion(dllPath);
         foreach (var pkg in new[] { "nwui", "nwui.primitives", "nwui.browser", "nwui.testing" })
         {
             var pkgDir = Path.Combine(nuget, pkg);
             if (!Directory.Exists(pkgDir)) continue;
-            foreach (var file in Directory.EnumerateFiles(pkgDir, "*.dll", SearchOption.AllDirectories))
+            // A package folder holds one directory per cached version; pick the one the
+            // library references (falling back to the newest) instead of mixing versions.
+            var versionDirs = Directory.GetDirectories(pkgDir);
+            string scanDir = pkgDir;
+            if (versionDirs.Length > 0)
+            {
+                string? chosen = null;
+                if (wantedVersion is not null)
+                {
+                    foreach (var dir in versionDirs)
+                    {
+                        if (Version.TryParse(Path.GetFileName(dir), out var dirVersion) &&
+                            dirVersion.Major == wantedVersion.Major &&
+                            dirVersion.Minor == wantedVersion.Minor &&
+                            dirVersion.Build == wantedVersion.Build)
+                        {
+                            chosen = dir;
+                            break;
+                        }
+                    }
+                }
+                if (chosen is null)
+                {
+                    Version? newest = null;
+                    foreach (var dir in versionDirs)
+                    {
+                        if (Version.TryParse(Path.GetFileName(dir), out var dirVersion) &&
+                            (newest is null || dirVersion > newest))
+                        {
+                            newest = dirVersion;
+                            chosen = dir;
+                        }
+                    }
+                }
+                scanDir = chosen ?? pkgDir;
+            }
+            foreach (var file in Directory.EnumerateFiles(scanDir, "*.dll", SearchOption.AllDirectories))
             {
                 // Prefer the netstandard2.1 asset for the library's dependencies.
                 if (file.Contains("netstandard2.1") || !paths.Exists(p => Path.GetFileName(p) == Path.GetFileName(file)))
@@ -455,6 +494,32 @@ internal static class Program
             if (seen.Add(Path.GetFileName(p))) deduped.Add(p);
         }
         return deduped;
+    }
+
+    private static Version? ReferencedNwUiVersion(string dllPath)
+    {
+        try
+        {
+            using var stream = File.OpenRead(dllPath);
+            using var pe = new PEReader(stream);
+            var reader = pe.GetMetadataReader();
+            foreach (var handle in reader.AssemblyReferences)
+            {
+                var reference = reader.GetAssemblyReference(handle);
+                var name = reader.GetString(reference.Name);
+                if (name == "NetWasm.UI" || name == "NetWasm.UI.Primitives")
+                {
+                    return reference.Version;
+                }
+            }
+        }
+        catch (IOException)
+        {
+        }
+        catch (BadImageFormatException)
+        {
+        }
+        return null;
     }
 
     private static string Esc(string value)
