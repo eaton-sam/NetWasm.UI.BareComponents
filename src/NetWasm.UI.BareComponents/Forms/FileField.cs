@@ -96,8 +96,7 @@ internal sealed class FileFieldState
     public void HandleFiles(IReadOnlyList<BrowserFile> incoming)
     {
         if (Form.Disabled.Value) return;
-        // An empty pick/drop (a cancelled picker, or the 0.21 event limitation) changes
-        // nothing and reports nothing.
+        // An empty pick/drop (a cancelled picker) changes nothing and reports nothing.
         if (incoming.Count == 0) return;
         FilesState.Set(MergeFiles(CurrentPeek(), incoming, Multiple), OnFilesChange);
     }
@@ -179,15 +178,15 @@ internal sealed class FileFieldState
     }
 
     /// <summary>
-    /// Reads the files an event carries. On the pinned NwUi 0.21.0 there is no
-    /// <c>DomEvent.Files</c> (upstream carries it unreleased, with <see cref="BrowserFile"/>),
-    /// so this returns empty and the input/drop handlers are inert until the framework ships
-    /// it: the one-line wiring point is here:
-    /// <c>return e.Files;</c> once available. Files still flow through
-    /// <see cref="HandleFiles"/> in tests and through the root's default/controlled list.
+    /// Reads the files an event carries: the framework's <see cref="BrowserFile"/> list from
+    /// <see cref="DomEvent.Files"/>, populated for a file input's <c>input</c>/<c>change</c>,
+    /// a <c>drop</c> and a <c>paste</c>. The handlers read it synchronously inside the
+    /// handler, as the framework requires (the browser keeps an event's files only while it
+    /// is handled and then for the handler's scope). Files also flow through
+    /// <see cref="HandleFiles"/> and the root's default/controlled list.
     /// </summary>
     /// <param name="e">The change/drop event.</param>
-    public static IReadOnlyList<BrowserFile> ReadEventFiles(DomEvent e) => Empty;
+    public static IReadOnlyList<BrowserFile> ReadEventFiles(DomEvent e) => e.Files;
 }
 
 /// <summary>
@@ -245,13 +244,12 @@ internal static class FileFieldData
 /// same way. Every part publishes <c>data-disabled</c> and <c>data-required</c>.
 /// </para>
 /// <para>
-/// Form submission: the native picker's value cannot be reset on the pinned NwUi 0.21.0
-/// (there is no way to clear a file input's selection through the framework), so clearing
-/// the list alone would leave the browser's selection in place and the form would still
-/// submit the file. To stop that, the input's <c>name</c> is published only while the list
-/// is non-empty: a cleared (or still empty) list therefore stops contributing to form
-/// submission. A caller-provided <c>name</c> attribute on <see cref="FileFieldInput"/>
-/// still wins through the splat, as usual.
+/// Form submission: clearing the list does not reset the native picker's own selection
+/// (the component never writes the input's value), so leaving the browser's selection in
+/// place would still submit the file. To stop that, the input's <c>name</c> is published
+/// only while the list is non-empty: a cleared (or still empty) list therefore stops
+/// contributing to form submission. A caller-provided <c>name</c> attribute on
+/// <see cref="FileFieldInput"/> still wins through the splat, as usual.
 /// </para>
 /// <para>
 /// Deviations from Kobalte: no <c>as</c> polymorphism (library-wide v1 decision): the root is
@@ -263,14 +261,10 @@ internal static class FileFieldData
 /// <see cref="FileField.Invalid"/> prop, so no <c>data-invalid</c> is published by the field;
 /// every part still publishes the absent attribute for parity), the error part is named
 /// <see cref="FileFieldError"/> (Kobalte's <c>ErrorMessage</c>), and the files callback
-/// follows the library convention (<see cref="OnFilesChange"/>). Most importantly, on the
-/// pinned NwUi 0.21.0 events carry no files (<c>DomEvent.Files</c> and the framework's
-/// <see cref="BrowserFile"/> are upstream-unreleased; this library ships a mirroring
-/// <see cref="BrowserFile"/> shim; see its remarks), so the input/drop handlers cannot yet
-/// read a browser pick: they call the same state path with what the event carries (empty on
-/// 0.21) and the documented one-line wiring point is
-/// <see cref="FileFieldState.ReadEventFiles"/>. A part used outside a <see cref="FileField"/>
-/// throws the context error (<c>No value provided for context
+/// follows the library convention (<see cref="OnFilesChange"/>). Picking and dropping read
+/// <see cref="DomEvent.Files"/> (the framework's <see cref="BrowserFile"/>) synchronously
+/// in the event handler. A part used outside a <see cref="FileField"/> throws the context
+/// error (<c>No value provided for context
 /// 'NetWasm.UI.BareComponents.FileField'</c>).
 /// </para>
 /// </remarks>
@@ -434,16 +428,14 @@ public sealed class FileFieldError : Component
 /// Must be used inside a <see cref="FileField"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviation forced by the pinned framework (see <see cref="FileField"/>): on NwUi 0.21.0 the
-/// change event carries no files, so the handler reads empty through
-/// <see cref="FileFieldState.ReadEventFiles"/> (the documented wiring point) until upstream
-/// ships <c>DomEvent.Files</c>. Extra input attributes (<c>webkitdirectory</c>, …) go through
-/// the caller's attributes, splatted after the component's own, so a caller-provided
-/// <c>name</c> attribute wins over the gated one below.
+/// A change reports the files the event carries (<see cref="DomEvent.Files"/>, read through
+/// <see cref="FileFieldState.ReadEventFiles"/>). Extra input attributes
+/// (<c>webkitdirectory</c>, …) go through the caller's attributes, splatted after the
+/// component's own, so a caller-provided <c>name</c> attribute wins over the gated one below.
 /// <para>
-/// The native picker's value cannot be reset on NwUi 0.21.0, so clearing the file list
-/// cannot empty this input's own selection: a form would still submit the picked file.
-/// The input's <c>name</c> is therefore published only while the list is non-empty
+/// Clearing the file list does not reset this input's own selection (the component never
+/// writes the input's value), so a form would still submit the picked file. The input's
+/// <c>name</c> is therefore published only while the list is non-empty
 /// (<c>state.CurrentFiles().Count &gt; 0 ? state.Name : null</c>): after a clear the input
 /// has no <c>name</c> and stops contributing to form submission (unless the caller splats
 /// its own <c>name</c>, which wins). See <see cref="FileField"/>.
@@ -526,19 +518,19 @@ public sealed class FileFieldTrigger : Component
 /// <see cref="FileField"/> (using it outside throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviations from Kobalte: the default drag/drop behavior is prevented with the plain
-/// <c>PreventDefault</c> listener flag on dragenter/dragover/drop, because the pinned NwUi
-/// 0.21.0 has no files-only <c>PreventDefaultFiles</c> flag (upstream carries it unreleased);
-/// the drop itself reads files through <see cref="FileFieldState.ReadEventFiles"/> (empty on
-/// 0.21; see <see cref="FileField"/>). There is no <c>aria-label="dropzone"</c> (Kobalte
-/// hard-codes one): give the zone its accessible name through its content or a caller
-/// <c>aria-label</c> attribute. When the zone wraps a <see cref="FileFieldTrigger"/>, both
-/// open the picker (Kobalte stop-propagates); place them side by side to avoid a double open
-/// attempt, which is harmless (the second click lands on an already-opening dialog).
-/// Deferred accessibility item: Space on the focused zone opens the picker but does not
-/// prevent the page scroll Space causes on a focused non-button element, because preventing
-/// the default only for Space/Enter needs per-key <c>preventDefault</c> support from the
-/// framework (<c>ListenerFlags</c> prevent-default is unconditional for a listener).
+/// Default drag/drop behavior is prevented only for file drags (the files-only
+/// <c>PreventDefaultFiles</c> listener flag on dragenter/dragover/drop, so text and links
+/// are dragged as usual); the drop itself reads files through
+/// <see cref="FileFieldState.ReadEventFiles"/> (<see cref="DomEvent.Files"/>). There is no
+/// <c>aria-label="dropzone"</c> (Kobalte hard-codes one): give the zone its accessible name
+/// through its content or a caller <c>aria-label</c> attribute. When the zone wraps a
+/// <see cref="FileFieldTrigger"/>, both open the picker (Kobalte stop-propagates); place them
+/// side by side to avoid a double open attempt, which is harmless (the second click lands on
+/// an already-opening dialog). Deferred accessibility item: Space on the focused zone opens
+/// the picker but does not prevent the page scroll Space causes on a focused non-button
+/// element, because preventing the default only for Space/Enter needs per-key
+/// <c>preventDefault</c> support from the framework (<c>ListenerFlags</c> prevent-default is
+/// unconditional for a listener).
 /// </remarks>
 public sealed class FileFieldDropZone : Component
 {
@@ -578,12 +570,12 @@ public sealed class FileFieldDropZone : Component
                 if (form.Disabled.Value) return;
                 depth++;
                 dragging.Value = true;
-            }, ListenerFlags.PreventDefault),
+            }, ListenerFlags.PreventDefaultFiles),
             On("dragover", () =>
             {
                 if (form.Disabled.Value) return;
                 dragging.Value = true;
-            }, ListenerFlags.PreventDefault),
+            }, ListenerFlags.PreventDefaultFiles),
             On("dragleave", () =>
             {
                 if (depth > 0) depth--;
@@ -595,7 +587,7 @@ public sealed class FileFieldDropZone : Component
                 dragging.Value = false;
                 if (form.Disabled.Value) return;
                 state.HandleFiles(FileFieldState.ReadEventFiles(e));
-            }, ListenerFlags.PreventDefault),
+            }, ListenerFlags.PreventDefaultFiles),
             ChildContent is null ? (Content)Text(I18n.Translate(I18nKeys.FileFieldDropFiles, "Drop files here")) : ChildContent);
     }
 }

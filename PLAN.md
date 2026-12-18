@@ -8,7 +8,7 @@ Implement Kobalte's component set for NetWasm.UI as unstyled C# components on to
   what is left. The docs site lives in `site/`, and a Playwright browser suite covers every
   interactive family.
 - Reference: Kobalte v2 (`kobaltedev/kobalte@main`), https://kobalte.dev
-- Framework: NetWasm.UI 0.21 (`netwasm-ui` reference), `NwUi.Primitives`
+- Framework: NetWasm.UI 0.22 (`netwasm-ui` reference), `NwUi.Primitives`
 - Goal: every component in Kobalte's public inventory has a C# counterpart with the same
   behavior and a comparable part-based API, and no styling.
 
@@ -165,10 +165,9 @@ Exit: form controls usable with `Form`/`Field<T>`, tests, demo.
 
 Status: all 14 controls implemented with tests and demo pages (Text Field, Checkbox, Checkbox
 Group, Switch, Radio Group, Toggle Button, Toggle Group, Password Input, Search, Segmented
-Control, Number Field, File Field, OTP Field, Rating). File Field is limited by the pinned NwUi
-0.21: `DomEvent.Files`/`BrowserFile` are not in the package yet, so picked/dropped files cannot be
-read from events; the component ships a mirroring shim and a single seam (`ReadEventFiles`) that
-returns them once the framework ships them (see Risks).
+Control, Number Field, File Field, OTP Field, Rating). File Field reads picked and dropped files
+through the framework's `DomEvent.Files`/`BrowserFile` (NwUi 0.22), and its drop zone uses the
+files-only prevent-default flag.
 
 ### Phase 3 — Overlays, menus and toasts
 
@@ -235,7 +234,7 @@ two), Pagination and Steps.
 | Resizable | Pointer + `GetRect` | Split panes, constraints, collapse, keyboard resize, `data-dragging`. |
 
 Status: Slider and Resizable are implemented with tests and demo pages. Slider has multi-thumb
-clamping, pointer drags (window listeners; no pointer capture in NwUi 0.21), keyboard, inverted
+clamping, pointer drags (window listeners; no pointer capture in NwUi 0.22), keyboard, inverted
 and RTL. Resizable has percent sizes published as CSS variables, adjacent-pair resizing,
 collapse thresholds, keyboard resize and controlled panel sizes.
 
@@ -291,8 +290,7 @@ demo pages. Kobalte's format-switching and eye-dropper parts are left for the ph
       Segmented Control, Select, Separator, Skeleton, Slider, Statistic, Steps, Switch, Tabs,
       Text Field, Time Field, Toast, Toggle Button, Toggle Group, Tooltip.
       Extensions beyond Kobalte: MultiCombobox (the primitive splits Kobalte's Combobox),
-      LiveAnnouncer and the FormControl family. File Field's event file delivery is limited by
-      the pinned NwUi 0.21 (see Risks); everything else is implemented, not deferred.
+      LiveAnnouncer and the FormControl family. Everything is implemented, not deferred.
 - [x] Demo covers every component: `ComponentCatalog` has one `/components/<slug>` route per
       component family (63 entries).
 - [ ] Accessibility pass per component (ARIA snapshot + screen reader spot checks): the ARIA
@@ -353,7 +351,6 @@ demo pages. Kobalte's format-switching and eye-dropper parts are left for the ph
 | Kobalte is Solid 2-based and still moving (v2/v3 plans) | API drift while porting | Pin the reference commit per phase; record the version in each component doc. |
 | No ICU/culture data in NetWasm | Date/number/color parsing and formatting | Invariant core + explicit culture abstraction; ASCII-only tables; test invariant first. |
 | Pointer capture, IME, clipboard, file APIs need JS interop | Slider, OTP, File Field, Resizable | Keep interop minimal and isolate it in small JS modules with C# wrappers. |
-| NwUi 0.21 does not ship `BrowserFile` / `DomEvent.Files` (they are on main) | File Field cannot read picked or dropped files from events yet | Keep the event seam (`FileFieldState.ReadEventFiles`) and a shim mirroring upstream's API; delete the shim and return `e.Files` when the package is bumped. |
 | Wasm size from color/date data | Larger downloads | Opt-in feature packages, measured budgets, no culture data. |
 | Polymorphism (`as`/`asChild`) does not map to C# | API divergence | Fixed semantic elements by default; `As` only where valuable. |
 | Exit animations differ (`Presence` vs `AnimateExit`) | Visual parity only; behavior unaffected | Use `AnimateExit`; document the difference. |

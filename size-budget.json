@@ -1,26 +1,26 @@
 {
   "description": "Release size baseline for samples/BareComponents.Demo, measured with System.IO.Compression.BrotliStream at quality 11 (CompressionLevel.SmallestSize). budgetBrotliBytes is brotliBytes rounded up to the next 1024 bytes (headroom under 1 KB); any deliberate growth of the Wasm updates this file in the same change. BareComponents.Demo.core.wasm is the pre-wasm-opt intermediate; client is the sum of the per-file Brotli sizes of every .wasm, .js and .mjs file in the Server's Release client folder.",
-  "measured": "2026-12-13",
+  "measured": "2026-12-18",
   "configuration": "Release",
   "project": "samples/BareComponents.Demo/BareComponents.Demo.csproj",
   "entries": [
     {
       "file": "BareComponents.Demo.core.wasm",
-      "rawBytes": 4694358,
-      "brotliBytes": 646814,
-      "budgetBrotliBytes": 647168
+      "rawBytes": 4750652,
+      "brotliBytes": 658290,
+      "budgetBrotliBytes": 658432
     },
     {
       "file": "BareComponents.Demo.wasm",
-      "rawBytes": 2267411,
-      "brotliBytes": 392982,
-      "budgetBrotliBytes": 393216
+      "rawBytes": 2293154,
+      "brotliBytes": 397499,
+      "budgetBrotliBytes": 398336
     },
     {
       "file": "client (all .wasm, .js, .mjs under samples/BareComponents.Server/bin/Release/net11.0/client)",
-      "rawBytes": 2540191,
-      "brotliBytes": 457474,
-      "budgetBrotliBytes": 457728
+      "rawBytes": 2568945,
+      "brotliBytes": 463128,
+      "budgetBrotliBytes": 463872
     }
   ]
 }

@@ -8,9 +8,8 @@
             human-readable sizes. The file list is an ownable triple
             (<code>Files</code> / <code>DefaultFiles</code> / <code>OnFilesChange</code>):
             single mode keeps the first picked file, multiple mode appends and de-duplicates
-            by name, size and date. Note: on the pinned framework version the browser event
-            carries no files yet, so picks and drops are inert until the framework ships
-            them — the prefilled list below (and clearing it) shows the working state path.
+            by name, size and date. Picking, dropping or clearing files updates the list
+            through the controlled signal; the prefilled list below shows an initial selection.
         </p>
     </div>
 

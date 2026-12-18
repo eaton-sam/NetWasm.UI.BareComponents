@@ -20,7 +20,7 @@ public sealed class GettingStartedPage : Component
             <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
           </PropertyGroup>
           <ItemGroup>
-            <PackageReference Include="NwUi.Browser" Version="0.21.0" />
+            <PackageReference Include="NwUi.Browser" Version="0.22.0" />
             <PackageReference Include="NetWasm.UI.BareComponents" Version="0.1.0" />
           </ItemGroup>
         </Project>
@@ -32,7 +32,7 @@ public sealed class GettingStartedPage : Component
             <TargetFramework>net10.0</TargetFramework>
           </PropertyGroup>
           <ItemGroup>
-            <PackageReference Include="NwUi.Testing" Version="0.21.0" />
+            <PackageReference Include="NwUi.Testing" Version="0.22.0" />
             <ProjectReference Include="..\MyApp\MyApp.csproj" />
           </ItemGroup>
         </Project>

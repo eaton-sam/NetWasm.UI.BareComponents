@@ -11,6 +11,6 @@
     <NetWasmUIClientProject>..\BareComponents.Demo\BareComponents.Demo.csproj</NetWasmUIClientProject>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="NwUi.AspNetCore" Version="0.21.0" />
+    <PackageReference Include="NwUi.AspNetCore" Version="0.22.0" />
   </ItemGroup>
 </Project>

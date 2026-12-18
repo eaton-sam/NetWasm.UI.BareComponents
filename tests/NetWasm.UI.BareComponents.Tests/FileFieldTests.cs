@@ -10,12 +10,9 @@ namespace NetWasm.UI.BareComponents.Tests;
 /// <summary>
 /// Covers <see cref="FileField"/> and its parts: markup and ARIA wiring, the file list and
 /// items (default name/size rendering and the item slot), size formatting, clear, the
-/// controlled/uncontrolled files triple, the drop zone's dragging state, and the pick
-/// merge rules (single replaces, multiple appends and de-duplicates) through the state
-/// path. Note: on the pinned NwUi 0.21.0 events carry no files (<c>DomEvent.Files</c> is
-/// upstream-unreleased), so input-change and drop *delivery* is inert by design (see
-/// <see cref="FileFieldState.ReadEventFiles"/>); the merge logic and every other behaviour
-/// are exercised here.
+/// controlled/uncontrolled files triple, the drop zone's dragging state and file delivery,
+/// and the pick merge rules (single replaces, multiple appends and de-duplicates) through
+/// the state path and through event delivery (<see cref="DomEvent.Files"/>).
 /// </summary>
 public class FileFieldTests
 {
@@ -181,8 +178,8 @@ public class FileFieldTests
     [Fact]
     public void The_input_name_is_published_only_while_files_are_held_and_clear_removes_it()
     {
-        // The native picker's value cannot be reset on NwUi 0.21, so the input's
-        // name is gated on a non-empty list: after Clear the input submits nothing.
+        // Clearing the list does not reset the native picker's own selection, so the
+        // input's name is gated on a non-empty list: after Clear the input submits nothing.
         using var r = TestRenderer.Render(Root("files", new Content[] { MakeInput(), MakeClear() },
             defaultFiles: new[] { MakeFile("a.txt", 1) }, name: "attachments"));
 
@@ -317,13 +314,17 @@ public class FileFieldTests
 
         r.Dispatch(zone, new DomEvent("drop"));
         Assert.Equal("false", zone.GetAttribute("data-dragging"));
-        // On NwUi 0.21 the drop event carries no files, so nothing is reported (see
-        // FileFieldState.ReadEventFiles); the merge path itself is covered above.
+        // A drop that carries no files reports nothing.
         Assert.Empty(changes);
+
+        var dropped = MakeFile("dropped.txt", 5);
+        r.Dispatch(zone, new DomEvent("drop") { Files = new[] { dropped } });
+        Assert.Single(changes);
+        Assert.Equal("dropped.txt", changes[0][0].Name);
     }
 
     [Fact]
-    public void A_change_event_on_the_input_reports_nothing_on_0_21_but_never_throws()
+    public void A_change_event_with_no_files_reports_nothing_and_never_throws()
     {
         var changes = new List<IReadOnlyList<BrowserFile>>();
         using var r = TestRenderer.Render(Root("files", new Content[] { MakeInput(), MakeList() },
@@ -332,6 +333,27 @@ public class FileFieldTests
         r.Dispatch(r.Find("input"), new DomEvent("change"));
         Assert.Empty(changes);
         Assert.Empty(r.FindAll("[data-slot=file-field-item]"));
+    }
+
+    [Fact]
+    public void Input_change_and_drop_deliver_the_files_the_event_carries()
+    {
+        var changes = new List<IReadOnlyList<BrowserFile>>();
+        using var r = TestRenderer.Render(Root("files",
+            new Content[] { MakeInput(), MakeList(), MakeDropZone() },
+            onFilesChange: changes.Add, multiple: true));
+
+        var picked = MakeFile("picked.txt", 10);
+        r.Dispatch(r.Find("input"), new DomEvent("change") { Files = new[] { picked } });
+        Assert.Single(changes);
+        Assert.Equal("picked.txt", changes[0][0].Name);
+        Assert.Equal("picked.txt (10 B)", r.Find("[data-slot=file-field-item]").Text);
+
+        var dropped = MakeFile("dropped.txt", 20);
+        r.Dispatch(r.Find("[data-slot=file-field-dropzone]"), new DomEvent("drop") { Files = new[] { dropped } });
+        Assert.Equal(2, changes.Count);
+        Assert.Equal(new[] { "picked.txt", "dropped.txt" }, Names(changes[1]));
+        Assert.Equal(2, r.FindAll("[data-slot=file-field-item]").Count);
     }
 
     [Fact]
@@ -409,30 +431,13 @@ public class FileFieldTests
     }
 
     [Fact]
-    public void The_browser_file_shim_mirrors_the_public_surface()
+    public void ReadEventFiles_returns_the_files_the_event_carries()
     {
-        var file = new BrowserFile("dir/a.txt", 42);
-        Assert.Equal("dir/a.txt", file.Name);
-        Assert.Equal("dir/a.txt", file.RelativePath);
-        Assert.Equal(42, file.Size);
-        Assert.Null(file.ContentType);
-        Assert.Null(file.LastModified);
+        var file = MakeFile("a.txt", 3);
+        var carried = FileFieldState.ReadEventFiles(new DomEvent("drop") { Files = new[] { file } });
+        Assert.Single(carried);
+        Assert.Same(file, carried[0]);
 
-        var typed = new BrowserFile("a.txt", 1, "text/plain", Modified, "sub/a.txt");
-        Assert.Equal("text/plain", typed.ContentType);
-        Assert.Equal("sub/a.txt", typed.RelativePath);
-        Assert.Equal(Modified, typed.LastModified);
-
-        // Release mirrors upstream's method and is an honest no-op here (no browser
-        // holds the file): calling it any number of times never throws.
-        typed.Release();
-        typed.Release();
-        file.Release();
-
-        // A content type of only ASCII spaces/tabs/newlines counts as unknown
-        // (checked with an ASCII loop, not the framework whitespace tables).
-        Assert.Null(new BrowserFile("a.txt", 1, " \t\r\n").ContentType);
-        Assert.Null(new BrowserFile("a.txt", 1, "").ContentType);
-        Assert.Equal(" text/plain ", new BrowserFile("a.txt", 1, " text/plain ").ContentType);
+        Assert.Empty(FileFieldState.ReadEventFiles(new DomEvent("change")));
     }
 }
