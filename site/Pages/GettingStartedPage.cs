@@ -26,18 +26,6 @@ public sealed class GettingStartedPage : Component
         </Project>
         """;
 
-    private const string TestCsproj = """
-        <Project Sdk="Microsoft.NET.Sdk">
-          <PropertyGroup>
-            <TargetFramework>net10.0</TargetFramework>
-          </PropertyGroup>
-          <ItemGroup>
-            <PackageReference Include="NwUi.Testing" Version="0.22.0" />
-            <ProjectReference Include="..\MyApp\MyApp.csproj" />
-          </ItemGroup>
-        </Project>
-        """;
-
     private const string CSharpSnippet = """
         using NetWasm.UI;
         using NetWasm.UI.BareComponents;
@@ -100,7 +88,7 @@ public sealed class GettingStartedPage : Component
                 H1(Class("text-3xl font-semibold tracking-tight"), "Getting Started"),
                 P(
                     Class("max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
-                    "BareComponents is a netstandard2.1 library, so the same components work from a NetWasm.UI browser app and from a plain net10.0 test project. Install it, pick the right project kind, and render your first component in C# or ",
+                    "BareComponents is a netstandard2.1 library for NetWasm.UI browser apps. Install it, set up your project, and render your first component in C# or ",
                     Html.Code(".nwui"),
                     ".")),
 
@@ -123,42 +111,29 @@ public sealed class GettingStartedPage : Component
 
             Section(
                 Class("space-y-3"),
-                H2(Class("text-xl font-semibold"), "Project kinds"),
+                H2(Class("text-xl font-semibold"), "Project setup"),
                 P(
                     Class("max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
-                    "Two kinds of project consume the library, and they reference different NwUi packages:"),
+                    "A browser app consumes the library:"),
                 Div(
-                    Class("grid gap-3 md:grid-cols-2"),
-                    Div(
-                        Class("rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"),
-                        H3(Class("text-sm font-semibold text-zinc-900 dark:text-zinc-100"), "Browser app"),
-                        P(
-                            Class("mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
-                            "Targets ",
-                            Html.Code("net10.0-netwasm"),
-                            " with the NetWasm SDK and references ",
-                            Html.Code("NwUi.Browser"),
-                            ": the browser host and the ",
-                            Html.Code(".nwui"),
-                            " source generator. The app supplies its own ",
-                            Html.Code("index.html"),
-                            ", entry ",
-                            Html.Code("app.mjs"),
-                            " and CSS.")),
-                    Div(
-                        Class("rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"),
-                        H3(Class("text-sm font-semibold text-zinc-900 dark:text-zinc-100"), "Tests"),
-                        P(
-                            Class("mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
-                            "Targets ",
-                            Html.Code("net10.0"),
-                            " and references ",
-                            Html.Code("NwUi.Testing"),
-                            " (with xunit in this repo). It renders components into an in-memory DOM so markup, ARIA, keyboard, focus and controlled or disabled states can be asserted without a browser."))),
+                    Class("rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"),
+                    H3(Class("text-sm font-semibold text-zinc-900 dark:text-zinc-100"), "Browser app"),
+                    P(
+                        Class("mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"),
+                        "Targets ",
+                        Html.Code("net10.0-netwasm"),
+                        " with the NetWasm SDK and references ",
+                        Html.Code("NwUi.Browser"),
+                        ": the browser host and the ",
+                        Html.Code(".nwui"),
+                        " source generator. The app supplies its own ",
+                        Html.Code("index.html"),
+                        ", entry ",
+                        Html.Code("app.mjs"),
+                        " and CSS.")),
                 Div(
                     Class("space-y-2"),
-                    new CodeBlock { Source = BrowserCsproj, Lang = "xml", Caption = "MyApp.csproj: browser app" },
-                    new CodeBlock { Source = TestCsproj, Lang = "xml", Caption = "MyApp.Tests.csproj: tests" })),
+                    new CodeBlock { Source = BrowserCsproj, Lang = "xml", Caption = "MyApp.csproj: browser app" })),
 
             Section(
                 Class("space-y-3"),
