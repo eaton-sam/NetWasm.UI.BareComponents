@@ -1,7 +1,7 @@
 ---
 description: "Implements one task end to end in NetWasm.UI.BareComponents: reads the references, writes the component and tests, builds and tests until green, and reports back."
 mode: subagent
-model: opencode-go/muse-ember-1.1-free
+model: opencode-go/deepseek-v4.1-flash-fast
 color: "#0ea5e9"
 steps: 80
 permissions:

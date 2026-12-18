@@ -2,6 +2,9 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "opencode-go/subq-savant-1.4-free",
   "default_agent": "orchestrator",
+  "agent": {
+    "implementer": { "model": "opencode-go/deepseek-v4.1-flash-fast" }
+  },
   "references": {
     "netwasm-ui": {
       "repository": "matengo/NetWasm.UI",
