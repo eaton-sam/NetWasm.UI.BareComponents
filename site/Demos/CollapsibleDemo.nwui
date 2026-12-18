@@ -3,12 +3,14 @@
 <section class="bc-collapsible-demo">
     <div class="bc-collapsible-demo-block">
         <h3 class="bc-collapsible-demo-heading">Controlled details</h3>
-        <p class="bc-collapsible-demo-note">The trigger's content goes in the named <code>Trigger</code> slot and the panel's content is the default content. There are no separate trigger/content parts, so the button and panel are styled from the root. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed.</p>
+        <p class="bc-collapsible-demo-note">The collapsible is built from parts: <code>CollapsibleTrigger</code> is the button and <code>CollapsibleContent</code> is the <code>role="region"</code> panel. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed, and its measured height is published as <code>--nwui-collapsible-content-height</code> while open.</p>
         <Collapsible @bind-Open="detailsOpen" OnOpenChange="@ApplyDetailsOpen" class="bc-collapsible">
-            <template slot="Trigger"><span>Shipping details</span></template>
-            <div>
-                <p>Orders ship within 24 hours. The trigger announces its state with <code>aria-expanded</code>, and every part publishes <code>data-state="open"</code> or <code>"closed"</code>.</p>
-            </div>
+            <CollapsibleTrigger><span>Shipping details</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>Orders ship within 24 hours. The trigger announces its state with <code>aria-expanded</code>, and every part publishes <code>data-state="open"</code> or <code>"closed"</code>.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
         <div class="bc-collapsible-demo-row">
             <button type="button" class="bc-collapsible-demo-button" @onclick="OpenFromPage">Open from the page</button>
@@ -20,16 +22,20 @@
     <div class="bc-collapsible-demo-block">
         <h3 class="bc-collapsible-demo-heading">Open by default, and disabled</h3>
         <Collapsible DefaultOpen="@true" class="bc-collapsible">
-            <template slot="Trigger"><span>Advanced options</span></template>
-            <div>
-                <p>This one starts open: <code>DefaultOpen</code> seeds its own state when no signal is given.</p>
-            </div>
+            <CollapsibleTrigger><span>Advanced options</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>This one starts open: <code>DefaultOpen</code> seeds its own state when no signal is given.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
         <Collapsible Disabled="@true" class="bc-collapsible">
-            <template slot="Trigger"><span>Disabled details</span></template>
-            <div>
-                <p>This panel stays hidden: the trigger is disabled.</p>
-            </div>
+            <CollapsibleTrigger><span>Disabled details</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>This panel stays hidden: the trigger is disabled.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
     </div>
 </section>

@@ -83,6 +83,32 @@
             <button type="button" class="bc-menubar-demo-button" @onclick="CloseControlled">Close programmatically</button>
         </div>
     </div>
+
+    <div class="bc-menubar-demo-block">
+        <h3 class="bc-menubar-demo-heading">Vertical menubar</h3>
+        <p class="bc-menubar-demo-note">An <code>Orientation="vertical"</code> menubar: ArrowUp/ArrowDown move between triggers (ArrowLeft/ArrowRight keep their horizontal meaning) with wrapping and disabled skipping, switching the open menu while one is open; Enter/Space open the focused menu. Inside an open menu ArrowUp/ArrowDown still navigate items and ArrowLeft/ArrowRight switch menus (a documented limit of the menu primitive).</p>
+        <Menubar Orientation="vertical" class="bc-menubar bc-menubar-vertical">
+            <MenubarMenu Value="vertical-file">
+                <MenubarTrigger class="bc-menubar-trigger">File</MenubarTrigger>
+                <MenubarContent Side="right" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="New" OnSelect="@OnNew" class="bc-menubar-item">New</MenubarItem>
+                    <MenubarItem TextValue="Save" OnSelect="@OnSave" class="bc-menubar-item">Save</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu Value="vertical-edit">
+                <MenubarTrigger class="bc-menubar-trigger">Edit</MenubarTrigger>
+                <MenubarContent Side="right" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="Undo" OnSelect="@OnUndo" class="bc-menubar-item">Undo</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu Value="vertical-view">
+                <MenubarTrigger class="bc-menubar-trigger" Disabled="@true">View</MenubarTrigger>
+                <MenubarContent Side="right" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="Zoom" class="bc-menubar-item">Zoom</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+        </Menubar>
+    </div>
 </section>
 
 @code {

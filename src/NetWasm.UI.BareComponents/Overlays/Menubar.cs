@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NetWasm.UI;
 using NetWasm.UI.BareComponents.Internal;
+using NetWasm.UI.Dom;
 using NetWasm.UI.Primitives;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
@@ -425,16 +426,24 @@ internal sealed class MenubarState
 
     /// <summary>
     /// The trigger-row key path: moves focus (and the tab stop) from <paramref name="from"/>'s
-    /// trigger for <paramref name="key"/>: ArrowLeft/ArrowRight and Home/End (the horizontal
-    /// keys whatever the orientation publishes; see <see cref="Menubar"/>), wrapping and
-    /// skipping disabled triggers. While a menu is open the move also opens the target menu
-    /// (closing the previous one); with none open it only moves focus.
+    /// trigger for <paramref name="key"/>: ArrowLeft/ArrowRight and Home/End in either
+    /// orientation, plus ArrowUp/ArrowDown when the menubar is vertical (see
+    /// <see cref="Menubar"/>), wrapping and skipping disabled triggers. While a menu is open
+    /// the move also opens the target menu (closing the previous one); with none open it only
+    /// moves focus. In a horizontal menubar ArrowUp/ArrowDown are left to the primitive
+    /// trigger (they open the focused menu).
     /// </summary>
     /// <param name="key">The <c>keydown</c> key.</param>
     /// <param name="from">The menu whose trigger the key was pressed on.</param>
     public void MoveTriggerFocus(string? key, MenubarEntry from)
     {
-        var to = RovingFocus.Move(key, IndexOf(from), Count, vertical: false, rtl: false, isDisabled: IsDisabledAt, loop: Loop);
+        var verticalKey = key == "ArrowUp" || key == "ArrowDown";
+        if (verticalKey && Orientation != "vertical")
+        {
+            return;
+        }
+
+        var to = RovingFocus.Move(key, IndexOf(from), Count, vertical: verticalKey, rtl: false, isDisabled: IsDisabledAt, loop: Loop);
         if (to < 0)
         {
             return;
@@ -462,7 +471,9 @@ internal sealed class MenubarState
     /// open menu opens the neighbouring enabled menu (closing this one, each reported) and moves
     /// focus to its first enabled item on the next tick, after the new panel's own opening
     /// focus, or to its trigger when it has no enabled item. Other keys are the primitive
-    /// menu's (its handler runs after this one on the same panel).
+    /// menu's (its handler runs after this one on the same panel). In a vertical menubar
+    /// ArrowUp/ArrowDown stay the primitive's item navigation and ArrowLeft/ArrowRight still
+    /// switch menus (Kobalte rotates both axes; see <see cref="Menubar"/>).
     /// </summary>
     /// <param name="key">The <c>keydown</c> key.</param>
     /// <param name="current">The menu whose content the key was pressed in.</param>
@@ -630,13 +641,17 @@ internal sealed class MenubarState
 /// trigger is in the tab order at a time (roving tabindex: the first enabled trigger, or the
 /// last focused/moved-to one); ArrowLeft/ArrowRight, Home and End move between the triggers
 /// (wrapping when <see cref="Loop"/>, skipping disabled ones) and, while a menu is open, switch
-/// the open menu; from inside an open menu ArrowLeft/ArrowRight open the neighbouring menu and
-/// focus its first enabled item. While a menu is open, resting the pointer on another trigger
-/// for 100&nbsp;ms switches the open menu to it (focus following into the new menu's first item,
-/// as with the inside-menu arrows; leaving the trigger first cancels the switch), and hovering
-/// with no menu open opens nothing. Enter, Space and ArrowDown open the focused trigger's menu
+/// the open menu; in a vertical menubar ArrowUp/ArrowDown also move between the triggers (and
+/// switch an open menu) while ArrowLeft/ArrowRight keep that same meaning; from inside an open
+/// menu ArrowLeft/ArrowRight open the neighbouring menu and focus its first enabled item.
+/// While a menu is open, resting the pointer on another trigger for 100&nbsp;ms switches the
+/// open menu to it (focus following into the new menu's first item, as with the inside-menu
+/// arrows; leaving the trigger first cancels the switch), and hovering with no menu open opens
+/// nothing. In a horizontal menubar Enter, Space and ArrowDown open the focused trigger's menu
 /// (on its first item), ArrowUp on its last, and Escape closes it and returns focus to its
-/// trigger: the menu primitive's behavior, unchanged.
+/// trigger: the menu primitive's behavior, unchanged. In a vertical menubar ArrowUp/ArrowDown
+/// navigate between triggers instead (the trigger suppresses the primitive's open keys in the
+/// capture phase), so Enter/Space open the focused menu.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -665,20 +680,22 @@ internal sealed class MenubarState
 /// immediately on <c>mouseover</c>/<c>focus</c> without a delay and without that focus move;
 /// Kobalte's <c>focusOnAlt</c> (Alt alone toggling the menubar) is not ported, and there are no
 /// link triggers (a <see cref="MenubarTrigger"/> outside a <see cref="MenubarMenu"/> throws
-/// instead of rendering a link); submenu placement and the missing pointer grace area are as on
-/// <see cref="DropdownMenu"/>, and the other deferred menu parts likewise; the arrow keys
-/// between triggers are always ArrowLeft/ArrowRight
-/// (the primitive trigger reserves ArrowUp/ArrowDown for opening), so <see cref="Orientation"/>
-/// only publishes <c>data-orientation</c>/<c>aria-orientation</c> rather than switching the
-/// navigation keys: a vertical menubar navigates left/right in this version. This is a
-/// deferred accessibility item: fixing it requires the primitive <c>MenuTrigger</c> to stop
-/// unconditionally owning ArrowUp/ArrowDown as its open keys (or to accept the menubar's
-/// orientation), which is upstream support this library does not have yet; inside-menu and
-/// hover switching focus the first enabled item of the next menu on the next tick (the
-/// primitive's own opening focus runs first), rather than synchronously, and there is no
-/// <c>as</c> polymorphism (library-wide v1 decision). A part used outside a <see cref="Menubar"/>
-/// throws (<c>No value provided for context 'NetWasm.UI.BareComponents.Menubar'</c>), and a part
-/// of a menu used outside its <see cref="MenubarMenu"/> throws the menu context error.
+/// instead of rendering a link); submenu placement is as on <see cref="DropdownMenu"/> (local,
+/// next to the trigger row) and the other deferred menu parts likewise. In a vertical menubar
+/// the trigger row uses ArrowUp/ArrowDown (plus ArrowLeft/ArrowRight, which keep their
+/// horizontal meaning) with wrapping, Home/End and disabled skipping by suppressing the
+/// primitive trigger's open keys in the capture phase, and Enter/Space open a focused menu;
+/// inside an open menu, however, the primitive <c>MenuContent</c> always navigates items with
+/// ArrowUp/ArrowDown, so ArrowUp/ArrowDown cannot switch menus there: ArrowLeft/ArrowRight keep
+/// switching menus in both orientations. Kobalte instead rotates the open menu's item
+/// navigation to ArrowLeft/ArrowRight for a vertical menubar and switches menus with
+/// ArrowUp/ArrowDown from inside the menu too; matching that needs the primitive menu content to
+/// accept an orientation. Inside-menu and hover switching focus the first enabled item of the
+/// next menu on the next tick (the primitive's own opening focus runs first), rather than
+/// synchronously, and there is no <c>as</c> polymorphism (library-wide v1 decision). A part used
+/// outside a <see cref="Menubar"/> throws (<c>No value provided for context
+/// 'NetWasm.UI.BareComponents.Menubar'</c>), and a part of a menu used outside its
+/// <see cref="MenubarMenu"/> throws the menu context error.
 /// </para>
 /// </remarks>
 public sealed class Menubar : Component
@@ -692,7 +709,7 @@ public sealed class Menubar : Component
     /// <summary>Called with the new open value when the user opens, closes or switches a menu (the open menu's value, or null when the last menu closes); never when the caller writes <see cref="Value"/>. Fires after the affected menus' own <see cref="MenubarMenu.OnOpenChange"/> callbacks.</summary>
     public Action<string?>? OnValueChange { get; set; }
 
-    /// <summary>The axis the triggers align with: <c>"horizontal"</c> (the default) or <c>"vertical"</c>, published as <c>data-orientation</c>/<c>aria-orientation</c> on the root. Any other value counts as horizontal. (Navigation keys stay ArrowLeft/ArrowRight either way; see the class remarks.)</summary>
+    /// <summary>The axis the triggers align with: <c>"horizontal"</c> (the default) or <c>"vertical"</c>, published as <c>data-orientation</c>/<c>aria-orientation</c> on the root. Any other value counts as horizontal. A vertical menubar also moves between triggers with ArrowUp/ArrowDown (while ArrowLeft/ArrowRight keep their horizontal meaning); the open menu's items still use ArrowUp/ArrowDown (see the class remarks).</summary>
     public string Orientation { get; set; } = "horizontal";
 
     /// <summary>Whether arrow navigation between triggers loops from the last to the first and back. On by default (Kobalte's <c>loop</c>).</summary>
@@ -794,18 +811,25 @@ public sealed class MenubarMenu : Component
 /// <summary>
 /// The button that opens and closes its <see cref="MenubarContent"/> and anchors it: the menu
 /// primitive's trigger (click toggles; Enter/Space open on the first item, ArrowDown on the
-/// first and ArrowUp on the last) plus the menubar's roving-tabindex wiring added through its
-/// forwarded attributes, one trigger at a time has <c>tabindex="0"</c>, ArrowLeft/ArrowRight
-/// and Home/End move focus between the triggers (and switch the open menu while one is open),
-/// disabled triggers are skipped, focusing or clicking a trigger remembers it as the tab stop,
-/// and resting the pointer on it while another menu is open switches the open menu after
-/// <see cref="MenubarState.HoverSwitchMs"/> (touch pointers ignored, leaving cancels). Must be
-/// used inside a <see cref="MenubarMenu"/> (using it outside throws the context error).
+/// first and ArrowUp on the last in a horizontal menubar) plus the menubar's roving-tabindex
+/// wiring added through its forwarded attributes, one trigger at a time has
+/// <c>tabindex="0"</c>, ArrowLeft/ArrowRight and Home/End move focus between the triggers (and
+/// switch the open menu while one is open), in a vertical menubar ArrowUp/ArrowDown also move
+/// between triggers (handled in the capture phase and stopping propagation so the primitive
+/// trigger does not open the menu instead), disabled triggers are skipped, focusing or clicking
+/// a trigger remembers it as the tab stop, and resting the pointer on it while another menu is
+/// open switches the open menu after <see cref="MenubarState.HoverSwitchMs"/> (touch pointers
+/// ignored, leaving cancels). Must be used inside a <see cref="MenubarMenu"/> (using it outside
+/// throws the context error).
 /// </summary>
 /// <remarks>
-/// Deviation from Kobalte: there are no link triggers (a trigger with an <c>href</c> outside a
+/// Deviations from Kobalte: there are no link triggers (a trigger with an <c>href</c> outside a
 /// menu); every trigger belongs to a menu here; hover switching is delayed (see
-/// <see cref="Menubar"/>).
+/// <see cref="Menubar"/>). In a vertical menubar ArrowUp/ArrowDown do not open the focused
+/// menu (Kobalte's vertical menubar uses ArrowRight/ArrowLeft for that): here ArrowLeft and
+/// ArrowRight keep moving between triggers as in a horizontal menubar, and Enter/Space open the
+/// focused menu; the trigger's capture-phase keydown listener stops the event's propagation for
+/// the vertical axis keys so the primitive's own keydown handler does not open the menu.
 /// </remarks>
 public sealed class MenubarTrigger : Component
 {
@@ -821,7 +845,7 @@ public sealed class MenubarTrigger : Component
         var entry = Use(MenubarMenuState.Context).Entry;
         var disabled = Disabled;
         entry.IsDisabledTrigger = () => disabled.Value;
-        var own = new Content[]
+        var own = new List<Content>
         {
             // The menubar pattern's required owned element: its triggers are menuitems
             // (Kobalte sets the same role on its menubar trigger through MenuTrigger).
@@ -845,12 +869,24 @@ public sealed class MenubarTrigger : Component
                     menubar.TriggerPointerLeave(entry);
                 }
             }),
-            OnKeyDown(e => menubar.MoveTriggerFocus(e.Key, entry)),
         };
-        var merged = new Content[own.Length + Attributes.Length + 1];
+        if (menubar.Orientation == "vertical")
+        {
+            // The primitive MenuTrigger owns ArrowUp/ArrowDown as its open keys. In a vertical
+            // menubar they navigate the trigger row instead, so handle the row keys in the
+            // capture phase and stop the event before the primitive's delegated keydown handler
+            // sees it (the pattern ContextMenu uses for its trigger keys).
+            own.Add(On("keydown", e => menubar.MoveTriggerFocus(e.Key, entry), ListenerFlags.Capture | ListenerFlags.StopPropagation));
+        }
+        else
+        {
+            own.Add(OnKeyDown(e => menubar.MoveTriggerFocus(e.Key, entry)));
+        }
+
+        var merged = new Content[own.Count + Attributes.Length + 1];
         merged[0] = Part.Slot("menubar-trigger", entry.Value);
-        Array.Copy(own, 0, merged, 1, own.Length);
-        Array.Copy(Attributes, 0, merged, 1 + own.Length, Attributes.Length);
+        own.CopyTo(merged, 1);
+        Array.Copy(Attributes, 0, merged, 1 + own.Count, Attributes.Length);
         var node = new NetWasm.UI.Primitives.MenuTrigger
         {
             Attributes = merged,
@@ -915,9 +951,11 @@ public sealed class MenubarContent : Component
         var menubar = Use(MenubarState.Context);
         var entry = Use(MenubarMenuState.Context).Entry;
         Provide(MenuSubState.CoordinatorContext, entry.Coordinator);
+        OnCleanup(entry.Coordinator.ClearGrace);
         var own = new Content[]
         {
             On("keydown", e => menubar.ContentKeyDown(e.Key, entry, e)),
+            On("pointermove", e => entry.Coordinator.TrackPointerMove(e)),
         };
         var merged = new Content[own.Length + Attributes.Length + 1];
         merged[0] = Part.Slot("menubar-content");
@@ -943,8 +981,9 @@ public sealed class MenubarContent : Component
 /// and a <see cref="MenubarSubContent"/> panel that opens next to that row. Only one
 /// submenu of a content is open at a time; closing (or switching away from) the parent
 /// menu closes it; a selection inside it closes the whole menubar menu tree unless the
-/// item sets <c>KeepOpen</c>. Must be used inside a <see cref="MenubarContent"/>
-/// (using it outside throws).
+/// item sets <c>KeepOpen</c>; a pointer travelling diagonally from the sub trigger into
+/// the open submenu panel is protected by Kobalte's pointer grace area. Must be used inside a
+/// <see cref="MenubarContent"/> (using it outside throws).
 /// </summary>
 /// <remarks>
 /// Controlled and uncontrolled follow the library's ownable-state convention: <see cref="Open"/>
@@ -990,19 +1029,19 @@ public sealed class MenubarSub : Component
 /// The row of the parent menu that opens a <see cref="MenubarSub"/> (Kobalte's
 /// <c>Menubar.SubTrigger</c>): the parent menu's primitive item, so it takes part in the
 /// parent's arrow navigation, highlight and <see cref="TextValue"/> typeahead, carrying
-/// <c>aria-haspopup="menu"</c>, reactive <c>aria-expanded</c>/<c>aria-controls</c> (while
-/// open, as in Kobalte) and <c>data-state="open"|"closed"</c>. Click, Enter/Space and
-/// ArrowRight open the submenu on its first enabled item (ArrowRight here does not switch
-/// menubar menus, as in Kobalte); hovering with the mouse opens it after
-/// <see cref="MenuSubState.HoverOpenMs"/> without moving focus into it; moving focus or
-/// the pointer to another parent item closes it. Must be used inside a
-/// <see cref="MenubarSub"/> (using it outside throws).
+/// <c>aria-haspopup="menu"</c>, reactive <c>aria-expanded</c> and <c>data-state="open"|"closed"</c>.
+/// Click, Enter/Space and ArrowRight open the submenu on its first enabled item (ArrowRight here
+/// does not switch menubar menus, as in Kobalte); hovering with the mouse opens it after
+/// <see cref="MenuSubState.HoverOpenMs"/> without moving focus into it; moving focus or the
+/// pointer to another parent item closes it unless the pointer is in the grace area while
+/// travelling diagonally from this trigger to the open submenu panel (Kobalte's pointer grace
+/// area, ported). Must be used inside a <see cref="MenubarSub"/> (using it outside throws).
 /// </summary>
 /// <remarks>
-/// Deviations from Kobalte: the pointer grace area is not ported (crossing another parent
-/// item closes the submenu), as on <see cref="DropdownMenuSubTrigger"/>; the
-/// <c>aria-controls</c> id likewise does not resolve to the primitive-generated content id
-/// in 0.21 (see <see cref="MenubarSubContent"/>).
+/// Deviations from Kobalte: the sub trigger omits <c>aria-controls</c> (the nested primitive
+/// overwrites the content panel's generated id and the core cannot read or set it; the panel's
+/// <c>aria-labelledby</c> at the trigger still names it), and placement is local as on
+/// <see cref="DropdownMenuSubTrigger"/>; timing and hover behavior are otherwise the same.
 /// </remarks>
 public sealed class MenubarSubTrigger : Component
 {
@@ -1045,9 +1084,9 @@ public sealed class MenubarSubTrigger : Component
 /// </summary>
 /// <remarks>
 /// Deviations from Kobalte: as on <see cref="DropdownMenuSubContent"/>: placement is
-/// computed locally next to the trigger row (the 0.21 primitive cannot anchor to a row),
+/// computed locally next to the trigger row (the primitive cannot anchor to a row),
 /// the props are separate <c>Side</c>/<c>Align</c> strings, and the primitive-generated
-/// content <c>id</c> means the trigger's <c>aria-controls</c> does not resolve in 0.21.
+/// content <c>id</c> cannot be read or set, so the sub trigger omits <c>aria-controls</c>.
 /// </remarks>
 public sealed class MenubarSubContent : Component
 {

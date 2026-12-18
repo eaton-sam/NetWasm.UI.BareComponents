@@ -6,21 +6,21 @@
   "entries": [
     {
       "file": "BareComponents.Demo.core.wasm",
-      "rawBytes": 4750652,
-      "brotliBytes": 658290,
-      "budgetBrotliBytes": 658432
+      "rawBytes": 4791956,
+      "brotliBytes": 685344,
+      "budgetBrotliBytes": 686080
     },
     {
       "file": "BareComponents.Demo.wasm",
-      "rawBytes": 2293154,
-      "brotliBytes": 397499,
-      "budgetBrotliBytes": 398336
+      "rawBytes": 2313069,
+      "brotliBytes": 404549,
+      "budgetBrotliBytes": 405504
     },
     {
       "file": "client (all .wasm, .js, .mjs under samples/BareComponents.Server/bin/Release/net11.0/client)",
-      "rawBytes": 2568945,
-      "brotliBytes": 463128,
-      "budgetBrotliBytes": 463872
+      "rawBytes": 2594674,
+      "brotliBytes": 471995,
+      "budgetBrotliBytes": 472064
     }
   ]
 }

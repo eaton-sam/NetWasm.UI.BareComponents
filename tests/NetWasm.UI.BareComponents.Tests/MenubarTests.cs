@@ -176,6 +176,119 @@ public class MenubarTests
     }
 
     [Fact]
+    public void Vertical_menubar_ArrowUp_and_ArrowDown_move_trigger_focus_skipping_disabled_and_wrapping()
+    {
+        var o = new Options();
+        using var r = TestRenderer.Render(NewMenubar(o, orientation: "vertical"));
+        var file = r.Find(".t-file");
+        var edit = r.Find(".t-edit");
+        var help = r.Find(".t-help");
+        r.Focus(file);
+
+        TestKit.ArrowDown(r, file);
+        Assert.Equal("t-edit", FocusedClass(r));
+        Assert.Equal("-1", file.GetAttribute("tabindex"));
+        Assert.Equal("0", edit.GetAttribute("tabindex"));
+
+        // Skips the disabled View trigger.
+        TestKit.ArrowDown(r, edit);
+        Assert.Equal("t-help", FocusedClass(r));
+
+        // Wraps to the first trigger.
+        TestKit.ArrowDown(r, help);
+        Assert.Equal("t-file", FocusedClass(r));
+
+        // And back the other way, again skipping View.
+        TestKit.ArrowUp(r, file);
+        Assert.Equal("t-help", FocusedClass(r));
+        TestKit.ArrowUp(r, help);
+        Assert.Equal("t-edit", FocusedClass(r));
+
+        // Home and End work on the vertical axis too.
+        TestKit.End(r, edit);
+        Assert.Equal("t-help", FocusedClass(r));
+        TestKit.Home(r, help);
+        Assert.Equal("t-file", FocusedClass(r));
+
+        // ArrowLeft/ArrowRight keep their horizontal meaning.
+        TestKit.Press(r, file, "ArrowRight");
+        Assert.Equal("t-edit", FocusedClass(r));
+        TestKit.Press(r, edit, "ArrowLeft");
+        Assert.Equal("t-file", FocusedClass(r));
+
+        // The primitive trigger's ArrowUp/ArrowDown open keys were suppressed: nothing opened.
+        Assert.Equal("closed", r.Find(".c-file").GetAttribute("data-state"));
+        Assert.Equal("closed", r.Find(".c-edit").GetAttribute("data-state"));
+        Assert.Empty(o.FileChanges);
+        Assert.Empty(o.EditChanges);
+    }
+
+    [Fact]
+    public void Vertical_menubar_ArrowUp_and_ArrowDown_switch_the_open_menu_from_the_trigger_row()
+    {
+        var o = new Options();
+        using var r = TestRenderer.Render(NewMenubar(o, orientation: "vertical"));
+        var file = r.Find(".t-file");
+        var edit = r.Find(".t-edit");
+        var help = r.Find(".t-help");
+
+        r.Click(file);
+        Assert.Equal("open", r.Find(".c-file").GetAttribute("data-state"));
+
+        r.Focus(file);
+        TestKit.ArrowDown(r, file);
+        Assert.Equal("closed", r.Find(".c-file").GetAttribute("data-state"));
+        Assert.Equal("open", r.Find(".c-edit").GetAttribute("data-state"));
+
+        // The new panel takes focus on mount, then the trigger takes it back on the next tick.
+        r.AdvanceTime(1);
+        Assert.Equal("t-edit", FocusedClass(r));
+        Assert.Equal([true, false], o.FileChanges);
+        Assert.Equal([true], o.EditChanges);
+
+        // ArrowDown again skips the disabled View trigger and switches to Help.
+        TestKit.ArrowDown(r, edit);
+        Assert.Equal("closed", r.Find(".c-edit").GetAttribute("data-state"));
+        Assert.Equal("open", r.Find(".c-help").GetAttribute("data-state"));
+        r.AdvanceTime(1);
+        Assert.Equal("t-help", FocusedClass(r));
+        Assert.Equal([true, false], o.EditChanges);
+        Assert.Equal([true], o.HelpChanges);
+
+        // ArrowUp switches back to Edit.
+        TestKit.ArrowUp(r, help);
+        Assert.Equal("open", r.Find(".c-edit").GetAttribute("data-state"));
+        Assert.Equal("closed", r.Find(".c-help").GetAttribute("data-state"));
+        r.AdvanceTime(1);
+        Assert.Equal("t-edit", FocusedClass(r));
+    }
+
+    [Fact]
+    public void Vertical_menubar_keeps_item_navigation_working_and_switches_with_Left_and_Right()
+    {
+        var o = new Options();
+        using var r = TestRenderer.Render(NewMenubar(o, orientation: "vertical"));
+        r.Click(r.Find(".t-file"));
+        Assert.Equal("open", r.Find(".c-file").GetAttribute("data-state"));
+
+        // Inside the open menu ArrowUp/ArrowDown still move between items (skipping disabled).
+        r.Focus(r.Find(".i-new"));
+        TestKit.ArrowDown(r, r.Find(".i-new"));
+        Assert.Equal("i-save", FocusedClass(r));
+        TestKit.ArrowUp(r, r.Find(".i-save"));
+        Assert.Equal("i-new", FocusedClass(r));
+        Assert.Equal("open", r.Find(".c-file").GetAttribute("data-state"));
+
+        // ArrowLeft/ArrowRight keep switching menus inside the open menu.
+        r.Focus(r.Find(".i-new"));
+        TestKit.Press(r, r.Find(".i-new"), "ArrowRight");
+        Assert.Equal("closed", r.Find(".c-file").GetAttribute("data-state"));
+        Assert.Equal("open", r.Find(".c-edit").GetAttribute("data-state"));
+        r.AdvanceTime(1);
+        Assert.Equal("i-undo", FocusedClass(r));
+    }
+
+    [Fact]
     public void ArrowLeft_and_ArrowRight_move_trigger_focus_skipping_disabled_and_wrapping()
     {
         var o = new Options();

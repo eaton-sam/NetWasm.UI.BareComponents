@@ -3,7 +3,7 @@
 <section class="bc-popover-demo">
     <div class="bc-popover-demo-block">
         <h3 class="bc-popover-demo-heading">Filters, controlled</h3>
-        <p class="bc-popover-demo-note">A non-modal panel anchored to its trigger (there is no separate anchor part): a native <code>popover="auto"</code> element that Escape and an outside click dismiss. The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>; placement comes from the content's <code>Side</code>/<code>Align</code> props.</p>
+        <p class="bc-popover-demo-note">A non-modal panel anchored to its trigger, or to a separate <code>PopoverAnchor</code> when one is rendered: a native <code>popover="auto"</code> element that Escape and an outside click dismiss. <code>PopoverTitle</code> and <code>PopoverDescription</code> wire the content's <code>aria-labelledby</code>/<code>aria-describedby</code>. The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>; placement comes from the content's <code>Side</code>/<code>Align</code> props.</p>
         <div class="bc-popover-demo-row">
             <button type="button" class="bc-popover-demo-button" @onclick="OpenFromPage">Open from the page</button>
             <button type="button" class="bc-popover-demo-button" @onclick="CloseFromPage">Close from the page</button>
@@ -11,10 +11,10 @@
         </div>
         <Popover @bind-Open="popoverOpen" OnOpenChange="@ApplyPopoverOpen">
             <PopoverTrigger class="bc-popover-trigger">Filters</PopoverTrigger>
-            <PopoverContent Side="bottom" Align="start" SideOffset="@(8.0)" aria-label="Filters" class="bc-popover-content">
+            <PopoverContent Side="bottom" Align="start" SideOffset="@(8.0)" class="bc-popover-content">
                 <div class="bc-popover-body">
-                    <p class="bc-popover-title">Filters</p>
-                    <p class="bc-popover-text">Narrow the list below. Close with Done, Escape, a click outside, or the page button above.</p>
+                    <PopoverTitle class="bc-popover-title">Filters</PopoverTitle>
+                    <PopoverDescription class="bc-popover-text">Narrow the list below. Close with Done, Escape, a click outside, or the page button above.</PopoverDescription>
                     <div class="bc-popover-field">
                         <label for="bc-popover-filter" class="bc-popover-label">Contains</label>
                         <input @bind="filter" id="bc-popover-filter" type="text" placeholder="Type to filter" class="bc-popover-input" />
@@ -31,10 +31,27 @@
         <p class="bc-popover-demo-note">The popover keeps its own open state. Focus moves into the panel on open and back to the trigger on close; <code>data-side</code> on the content tells where it actually ended up after collision handling.</p>
         <Popover>
             <PopoverTrigger class="bc-popover-trigger">Share</PopoverTrigger>
-            <PopoverContent Side="top" Align="center" SideOffset="@(8.0)" aria-label="Share" class="bc-popover-content">
+            <PopoverContent Side="top" Align="center" SideOffset="@(8.0)" class="bc-popover-content">
                 <div class="bc-popover-body">
-                    <p class="bc-popover-title">Share this page</p>
-                    <p class="bc-popover-text">Placed above its trigger this time. Anyone with the link can view it.</p>
+                    <PopoverTitle class="bc-popover-title">Share this page</PopoverTitle>
+                    <PopoverDescription class="bc-popover-text">Placed above its trigger this time. Anyone with the link can view it.</PopoverDescription>
+                    <PopoverClose class="bc-popover-button-secondary">Done</PopoverClose>
+                </div>
+            </PopoverContent>
+        </Popover>
+    </div>
+
+    <div class="bc-popover-demo-block">
+        <h3 class="bc-popover-demo-heading">Anchored to a separate element, uncontrolled</h3>
+        <p class="bc-popover-demo-note"><code>PopoverAnchor</code> wraps the trigger with extra padding: the panel is placed against the anchor's box instead of the button's, while the visible trigger stays where it is. The hidden proxy trigger carries the primitive's placement anchor over the measured rectangle.</p>
+        <Popover>
+            <PopoverAnchor class="bc-popover-anchor">
+                <PopoverTrigger class="bc-popover-trigger">Anchor popover</PopoverTrigger>
+            </PopoverAnchor>
+            <PopoverContent Side="bottom" Align="start" SideOffset="@(8.0)" class="bc-popover-content">
+                <div class="bc-popover-body">
+                    <PopoverTitle class="bc-popover-title">Anchored</PopoverTitle>
+                    <PopoverDescription class="bc-popover-text">Placed against the anchor box, not the trigger button.</PopoverDescription>
                     <PopoverClose class="bc-popover-button-secondary">Done</PopoverClose>
                 </div>
             </PopoverContent>

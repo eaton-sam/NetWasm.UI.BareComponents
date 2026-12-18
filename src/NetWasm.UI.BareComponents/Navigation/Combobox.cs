@@ -40,10 +40,11 @@ internal static class ComboboxPartGuard
 /// renders the <see cref="ComboboxItem"/>s that match it, synchronously, in a reactive list
 /// keyed by the query (so each new query builds the options in order; see
 /// <see cref="ComboboxItem"/>), or after fetching them. The primitive does not hide options
-/// itself: typing only updates <see cref="Query"/> and opens the list. For a case-insensitive
-/// match, fold ASCII letters only (an <c>'A'</c>–<c>'Z'</c> loop in the caller, as in the
-/// demo) rather than culture-aware comparisons (<c>StringComparison.OrdinalIgnoreCase</c>,
-/// <c>ToLowerInvariant</c>), which pull Unicode tables into the Wasm.
+/// itself: typing only updates <see cref="Query"/> and opens the list. Filter the registered
+/// item text (each item's <see cref="ComboboxItem.TextValue"/>) with <see cref="TextMatch"/>
+/// (<see cref="TextMatch.Contains"/> by default, or <see cref="TextMatch.StartsWith"/> /
+/// <see cref="TextMatch.Equals"/>): it folds ASCII letters only, so no Unicode tables are
+/// pulled into the Wasm.
 /// </para>
 /// <para>
 /// Controlled and uncontrolled follow the library's ownable-state convention for both pieces

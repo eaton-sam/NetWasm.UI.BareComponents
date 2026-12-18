@@ -82,15 +82,15 @@ tracked or fixed (see findings).
 | Family | APG pattern | Roles/states | Keyboard | Focus | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | Dialog | Dialog (modal) | Trigger `aria-haspopup="dialog"`/`aria-expanded`/`aria-controls`; native `<dialog aria-modal="true">`, `aria-labelledby/describedby` from rendered parts | Escape, Tab trapped by the native modal | Moves in on open, restores on close | Pass |
-| Alert Dialog | Alert dialog | `role="alertdialog"`, `aria-modal`, labelled/described; no backdrop dismissal | Escape; focus starts on Cancel | Restores | Pass |
+| Alert Dialog | Alert dialog | `role="alertdialog"`, `aria-modal`, labelled/described; backdrop dismissal ignored by default, opt-in `CloseOnBackdrop` on `AlertDialogContent` | Escape; focus starts on Cancel | Restores | Pass |
 | Drawer | Dialog (modal) | Same as Dialog + placement/swipe dataset | Escape, Tab trapped | Restores | Pass |
-| Popover | Dialog (non-modal) | Trigger `aria-haspopup="dialog"`/`expanded`/`controls`; content `role="dialog"` | Escape, Tab is free (no trap) | Focus enters, restores only if it was inside | Pass |
+| Popover | Dialog (non-modal) | Trigger `aria-haspopup="dialog"`/`expanded`/`controls`; content `role="dialog"`, `aria-labelledby`/`aria-describedby` from rendered `PopoverTitle`/`PopoverDescription`; hidden `aria-hidden` anchor proxy only with `PopoverAnchor` | Escape, Tab is free (no trap) | Focus enters, restores only if it was inside | Pass |
 | Tooltip | Tooltip | Trigger `aria-describedby` while open; content `role="tooltip"`, top layer | Hover/focus; Escape | Never takes focus | Pass |
 | Hover Card | (no APG; preview) | Trigger popover ARIA; content `role="dialog"` (Kobalte has no role) | Focus/hover intents; Escape | Doesn't steal focus by default (`AutoFocus=false`) | Note |
-| Collapsible | Disclosure | Trigger `aria-expanded`/`aria-controls`; panel `role="region"`, `aria-labelledby`, `hidden` while closed | Enter/Space native | Native | Pass |
+| Collapsible | Disclosure | Trigger `aria-expanded`/`aria-controls`; panel `role="region"`, `aria-labelledby`, `hidden` while closed (unless `ForceMount`); `data-state` plus the expanded pair | Click, Enter/Space (keydown; the native click after a key press is ignored once) | Native | Pass |
 | Dropdown Menu | Menu button / Menu | Trigger `aria-haspopup="menu"`/`expanded`/`controls`; `role="menu"`; items `menuitem`, `menuitemcheckbox`, `menuitemradio`, groups/separators; sub triggers `aria-haspopup`/`expanded` | Arrows, Home/End, Enter/Space, Escape, Tab closes, typeahead | Roving, restores to trigger | Pass |
 | Context Menu | Menu | Same menu roles; trigger plus an invisible `aria-hidden` anchor for point placement | ContextMenu/Shift+F10 opens; arrows | Restores to the visible trigger | Pass |
-| Menubar | Menubar | Root `role="menubar"` + `aria-orientation`; triggers now `role="menuitem"` with menu ARIA; `role="menu"` panels | ArrowLeft/Right + Home/End between triggers; Down/Up opens; Escape | Roving, restores | Concerns |
+| Menubar | Menubar | Root `role="menubar"` + `aria-orientation`; triggers `role="menuitem"` with menu ARIA; `role="menu"` panels | ArrowLeft/Right + Home/End between triggers (vertical also Up/Down, with wrapping and disabled skipping); Down/Up open in horizontal, Enter/Space opens; Escape | Roving, restores | Note |
 | Navigation Menu | Disclosure navigation | `<nav aria-label>`, list/items, trigger `aria-expanded`/`aria-controls`; panel has no role (Kobalte uses menus) | Arrows/Home/End, orientation open key, Escape restores trigger | Roving; panel links focused on open | Pass |
 | Toast | Toast (live region) | `section role="region"` named, `tabindex="-1"`; toasts `role="status"` + `aria-live`/`aria-atomic`, labelled/described by rendered parts | Hotkey focuses region (F8 default); Escape dismisses a toast | Region focused by hotkey; dismiss returns focus there | Pass |
 
@@ -98,7 +98,7 @@ tracked or fixed (see findings).
 
 | Family | APG pattern | Roles/states | Keyboard | Focus | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| Tabs | Tabs | `role="tablist"` + `aria-orientation`; tabs `role="tab"` with `aria-selected`/`aria-controls`, roving tabindex; panels `role="tabpanel"` + `aria-labelledby`, `hidden` while inactive | Arrows/Home/End move and select, Enter/Space | Roving; panel `tabindex="0"` | Pass |
+| Tabs | Tabs | `role="tablist"` + `aria-orientation`/`data-orientation`; tabs `role="tab"` with `aria-selected`/`aria-controls`/`data-selected`, roving tabindex, root + per-tab disabled (`disabled`/`aria-disabled`/`data-disabled`); panels `role="tabpanel"` + `aria-labelledby`, `tabindex="0"`, `hidden` while inactive; `TabsIndicator` is `aria-hidden` | Automatic: Arrows/Home/End move and select; manual: arrows/Home/End move focus, Enter/Space selects; Tab leaves the list; RTL swaps horizontal arrows | Roving; panel `tabindex="0"` | Pass |
 | Accordion | Accordion | Trigger button in a heading, `aria-expanded`/`aria-controls`, `aria-disabled` when locked; content `role="region"` + `aria-labelledby`, `hidden` while closed | Enter/Space native; arrows/Home/End move focus | Native | Pass |
 | Select | Select-only combobox | Trigger `role="combobox"` + `aria-haspopup="listbox"`/`expanded`/`controls`/`aria-autocomplete="none"`; `role="listbox"`, options `aria-selected`, groups/labels, hidden form input | Arrows/Home/End/PageUp/Down, typeahead, Enter/Space/Tab select, Escape closes | Focus moves into the list (roving) and back to the trigger | Pass |
 | Combobox | Editable combobox | Input `role="combobox"` + `aria-autocomplete="list"`/`expanded`/`controls`/`activedescendant`; listbox/options with `aria-selected`, groups, empty state | Arrows/Home/End, Enter selects, Escape closes, Tab leaves, typeahead/filtering by the caller | Virtual focus stays in the input | Pass |
@@ -151,7 +151,7 @@ None.
 | # | File:line | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
 | M1 | `Overlays/Menubar.cs:825` | `role="menubar"` owned plain buttons: the triggers had no `role="menuitem"`, violating the menubar pattern's required owned elements (Kobalte's `MenuTrigger` sets it inside a menubar). | Add `Attr("role", "menuitem")` to the trigger's own attributes (caller attributes still override). | *fixed* |
-| M2 | `Overlays/Menubar.cs:437`, `:482` | Trigger-row and in-menu navigation always use ArrowLeft/ArrowRight; a vertical menubar should use ArrowUp/ArrowDown between triggers (and ArrowRight/Left to enter menus). Documented as a deviation because the primitive `MenuTrigger` unconditionally handles ArrowDown/Up as "open". | Thread the menubar orientation into `RovingFocus.Move` and suppress the primitive's open keys when vertical (requires primitive support). | open |
+| M2 | `Overlays/Menubar.cs` (trigger row and `ContentKeyDown`) | Trigger-row and in-menu navigation always used ArrowLeft/ArrowRight; a vertical menubar should use ArrowUp/ArrowDown between triggers. The primitive `MenuTrigger` unconditionally handles ArrowDown/Up as "open", and `MenuContent` has no orientation. | Trigger row fixed: a vertical menubar routes ArrowUp/ArrowDown/Left/Right/Home/End in a capture-phase keydown listener with `StopPropagation` (suppressing the primitive open keys; ArrowLeft/Right keep their horizontal meaning and Enter/Space open). Inside an open menu items stay ArrowUp/Down and ArrowLeft/Right switch menus (the primitive content cannot rotate; needs primitive orientation). | *fixed* (trigger row; in-menu axis deferred to primitive) |
 | M3 | `Forms/OTPField.cs:662`, `Forms/DateField.cs:1060`, `Forms/TimeField.cs:1107` | Each slot/segment has its own `aria-label` ("Digit 1 of 6", "Month", …), which wins over the native `<label for>` association, so the field's visible label is missing from the widget's accessible name (Kobalte prepends the field label to the segment name). | Include the label id in each slot's `aria-describedby` (or name via `aria-labelledby` of label + a hidden segment name). | open |
 | M4 | `ColorUi/ColorArea.cs:671-687` | The only focusable element is the thumb with `role="presentation"`, `aria-label` and key handling but no value semantics; the actual `role="slider"` elements are `tabindex="-1"` hidden range inputs. This is Kobalte's exact markup, but a screen-reader user focusing the thumb hears a name without a role or value. | Give the thumb `role="slider"` (or `aria-valuetext`/values) and keep the hidden inputs as form carriers; needs a Kobalte-parity decision. | open |
 
@@ -160,7 +160,7 @@ None.
 | # | File:line | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
 | m1 | `Navigation/Steps.cs:640` | `aria-controls` is published on every trigger, but `StepsContent` mounts only while its step is current (`:789-798`), so non-current triggers reference ids that are not in the DOM (the part's own docs say "while current"). The force-mount test intentionally cross-references all pairs, so this needs a design decision. | Publish `aria-controls` only while current, or keep all panels mounted with `hidden`. | open |
-| m2 | `Overlays/MenuSubmenu.cs:490`, `:712` | Sub-trigger `aria-controls` points at `state.ContentId`, but the NwUi 0.21 primitive regenerates the content element's id internally, so the reference does not resolve (documented on the parts). | Read the primitive's generated content id into the sub state, or drop `aria-controls` until the primitive exposes it. | open |
+| m2 | `Overlays/MenuSubmenu.cs` (`RenderTrigger`, `RenderContent`) | Sub-trigger `aria-controls` would point at the submenu panel, but the primitive regenerates the content element's id internally (applied after caller attributes) and the core `Element` has no attribute read, so the id cannot be read or set. | Keep `aria-controls` omitted (the panel's `aria-labelledby` names the trigger) until the primitive exposes/accepts the content id; the pointer grace area is now ported (Kobalte's safe polygon and 300 ms timer). | open (documented) |
 | m3 | `Forms/FileField.cs:562-568` | The drop zone (`role="button"`) handles Space to open the picker but does not prevent the page scroll that Space causes on a focused non-button element. | Prevent default for Space/Enter only; blocked by `ListenerFlags` being unconditional (framework support needed). | open |
 | m4 | `Forms/FileField.cs:456-473` | The visually hidden, out-of-tab-order file input stays in the accessibility tree (no `aria-hidden`), unlike the other carrier inputs (Switch/OTP/Number/Rating), so AT users meet a second, hidden control. | Add `aria-hidden="true"` (the trigger/drop zone are the intended widget) or document it as the fallback control. | open |
 | m5 | `Overlays/NavigationMenu.cs:781` | `aria-orientation` is published on `<nav>` (role `navigation`), which does not support that property; it is ignored. | Keep `data-orientation` on the nav and put `aria-orientation` on the list/menubar-like container. | open |
@@ -201,7 +201,7 @@ The remaining fixable findings were addressed afterwards (tests updated with the
 - **M4**: the ColorArea thumb is `role="slider"` with value semantics (a documented deviation
   from Kobalte, whose thumb is `role="presentation"`).
 - **m1**: Steps publishes `aria-controls` only while its panel is mounted.
-- **m2**: submenu sub triggers no longer publish a dangling `aria-controls`.
+- **m2**: submenu sub triggers no longer publish a dangling `aria-controls` (the primitive content id cannot be read or set; kept documented, and the submenu pointer grace area is now ported).
 - **m4**: the hidden FileField input is `aria-hidden`.
 - **m5**: NavigationMenu keeps `data-orientation` on the nav and puts `aria-orientation` on
   the list.
@@ -211,9 +211,16 @@ The remaining fixable findings were addressed afterwards (tests updated with the
 - **m14**: date/time segments support Home/End and PageUp/PageDown.
 - **m15**: SegmentedControl and Rating roots have default group labels.
 
-Still deferred, with reasons: **M2** (the Menu primitive owns ArrowUp/ArrowDown on the
-trigger), **m3** (per-key `preventDefault` is a framework gap) and **m12** (documented role
-override for HoverCard content).
+- **M2**: a vertical menubar routes ArrowUp/ArrowDown (plus ArrowLeft/ArrowRight, Home/End)
+  between triggers in a capture-phase keydown listener and suppresses the primitive trigger's
+  open keys; inside an open menu the primitive content still navigates items with
+  ArrowUp/ArrowDown and switches menubar menus with ArrowLeft/ArrowRight (documented; Kobalte
+  rotates the menu axes, which needs a primitive `MenuContent` orientation).
+
+Still deferred, with reasons: **M2's in-menu axis** (the Menu primitive content has no
+orientation), **m2's `aria-controls`** (the primitive content id cannot be read or set),
+**m3** (per-key `preventDefault` is a framework gap) and **m12** (documented role override
+for HoverCard content).
 
 ## Build and test results
 

@@ -4,11 +4,13 @@
     <div class="space-y-2">
         <h1 class="text-2xl font-semibold tracking-tight">Popover</h1>
         <p class="max-w-2xl text-sm text-zinc-600">
-            A non-modal panel anchored to its trigger (there is no separate anchor part).
-            The content is a native <code>popover="auto"</code> element in the top layer:
-            Escape and a click outside dismiss it, and it is placed next to the trigger from
-            the content's <code>Side</code>/<code>Align</code> props, flipping to stay in the
-            viewport (<code>data-side</code> tells where it ended up).
+            A non-modal panel anchored to its trigger, or to a separate
+            <code>PopoverAnchor</code> when one is rendered. The content is a native
+            <code>popover="auto"</code> element in the top layer: Escape and a click outside
+            dismiss it, and it is placed next to its anchor from the content's
+            <code>Side</code>/<code>Align</code> props, flipping to stay in the viewport
+            (<code>data-side</code> tells where it ended up). <code>PopoverTitle</code> and
+            <code>PopoverDescription</code> name and describe the panel.
         </p>
     </div>
 
@@ -20,9 +22,9 @@
         </p>
         <Popover>
             <PopoverTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Filters</PopoverTrigger>
-            <PopoverContent Side="bottom" Align="start" SideOffset="@(4.0)" aria-label="Filters" class="w-64 space-y-3 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl">
-                <p class="text-sm font-medium">Filters</p>
-                <p class="text-sm text-zinc-600">A small form in a floating panel. Close it with the button, Escape, or a click outside.</p>
+            <PopoverContent Side="bottom" Align="start" SideOffset="@(4.0)" class="w-64 space-y-3 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl">
+                <PopoverTitle class="text-sm font-medium">Filters</PopoverTitle>
+                <PopoverDescription class="text-sm text-zinc-600">A small form in a floating panel. Close it with the button, Escape, or a click outside.</PopoverDescription>
                 <PopoverClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Done</PopoverClose>
             </PopoverContent>
         </Popover>
@@ -42,9 +44,9 @@
         </div>
         <Popover @bind-Open="controlledOpen" OnOpenChange="@OnControlledOpenChange">
             <PopoverTrigger class="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Open controlled popover</PopoverTrigger>
-            <PopoverContent Side="top" Align="center" SideOffset="@(8.0)" aria-label="Controlled popover" class="w-64 space-y-3 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl">
-                <p class="text-sm font-medium">Controlled popover</p>
-                <p class="text-sm text-zinc-600">Placed above its trigger this time. Close it here, with Escape, or from the page.</p>
+            <PopoverContent Side="top" Align="center" SideOffset="@(8.0)" class="w-64 space-y-3 rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl">
+                <PopoverTitle class="text-sm font-medium">Controlled popover</PopoverTitle>
+                <PopoverDescription class="text-sm text-zinc-600">Placed above its trigger this time. Close it here, with Escape, or from the page.</PopoverDescription>
                 <PopoverClose class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100">Done</PopoverClose>
             </PopoverContent>
         </Popover>

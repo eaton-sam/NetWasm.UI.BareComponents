@@ -26,7 +26,7 @@ public sealed class MenubarBrowserTests
         await BrowserAssertions.AssertComponentPageAsync(page, "Menubar", "menubar");
 
         var blocks = page.Page.Locator(".bc-menubar-demo-block");
-        Assert.Equal(2, await blocks.CountAsync());
+        Assert.Equal(3, await blocks.CountAsync());
         var block = blocks.Nth(0);
         var root = block.Locator("[data-slot=menubar]");
         var triggers = block.Locator("[data-slot=menubar-trigger]");
@@ -133,6 +133,63 @@ public sealed class MenubarBrowserTests
         await page.ExpectAttributeAsync(fileContent, "data-state", "closed");
         await page.ExpectAttributeAsync(viewTrigger, "aria-expanded", "true");
         await page.ExpectAttributeAsync(editTrigger, "aria-expanded", "false");
+
+        page.AssertNoErrors();
+    }
+
+    [Fact]
+    public async Task Vertical_menubar_ArrowUp_and_ArrowDown_move_triggers_and_switch_the_open_menu()
+    {
+        await using var page = await fixture.OpenAsync("/components/menubar");
+        await BrowserAssertions.AssertComponentPageAsync(page, "Menubar", "menubar");
+
+        var block = page.Page.Locator(".bc-menubar-demo-block").Nth(2);
+        var root = block.Locator("[data-slot=menubar]");
+        var triggers = block.Locator("[data-slot=menubar-trigger]");
+        var contents = block.Locator("[data-slot=menubar-content]");
+        Assert.Equal(3, await triggers.CountAsync());
+        Assert.Equal(3, await contents.CountAsync());
+
+        var fileTrigger = triggers.Nth(0);
+        var editTrigger = triggers.Nth(1);
+        var viewTrigger = triggers.Nth(2);
+        var fileContent = contents.Nth(0);
+        var editContent = contents.Nth(1);
+
+        await page.ExpectAttributeAsync(root, "data-orientation", "vertical");
+        await page.ExpectAttributeAsync(root, "aria-orientation", "vertical");
+        await page.ExpectAttributeAsync(root, "data-state", "closed");
+
+        // ArrowUp/ArrowDown move between triggers, skipping the disabled View and wrapping,
+        // and do not open a menu on their own.
+        await fileTrigger.FocusAsync();
+        await page.PressAsync("ArrowDown");
+        await BrowserAssertions.ExpectFocusedAsync(page, editTrigger, "Edit after ArrowDown in the vertical trigger row");
+        await page.PressAsync("ArrowDown");
+        await BrowserAssertions.ExpectFocusedAsync(page, fileTrigger, "File after wrapping past the disabled View trigger");
+        await page.PressAsync("ArrowUp");
+        await BrowserAssertions.ExpectFocusedAsync(page, editTrigger, "Edit after ArrowUp in the vertical trigger row");
+        await page.ExpectAttributeAsync(fileContent, "data-state", "closed");
+        await page.ExpectAttributeAsync(editContent, "data-state", "closed");
+        await page.ExpectAttributeAsync(viewTrigger, "tabindex", "-1");
+
+        // With File open, ArrowDown on a trigger switches the open menu to Edit and focus
+        // returns to the Edit trigger on the next tick.
+        await page.ClickAsync(fileTrigger);
+        await page.ExpectAttributeAsync(fileContent, "data-state", "open");
+        await fileTrigger.FocusAsync();
+        await page.PressAsync("ArrowDown");
+        await page.ExpectAttributeAsync(fileContent, "data-state", "closed");
+        await page.ExpectAttributeAsync(editContent, "data-state", "open");
+        await page.ExpectAttributeAsync(editTrigger, "aria-expanded", "true");
+        await page.ExpectAttributeAsync(fileTrigger, "aria-expanded", "false");
+        await BrowserAssertions.ExpectFocusedAsync(page, editTrigger, "Edit trigger after ArrowDown switched the open vertical menu");
+
+        // ArrowLeft/ArrowRight keep their horizontal meaning (switching menus from the row).
+        await page.PressAsync("ArrowRight");
+        await page.ExpectAttributeAsync(editContent, "data-state", "closed");
+        await page.ExpectAttributeAsync(fileContent, "data-state", "open");
+        await BrowserAssertions.ExpectFocusedAsync(page, fileTrigger, "File trigger after ArrowRight wrapped in the vertical trigger row");
 
         page.AssertNoErrors();
     }

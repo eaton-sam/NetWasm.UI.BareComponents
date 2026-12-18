@@ -26,8 +26,8 @@ public sealed class TabsBrowserTests
 
         var demo = page.Page.Locator(".bc-tabs-demo");
         var roots = demo.Locator("[data-slot=tabs]");
-        Assert.Equal(2, await roots.CountAsync());
-        var note = demo.Locator(".bc-tabs-demo-note");
+        Assert.Equal(3, await roots.CountAsync());
+        var note = demo.Locator(".bc-tabs-demo-status");
 
         // Horizontal controlled tabs: the first enabled tab is selected and is the tab stop.
         var horizontal = roots.Nth(0);
@@ -47,6 +47,18 @@ public sealed class TabsBrowserTests
             await page.ExpectAttributeAsync(trigger, "role", "tab");
             await page.ExpectAttributeAsync(trigger, "data-disabled", null);
         }
+
+        // The indicator is a decorative span inside the list publishing the selected tab's geometry.
+        var indicator = horizontal.Locator("[data-slot=tabs-indicator]");
+        Assert.Equal("span", await indicator.EvaluateAsync<string>("el => el.tagName.toLowerCase()"));
+        await page.ExpectAttributeAsync(indicator, "aria-hidden", "true");
+        await page.ExpectAttributeAsync(indicator, "data-state", "active");
+        await page.ExpectAttributeAsync(indicator, "data-value", "overview");
+        await page.Page.WaitForFunctionAsync(
+            "() => (document.querySelector('[aria-label=\"Account sections\"] [data-slot=tabs-indicator]')?.getAttribute('style') ?? '').includes('--nwui-tabs-indicator-width')");
+        var indicatorStyle = await indicator.GetAttributeAsync("style") ?? "";
+        Assert.Contains("--nwui-tabs-indicator-left", indicatorStyle);
+        Assert.Contains("--nwui-tabs-indicator-width", indicatorStyle);
 
         await page.ExpectAttributeAsync(overview, "aria-selected", "true");
         await page.ExpectAttributeAsync(overview, "data-state", "active");
@@ -99,6 +111,7 @@ public sealed class TabsBrowserTests
         await page.ExpectAttributeAsync(activityPanel, "hidden", null);
         Assert.False(await overviewPanel.IsVisibleAsync(), "Expected the overview panel to be hidden.");
         Assert.True(await activityPanel.IsVisibleAsync(), "Expected the activity panel to be visible.");
+        await page.ExpectAttributeAsync(indicator, "data-value", "activity");
         await BrowserAssertions.ExpectTextContainsAsync(note, "Selected: activity.", "tabs note");
 
         // Arrow keys move and select, wrapping around and skipping the disabled settings tab.
@@ -164,6 +177,16 @@ public sealed class TabsBrowserTests
         await page.ExpectAttributeAsync(verticalList, "aria-orientation", "vertical");
         var profile = vertical.Locator("[data-slot=tabs-trigger][data-slot-value=profile]");
         var notifications = vertical.Locator("[data-slot=tabs-trigger][data-slot-value=notifications]");
+        var verticalIndicator = vertical.Locator("[data-slot=tabs-indicator]");
+        Assert.Equal("span", await verticalIndicator.EvaluateAsync<string>("el => el.tagName.toLowerCase()"));
+        await page.ExpectAttributeAsync(verticalIndicator, "data-orientation", "vertical");
+        await page.ExpectAttributeAsync(verticalIndicator, "data-value", "profile");
+        await page.Page.WaitForFunctionAsync(
+            "() => (document.querySelector('[aria-label=\"Settings sections\"] [data-slot=tabs-indicator]')?.getAttribute('style') ?? '').includes('--nwui-tabs-indicator-height')");
+        var verticalIndicatorStyle = await verticalIndicator.GetAttributeAsync("style") ?? "";
+        Assert.Contains("--nwui-tabs-indicator-top", verticalIndicatorStyle);
+        Assert.Contains("--nwui-tabs-indicator-height", verticalIndicatorStyle);
+
         await page.ExpectAttributeAsync(profile, "aria-selected", "true");
         await page.ExpectAttributeAsync(profile, "data-state", "active");
         await page.ExpectAttributeAsync(profile, "tabindex", "0");
@@ -199,6 +222,40 @@ public sealed class TabsBrowserTests
         await page.ExpectAttributeAsync(notifications, "aria-selected", "false");
         await page.ExpectAttributeAsync(verticalPanels.Nth(0), "hidden", null);
         await page.ExpectAttributeAsync(verticalPanels.Nth(1), "hidden", "");
+        await page.ExpectAttributeAsync(verticalIndicator, "data-value", "profile");
+
+        // Manual activation: arrows move focus only; Enter selects the focused tab.
+        var manual = roots.Nth(2);
+        var manualList = manual.Locator("[data-slot=tabs-list]");
+        await page.ExpectAttributeAsync(manualList, "aria-orientation", "horizontal");
+        var draft = manual.Locator("[data-slot=tabs-trigger][data-slot-value=draft]");
+        var review = manual.Locator("[data-slot=tabs-trigger][data-slot-value=review]");
+        var published = manual.Locator("[data-slot=tabs-trigger][data-slot-value=published]");
+        await page.ExpectAttributeAsync(draft, "aria-selected", "true");
+        await page.ExpectAttributeAsync(review, "aria-selected", "false");
+        await draft.FocusAsync();
+        await page.PressAsync("ArrowRight");
+        await BrowserAssertions.ExpectFocusedAsync(page, review, "review tab after ArrowRight in manual mode");
+        await page.ExpectAttributeAsync(draft, "aria-selected", "true");
+        await page.ExpectAttributeAsync(review, "aria-selected", "false");
+        await page.PressAsync("Enter");
+        await page.ExpectAttributeAsync(review, "aria-selected", "true");
+        await page.ExpectAttributeAsync(draft, "aria-selected", "false");
+        await page.ExpectAttributeAsync(review, "data-state", "active");
+        await page.ExpectAttributeAsync(draft, "data-state", "inactive");
+        await BrowserAssertions.ExpectFocusedAsync(page, review, "review tab after Enter in manual mode");
+        await page.PressAsync("ArrowLeft");
+        await BrowserAssertions.ExpectFocusedAsync(page, draft, "draft tab after ArrowLeft in manual mode");
+        await page.ExpectAttributeAsync(review, "aria-selected", "true");
+        await page.PressAsync(" ");
+        await page.ExpectAttributeAsync(draft, "aria-selected", "true");
+        await page.ExpectAttributeAsync(review, "aria-selected", "false");
+        await page.PressAsync("ArrowRight");
+        await BrowserAssertions.ExpectFocusedAsync(page, review, "review tab after ArrowRight in manual mode");
+        await page.PressAsync("Tab");
+        await page.ExpectAttributeAsync(draft, "aria-selected", "true");
+        await page.ExpectAttributeAsync(review, "aria-selected", "false");
+        await page.ExpectAttributeAsync(published, "aria-selected", "false");
 
         page.AssertNoErrors();
     }

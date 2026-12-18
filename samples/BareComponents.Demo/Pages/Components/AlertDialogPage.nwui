@@ -5,9 +5,10 @@
         <h1 class="text-2xl font-semibold tracking-tight">Alert Dialog</h1>
         <p class="max-w-2xl text-sm text-zinc-600">
             A modal <code>alertdialog</code> that asks the user to confirm or cancel. A click on
-            the backdrop does not dismiss it — Escape still cancels — and focus starts on the
-            Cancel button, the safe choice. The Action button runs its <code>onclick</code>
-            handler and then closes the dialog.
+            the backdrop does not dismiss it by default — set <code>CloseOnBackdrop</code> on
+            <code>AlertDialogContent</code> to opt in — Escape still cancels, and focus starts
+            on the Cancel button, the safe choice. The Action button runs its
+            <code>onclick</code> handler and then closes the dialog.
         </p>
     </div>
 

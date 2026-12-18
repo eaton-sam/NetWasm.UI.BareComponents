@@ -64,6 +64,12 @@
   border-color: #0284c7;
 }
 
+.bc-popover-anchor {
+  padding: 0.5rem;
+  border: 1px dashed #a1a1aa;
+  border-radius: 0.75rem;
+}
+
 .bc-popover-content {
   width: min(16rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);

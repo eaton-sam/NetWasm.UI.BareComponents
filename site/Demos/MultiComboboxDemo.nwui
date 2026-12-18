@@ -80,7 +80,7 @@
         var result = new List<Lang>();
         foreach (var lang in Languages)
         {
-            if (lang.Text.Contains(text, StringComparison.OrdinalIgnoreCase))
+            if (TextMatch.Contains(lang.Text, text))
             {
                 result.Add(lang);
             }

@@ -57,7 +57,7 @@ internal static class InteractionBrowserHelpers
             " (+/-" + tolerance.ToString(CultureInfo.InvariantCulture) + "), but it was '" + (raw ?? "(absent)") + "'.");
     }
 
-    /// <summary>Reads a CSS custom property from an element's inline style as a number (stripping a trailing % or deg).</summary>
+    /// <summary>Reads a CSS custom property from an element's inline style as a number (stripping a trailing %, deg or px).</summary>
     /// <param name="target">The element locator.</param>
     /// <param name="name">The custom property name, for example <c>--nwui-slider-thumb-position</c>.</param>
     public static async Task<double> ReadStyleVarAsync(ILocator target, string name)
@@ -198,11 +198,19 @@ internal static class InteractionBrowserHelpers
     private static string TrimUnits(string text)
     {
         var trimmed = text.Trim();
-        if (trimmed.EndsWith("%", StringComparison.Ordinal) || trimmed.EndsWith("deg", StringComparison.Ordinal))
+        if (trimmed.EndsWith("deg", StringComparison.Ordinal))
         {
-            return trimmed.EndsWith("deg", StringComparison.Ordinal)
-                ? trimmed.Substring(0, trimmed.Length - 3).Trim()
-                : trimmed.Substring(0, trimmed.Length - 1).Trim();
+            return trimmed.Substring(0, trimmed.Length - 3).Trim();
+        }
+
+        if (trimmed.EndsWith("px", StringComparison.Ordinal))
+        {
+            return trimmed.Substring(0, trimmed.Length - 2).Trim();
+        }
+
+        if (trimmed.EndsWith("%", StringComparison.Ordinal))
+        {
+            return trimmed.Substring(0, trimmed.Length - 1).Trim();
         }
 
         return trimmed;

@@ -25,7 +25,7 @@ public sealed class PopoverBrowserTests
         await BrowserAssertions.AssertComponentPageAsync(page, "Popover", "popover");
 
         var blocks = page.Page.Locator(".bc-popover-demo-block");
-        Assert.Equal(2, await blocks.CountAsync());
+        Assert.Equal(3, await blocks.CountAsync());
 
         var controlled = blocks.Nth(0);
         var root = controlled.Locator("[data-slot=popover]");
@@ -44,10 +44,16 @@ public sealed class PopoverBrowserTests
         await page.ExpectAttributeAsync(trigger, "data-state", "closed");
         await page.ExpectAttributeAsync(content, "role", "dialog");
         await page.ExpectAttributeAsync(content, "popover", "auto");
-        await page.ExpectAttributeAsync(content, "aria-label", "Filters");
         await page.ExpectAttributeAsync(content, "data-state", "closed");
         await page.ExpectAttributeAsync(content, "data-side", "bottom");
         await page.ExpectAttributeAsync(content, "data-align", "start");
+        Assert.Equal(
+            await content.Locator("[data-slot=popover-title]").GetAttributeAsync("id"),
+            await content.GetAttributeAsync("aria-labelledby"));
+        Assert.Equal(
+            await content.Locator("[data-slot=popover-description]").GetAttributeAsync("id"),
+            await content.GetAttributeAsync("aria-describedby"));
+        await BrowserAssertions.ExpectTextAsync(content.Locator("h2[data-slot=popover-title]"), "Filters", "popover title");
         var contentId = await content.GetAttributeAsync("id");
         Assert.False(string.IsNullOrEmpty(contentId));
         Assert.Equal(contentId, await trigger.GetAttributeAsync("aria-controls"));
@@ -120,8 +126,13 @@ public sealed class PopoverBrowserTests
         var shareTrigger = uncontrolled.Locator("[data-slot=popover-trigger]");
         var shareContent = uncontrolled.Locator("[data-slot=popover-content]");
         await page.ExpectAttributeAsync(shareContent, "data-state", "closed");
-        await page.ExpectAttributeAsync(shareContent, "aria-label", "Share");
         await page.ExpectAttributeAsync(shareContent, "data-align", "center");
+        Assert.Equal(
+            await shareContent.Locator("[data-slot=popover-title]").GetAttributeAsync("id"),
+            await shareContent.GetAttributeAsync("aria-labelledby"));
+        Assert.Equal(
+            await shareContent.Locator("[data-slot=popover-description]").GetAttributeAsync("id"),
+            await shareContent.GetAttributeAsync("aria-describedby"));
 
         await page.ClickAsync(shareTrigger);
         await page.ExpectAttributeAsync(shareContent, "data-state", "open");
@@ -136,6 +147,38 @@ public sealed class PopoverBrowserTests
         await page.ExpectAttributeAsync(shareRoot, "data-state", "closed");
         Assert.False(await shareContent.EvaluateAsync<bool>("el => el.matches(':popover-open')"), "Escape should close the uncontrolled popover.");
         await BrowserAssertions.ExpectFocusedAsync(page, shareTrigger, "the Share trigger after Escape");
+
+        // Anchored popover: placed against the PopoverAnchor box, not the trigger button.
+        var anchored = blocks.Nth(2);
+        var anchor = anchored.Locator("[data-slot=popover-anchor]");
+        var anchorTrigger = anchored.Locator("[data-slot=popover-trigger]");
+        var anchorContent = anchored.Locator("[data-slot=popover-content]");
+        var anchorProxy = anchored.Locator("[data-slot=popover-anchor-proxy]");
+        await page.ExpectAttributeAsync(anchorContent, "data-state", "closed");
+        Assert.Equal(1, await anchorProxy.CountAsync());
+        await page.ExpectAttributeAsync(anchorProxy, "aria-hidden", "true");
+        Assert.Equal(
+            await anchorContent.Locator("[data-slot=popover-title]").GetAttributeAsync("id"),
+            await anchorContent.GetAttributeAsync("aria-labelledby"));
+
+        await page.ClickAsync(anchorTrigger);
+        await page.ExpectAttributeAsync(anchorContent, "data-state", "open");
+        await OverlayBrowserHelpers.AssertPlacedAdjacentAsync(page, anchor, anchorContent, expectedSide: "bottom", expectedAlign: "start");
+        var anchorRect = await page.RectAsync(anchor);
+        var anchorTriggerRect = await page.RectAsync(anchorTrigger);
+        var proxyRect = await page.RectAsync(anchorProxy);
+        Assert.True(
+            anchorRect.Width > anchorTriggerRect.Width + 4 || anchorRect.Height > anchorTriggerRect.Height + 4,
+            "The anchor should be larger than the trigger (the demo pads it).");
+        Assert.InRange(Math.Abs(proxyRect.Left - anchorRect.Left), 0, 1);
+        Assert.InRange(Math.Abs(proxyRect.Top - anchorRect.Top), 0, 1);
+        Assert.InRange(Math.Abs(proxyRect.Width - anchorRect.Width), 0, 1);
+        Assert.InRange(Math.Abs(proxyRect.Height - anchorRect.Height), 0, 1);
+
+        // Closing returns focus to the visible trigger, not the hidden proxy.
+        await page.ClickAsync(anchorContent.Locator("[data-slot=popover-close]"));
+        await page.ExpectAttributeAsync(anchorContent, "data-state", "closed");
+        await BrowserAssertions.ExpectFocusedAsync(page, anchorTrigger, "the visible trigger after closing an anchored popover");
 
         page.AssertNoErrors();
     }
