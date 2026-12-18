@@ -1,13 +1,18 @@
 /* Example styles for the Tabs family. Tabs publish data-state="active" while
    selected (and data-disabled while disabled); panels publish the same
-   data-state and stay hidden while inactive. The root publishes
-   data-orientation; only the selected tab is in the tab order. */
+   data-state and stay hidden while inactive. The root, list, tabs, indicator
+   and panels publish data-orientation; only the selected tab is in the tab
+   order. TabsIndicator is a decorative span whose measured selected-tab
+   geometry arrives as --nwui-tabs-indicator-left/-width (horizontal) or
+   -top/-height (vertical); the rules below use those variables to position the
+   underline. */
 
 .bc-tabs {
   max-width: 28rem;
 }
 
 .bc-tabs-list {
+  position: relative;
   display: flex;
   gap: 0.25rem;
   border-bottom: 1px solid #e4e4e7;
@@ -19,6 +24,30 @@
   border-bottom: 0;
   border-right: 1px solid #e4e4e7;
   padding-right: 0.5rem;
+}
+
+.bc-tabs-indicator {
+  position: absolute;
+  display: block;
+  background: #0284c7;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.bc-tabs-list:not(.bc-tabs-list-vertical) .bc-tabs-indicator {
+  left: var(--nwui-tabs-indicator-left, 0px);
+  bottom: -1px;
+  width: var(--nwui-tabs-indicator-width, 0px);
+  height: 2px;
+  transition: left 0.15s ease, width 0.15s ease;
+}
+
+.bc-tabs-list-vertical .bc-tabs-indicator {
+  top: var(--nwui-tabs-indicator-top, 0px);
+  left: 0;
+  width: 2px;
+  height: var(--nwui-tabs-indicator-height, 0px);
+  transition: top 0.15s ease, height 0.15s ease;
 }
 
 .bc-tabs-trigger {
@@ -85,8 +114,13 @@
   gap: 1.25rem;
 }
 
+.bc-tabs-demo-block {
+  display: grid;
+  gap: 0.5rem;
+}
+
 .bc-tabs-demo-note {
-  margin: 0.5rem 0 0;
+  margin: 0;
   color: #52525b;
   font-size: 0.875rem;
 }

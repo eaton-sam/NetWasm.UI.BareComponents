@@ -1,10 +1,12 @@
-/* Example styles for the Collapsible family. There are no trigger/content
-   parts: the primitive renders the button and the role="region" panel itself,
-   so both are styled from the root (data-slot="collapsible", via the
-   bc-collapsible class here). Root, trigger and panel publish
-   data-state="open"|"closed"; the trigger also carries aria-expanded and,
-   while disabled, data-disabled plus the disabled attribute. The panel is
-   hidden (not unmounted) while closed. */
+/* Example styles for the Collapsible family. CollapsibleTrigger renders the
+   button and CollapsibleContent renders the role="region" panel, both direct
+   children of the root (data-slot="collapsible", via the bc-collapsible class
+   here). Root, trigger and panel publish data-state="open"|"closed" (and the
+   data-expanded/data-closed pair); the trigger also carries aria-expanded and,
+   while disabled, data-disabled plus the disabled attribute. The panel stays
+   mounted and hidden while closed, and while open publishes its measured
+   height as --nwui-collapsible-content-height (px) for consumer animations
+   (for example height: var(--nwui-collapsible-content-height)). */
 
 .bc-collapsible-demo {
   display: grid;

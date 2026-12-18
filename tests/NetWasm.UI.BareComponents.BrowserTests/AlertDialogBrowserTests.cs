@@ -24,7 +24,7 @@ public sealed class AlertDialogBrowserTests
         await BrowserAssertions.AssertComponentPageAsync(page, "Alert Dialog", "alert-dialog");
 
         var blocks = page.Page.Locator(".bc-alert-dialog-demo-block");
-        Assert.Equal(2, await blocks.CountAsync());
+        Assert.Equal(3, await blocks.CountAsync());
 
         // Controlled deletion confirmation.
         var controlled = blocks.Nth(0);
@@ -128,6 +128,26 @@ public sealed class AlertDialogBrowserTests
         await page.ClickAsync(publishCancel);
         await page.ExpectAttributeAsync(publishContent, "data-state", "closed");
         await BrowserAssertions.ExpectTextContainsAsync(publishStatus, "Publishes confirmed: 1.", "publish status");
+
+        // CloseOnBackdrop opts in: a backdrop click closes and reports once.
+        var backdrop = blocks.Nth(2);
+        var backdropTrigger = backdrop.Locator("[data-slot=alert-dialog-trigger]");
+        var backdropContent = backdrop.Locator("[data-slot=alert-dialog-content]");
+        var backdropStatus = backdrop.Locator(".bc-alert-dialog-demo-note").Last;
+        await page.ExpectAttributeAsync(backdropContent, "data-state", "closed");
+        await page.ClickAsync(backdropTrigger);
+        await page.ExpectAttributeAsync(backdropContent, "data-state", "open");
+        await BrowserAssertions.ExpectTextContainsAsync(backdropStatus, "Backdrop status: opened by the user.", "backdrop status");
+        var optInRect = await page.RectAsync(backdropContent);
+        var optInX = optInRect.Left > 20 ? 8 : optInRect.Right + 8;
+        var optInY = optInRect.Top > 20 ? 8 : optInRect.Bottom + 8;
+        await page.Page.Mouse.ClickAsync((float)optInX, (float)optInY);
+        await page.WaitForFramesAsync(2);
+        await page.ExpectAttributeAsync(backdropContent, "data-state", "closed");
+        await page.ExpectAttributeAsync(backdropTrigger, "aria-expanded", "false");
+        await BrowserAssertions.ExpectTextContainsAsync(backdropStatus, "Backdrop status: closed by the user.", "backdrop status");
+        await BrowserAssertions.ExpectTextContainsAsync(backdropStatus, "Closes reported: 1.", "backdrop report count");
+        await BrowserAssertions.ExpectFocusedAsync(page, backdropTrigger, "the alert dialog trigger after a backdrop close");
 
         page.AssertNoErrors();
     }

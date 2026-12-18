@@ -572,6 +572,68 @@ public class DropdownMenuSubmenuTests
         Assert.Equal([true, false], o.OpenChanges);
     }
 
+    private static void OpenSubAForGrace(TestRenderer r)
+    {
+        r.Click(r.Find(".trigger"));
+        r.Dispatch(r.Find(".sub-a-trigger"), new DomEvent("pointermove", clientX: 100, clientY: 130) { PointerType = "mouse" });
+        r.AdvanceTime(MenuSubState.HoverOpenMs);
+        Assert.Equal("open", r.Find(".sub-a-content").GetAttribute("data-state"));
+        r.AdvanceTime(1);
+        r.SetRect(r.Find(".sub-a-content"), new Rect(300, 100, 150, 150));
+
+        // Track the pointer moving right across the parent content (the grace direction).
+        r.Dispatch(r.Find(".content"), new DomEvent("pointermove", clientX: 50, clientY: 120) { PointerType = "mouse" });
+        r.Dispatch(r.Find(".content"), new DomEvent("pointermove", clientX: 120, clientY: 120) { PointerType = "mouse" });
+        r.Dispatch(r.Find(".sub-a-trigger"), new DomEvent("pointerleave", clientX: 280, clientY: 120) { PointerType = "mouse" });
+    }
+
+    [Fact]
+    public void Pointer_grace_keeps_the_submenu_open_while_moving_towards_it()
+    {
+        var o = new Options();
+        using var r = TestRenderer.Render(NewMenu(o));
+        OpenSubAForGrace(r);
+
+        // A pointer point inside the safe polygon (between the trigger and the panel) does not close it.
+        r.Dispatch(r.Find(".new"), new DomEvent("pointermove", clientX: 330, clientY: 150) { PointerType = "mouse" });
+        Assert.Equal("open", r.Find(".sub-a-content").GetAttribute("data-state"));
+        Assert.Equal([true], o.SubAChanges);
+
+        // Outside the polygon the next parent item closes it as before.
+        r.Dispatch(r.Find(".new"), new DomEvent("pointermove", clientX: 500, clientY: 150) { PointerType = "mouse" });
+        Assert.Equal("closed", r.Find(".sub-a-content").GetAttribute("data-state"));
+        Assert.Equal([true, false], o.SubAChanges);
+    }
+
+    [Fact]
+    public void Pointer_grace_expires_after_the_timer_and_ignores_the_opposite_direction()
+    {
+        var o = new Options();
+        using (var r = TestRenderer.Render(NewMenu(o)))
+        {
+            OpenSubAForGrace(r);
+
+            // Just before the 300ms timeout the safe polygon still holds.
+            r.AdvanceTime(SubmenuCoordinator.GraceMs - 1);
+            r.Dispatch(r.Find(".new"), new DomEvent("pointermove", clientX: 330, clientY: 150) { PointerType = "mouse" });
+            Assert.Equal("open", r.Find(".sub-a-content").GetAttribute("data-state"));
+
+            // After the timeout the same point closes the submenu again.
+            r.AdvanceTime(1);
+            r.Dispatch(r.Find(".new"), new DomEvent("pointermove", clientX: 340, clientY: 150) { PointerType = "mouse" });
+            Assert.Equal("closed", r.Find(".sub-a-content").GetAttribute("data-state"));
+            Assert.Equal([true, false], o.SubAChanges);
+        }
+
+        // Moving left (away from the right-side submenu) does not use the grace area even inside it.
+        var o2 = new Options();
+        using var r2 = TestRenderer.Render(NewMenu(o2));
+        OpenSubAForGrace(r2);
+        r2.Dispatch(r2.Find(".content"), new DomEvent("pointermove", clientX: 100, clientY: 120) { PointerType = "mouse" });
+        r2.Dispatch(r2.Find(".new"), new DomEvent("pointermove", clientX: 330, clientY: 150) { PointerType = "mouse" });
+        Assert.Equal("closed", r2.Find(".sub-a-content").GetAttribute("data-state"));
+    }
+
     [Fact]
     public void Sub_parts_outside_their_roots_throw()
     {

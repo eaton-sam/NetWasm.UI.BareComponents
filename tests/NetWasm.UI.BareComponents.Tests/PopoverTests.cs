@@ -12,8 +12,10 @@ namespace NetWasm.UI.BareComponents.Tests;
 /// primitive: rendering and slots, the trigger's ARIA, trigger/close toggling, light dismiss
 /// (in the fake DOM, the browser's Escape/outside-click close arrives as a
 /// <c>beforetoggle</c> event on the content, as in the primitive's own tests), placement
-/// <c>data-*</c> attributes, controlled/uncontrolled state, caller attributes on every part,
-/// and parts outside the root throwing.
+/// <c>data-*</c> attributes, <see cref="PopoverTitle"/>/<see cref="PopoverDescription"/> ids
+/// wired to the content only while rendered, <see cref="PopoverAnchor"/> anchoring through the
+/// hidden proxy trigger without moving the visible trigger, controlled/uncontrolled state,
+/// caller attributes on every part, and parts outside the root throwing.
 /// </summary>
 public class PopoverTests
 {
@@ -86,8 +88,210 @@ public class PopoverTests
         Assert.Equal("center", content.GetAttribute("data-align"));
         Assert.Equal(content.GetAttribute("id"), trigger.GetAttribute("aria-controls"));
         Assert.Equal(content.GetAttribute("id"), trigger.GetAttribute("popovertarget"));
+        Assert.False(content.HasAttribute("aria-labelledby"));
+        Assert.False(content.HasAttribute("aria-describedby"));
+        Assert.Empty(r.FindAll("[data-slot=popover-anchor-proxy]"));
 
         Assert.Equal("Close", r.Find("button[data-slot=popover-close]").Text);
+    }
+
+    [Fact]
+    public void Title_and_description_are_h2_and_p_with_derived_ids_wired_to_the_content()
+    {
+        using var r = TestRenderer.Render(new Popover
+        {
+            ChildContent = new Slot(() => new Content[]
+            {
+                MakeTrigger(),
+                new PopoverContent
+                {
+                    ChildContent = new Slot(() => new Content[]
+                    {
+                        new PopoverTitle { ChildContent = new Slot(() => Text("Filters")) },
+                        new PopoverDescription { ChildContent = new Slot(() => Text("Narrow the list.")) },
+                    }),
+                },
+            }),
+        });
+
+        var content = r.Find("[data-slot=popover-content]");
+        var title = r.Find("h2[data-slot=popover-title]");
+        var description = r.Find("p[data-slot=popover-description]");
+        Assert.Equal("Filters", title.Text);
+        Assert.Equal("Narrow the list.", description.Text);
+
+        var titleId = title.GetAttribute("id");
+        var descriptionId = description.GetAttribute("id");
+        Assert.False(string.IsNullOrEmpty(titleId));
+        Assert.False(string.IsNullOrEmpty(descriptionId));
+        Assert.EndsWith("-title", titleId);
+        Assert.EndsWith("-description", descriptionId);
+        Assert.Equal(titleId, content.GetAttribute("aria-labelledby"));
+        Assert.Equal(descriptionId, content.GetAttribute("aria-describedby"));
+        Assert.Equal("closed", title.GetAttribute("data-state"));
+        Assert.Equal("closed", description.GetAttribute("data-state"));
+    }
+
+    [Fact]
+    public void Content_aria_references_follow_title_and_description_as_they_leave_and_return()
+    {
+        var popover = new DynamicPopover();
+        using var r = TestRenderer.Render(popover);
+
+        var content = r.Find("[data-slot=popover-content]");
+        var titleId = r.Find("[data-slot=popover-title]").GetAttribute("id");
+        var descriptionId = r.Find("[data-slot=popover-description]").GetAttribute("id");
+        Assert.Equal(titleId, content.GetAttribute("aria-labelledby"));
+        Assert.Equal(descriptionId, content.GetAttribute("aria-describedby"));
+
+        popover.ShowTitle.Value = false;
+        Assert.False(content.HasAttribute("aria-labelledby"));
+        Assert.Empty(r.FindAll("[data-slot=popover-title]"));
+        Assert.Equal(descriptionId, content.GetAttribute("aria-describedby"));
+
+        popover.ShowDescription.Value = false;
+        Assert.False(content.HasAttribute("aria-describedby"));
+        Assert.Empty(r.FindAll("[data-slot=popover-description]"));
+
+        popover.ShowTitle.Value = true;
+        popover.ShowDescription.Value = true;
+        Assert.Equal(titleId, r.Find("[data-slot=popover-title]").GetAttribute("id"));
+        Assert.Equal(descriptionId, r.Find("[data-slot=popover-description]").GetAttribute("id"));
+        Assert.Equal(titleId, content.GetAttribute("aria-labelledby"));
+        Assert.Equal(descriptionId, content.GetAttribute("aria-describedby"));
+    }
+
+    [Fact]
+    public void PopoverAnchor_anchors_the_content_without_moving_the_visible_trigger()
+    {
+        using var r = TestRenderer.Render(new Popover
+        {
+            ChildContent = new Slot(() => new Content[]
+            {
+                new PopoverAnchor
+                {
+                    Attributes = [Attr("data-testid", "the-anchor")],
+                    ChildContent = new Slot(() => Text("Anchor target")),
+                },
+                MakeTrigger(),
+                new PopoverContent
+                {
+                    Side = "bottom",
+                    Align = "start",
+                    ChildContent = new Slot(() => Text("Body")),
+                },
+            }),
+        });
+
+        var anchor = r.Find("[data-testid=the-anchor]");
+        Assert.Equal("div", anchor.Tag);
+        Assert.Equal("popover-anchor", anchor.GetAttribute("data-slot"));
+        Assert.Equal("Anchor target", anchor.Text);
+
+        var proxy = r.Find("button[data-slot=popover-anchor-proxy]");
+        Assert.Equal("true", proxy.GetAttribute("aria-hidden"));
+        Assert.Equal("-1", proxy.GetAttribute("tabindex"));
+        Assert.Contains("position:fixed", proxy.GetAttribute("style"));
+
+        var trigger = r.Find("button[data-slot=popover-trigger]");
+        Assert.False(trigger.HasAttribute("style"));
+
+        var content = r.Find("[data-slot=popover-content]");
+        r.Viewport = new Rect(0, 0, 1024, 768);
+        r.SetRect(anchor, new Rect(300, 200, 120, 40));
+        r.SetRect(proxy, new Rect(300, 200, 120, 40));
+        r.SetRect(trigger, new Rect(20, 20, 60, 20));
+        r.SetRect(content, new Rect(0, 0, 200, 100));
+
+        // The proxy follows the anchor's measured rectangle, not the trigger's.
+        Assert.Contains("left:300px", proxy.GetAttribute("style"));
+        Assert.Contains("top:200px", proxy.GetAttribute("style"));
+        Assert.Contains("width:120px", proxy.GetAttribute("style"));
+        Assert.Contains("height:40px", proxy.GetAttribute("style"));
+
+        r.Click(trigger);
+
+        Assert.Equal("open", content.GetAttribute("data-state"));
+        Assert.Equal("bottom", content.GetAttribute("data-side"));
+        Assert.Equal("start", content.GetAttribute("data-align"));
+        var contentStyle = content.GetAttribute("style");
+        Assert.Contains("--nwui-anchor-width:120px", contentStyle);
+        Assert.Contains("top:240px", contentStyle);
+        Assert.Contains("left:300px", contentStyle);
+    }
+
+    [Fact]
+    public void With_an_anchor_closing_moves_focus_from_the_proxy_back_to_the_visible_trigger()
+    {
+        var changes = new List<bool>();
+        using var r = TestRenderer.Render(new Popover
+        {
+            OnOpenChange = changes.Add,
+            ChildContent = new Slot(() => new Content[]
+            {
+                new PopoverAnchor { ChildContent = new Slot(() => Text("Anchor target")) },
+                MakeTrigger(),
+                MakeContent(),
+            }),
+        });
+        var trigger = r.Find("button[data-slot=popover-trigger]");
+        var content = r.Find("[data-slot=popover-content]");
+        var proxy = r.Find("button[data-slot=popover-anchor-proxy]");
+        r.Click(trigger);
+        r.Focus(proxy);
+
+        r.Dispatch(content, new DomEvent("beforetoggle") { NewState = "closed" });
+
+        Assert.Equal(trigger, r.Focused);
+        Assert.Equal([true, false], changes);
+    }
+
+    [Fact]
+    public void The_callers_attributes_land_on_the_title_description_and_anchor()
+    {
+        var popover = new Popover
+        {
+            Attributes = [Attr("data-testid", "the-root")],
+            ChildContent = new Slot(() => new Content[]
+            {
+                new PopoverAnchor
+                {
+                    Attributes = [Attr("data-testid", "the-anchor")],
+                    ChildContent = new Slot(() => Text("Anchor target")),
+                },
+                MakeTrigger(),
+                new PopoverContent
+                {
+                    Attributes = [Attr("data-testid", "the-content")],
+                    ChildContent = new Slot(() => new Content[]
+                    {
+                        new PopoverTitle
+                        {
+                            Attributes = [Attr("data-testid", "the-title")],
+                            ChildContent = new Slot(() => Text("Filters")),
+                        },
+                        new PopoverDescription
+                        {
+                            Attributes = [Attr("data-testid", "the-description")],
+                            ChildContent = new Slot(() => Text("Narrow the list.")),
+                        },
+                    }),
+                },
+            }),
+        };
+
+        using var r = TestRenderer.Render(popover);
+
+        Assert.Equal("popover", r.Find("[data-testid=the-root]").GetAttribute("data-slot"));
+        Assert.Equal("popover-anchor", r.Find("[data-testid=the-anchor]").GetAttribute("data-slot"));
+        var content = r.Find("[data-testid=the-content]");
+        Assert.Equal("popover-content", content.GetAttribute("data-slot"));
+        var title = r.Find("[data-testid=the-title]");
+        Assert.Equal("popover-title", title.GetAttribute("data-slot"));
+        Assert.Equal(title.GetAttribute("id"), content.GetAttribute("aria-labelledby"));
+        var description = r.Find("[data-testid=the-description]");
+        Assert.Equal("popover-description", description.GetAttribute("data-slot"));
+        Assert.Equal(description.GetAttribute("id"), content.GetAttribute("aria-describedby"));
     }
 
     [Fact]
@@ -281,5 +485,38 @@ public class PopoverTests
         Assert.Throws<InvalidOperationException>(() => TestRenderer.Render(MakeTrigger()));
         Assert.Throws<InvalidOperationException>(() => TestRenderer.Render(MakeContent()));
         Assert.Throws<InvalidOperationException>(() => TestRenderer.Render(new PopoverClose()));
+        Assert.Throws<InvalidOperationException>(() => TestRenderer.Render(new PopoverTitle()));
+        Assert.Throws<InvalidOperationException>(() => TestRenderer.Render(new PopoverDescription()));
+        Assert.Throws<InvalidOperationException>(() => TestRenderer.Render(new PopoverAnchor()));
+    }
+
+    /// <summary>A popover whose title and description presence is driven by signals.</summary>
+    private sealed class DynamicPopover : Component
+    {
+        public readonly Signal<bool> ShowTitle = new(true);
+        public readonly Signal<bool> ShowDescription = new(true);
+
+        protected override Node Build() =>
+            Div(new Popover
+            {
+                ChildContent = new Slot(() => new Content[]
+                {
+                    MakeTrigger(),
+                    new PopoverContent
+                    {
+                        ChildContent = new Slot(() => new Content[]
+                        {
+                            When(() => ShowTitle.Value, () => Div(new PopoverTitle
+                            {
+                                ChildContent = new Slot(() => Text("Filters")),
+                            })),
+                            When(() => ShowDescription.Value, () => Div(new PopoverDescription
+                            {
+                                ChildContent = new Slot(() => Text("Narrow the list.")),
+                            })),
+                        }),
+                    },
+                }),
+            });
     }
 }

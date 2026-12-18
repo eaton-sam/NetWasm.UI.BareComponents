@@ -8,7 +8,7 @@ namespace BareComponents.Site.Code;
 /// <summary>
 /// A tabbed code viewer for a demo page: the demo's exact <c>.nwui</c> source and its family's
 /// example CSS in two tabs on the library's own <see cref="Tabs"/> components (dogfooding them -
-/// roving tabindex, arrow/Home/End keys and <c>aria-selected</c> come from the primitive), with
+/// roving tabindex, arrow/Home/End keys and <c>aria-selected</c> come from <see cref="Tabs"/>), with
 /// the active file's caption and a copy button for the active tab in the header bar, like
 /// <see cref="CodeBlock"/>. Defaults to the <c>.nwui</c> tab. When there is no CSS source it
 /// renders a plain <see cref="CodeBlock"/> instead of a one-tab tablist.
@@ -63,7 +63,12 @@ public sealed class CodeTabs : Component
         return new Tabs
         {
             Value = active,
-            OnValueChange = _ => copied.Value = false,
+            OnValueChange = value =>
+            {
+                // Controlled: the page writes its own signal back from the callback.
+                active.Value = value;
+                copied.Value = false;
+            },
             Attributes =
             [
                 Class("overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100"),

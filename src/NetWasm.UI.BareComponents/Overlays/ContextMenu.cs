@@ -340,12 +340,14 @@ internal sealed class ContextMenuState
 /// long press waits <see cref="ContextMenuState.LongPressMs"/> (500&nbsp;ms) and is cancelled
 /// by pointerup/pointercancel/pointerleave only; Kobalte also cancels on pointer movement;
 /// the right-click handler always prevents the browser menu (there is no consumer handler to
-/// opt out through <c>preventDefault</c>); submenu placement and the missing pointer grace
-/// area are as on <see cref="DropdownMenu"/>; <c>Portal</c>, <c>Arrow</c>, item
-/// label/description/icon parts, <c>modal</c> and indeterminate checkbox items are deferred as
-/// on <see cref="DropdownMenu"/>, and there is no <c>as</c> polymorphism (library-wide v1
-/// decision). A part used outside a <see cref="ContextMenu"/> throws this context's error
-/// (<c>No value provided for context 'NetWasm.UI.BareComponents.ContextMenu'</c>).
+/// opt out through <c>preventDefault</c>); submenu placement is as on
+/// <see cref="DropdownMenu"/> and the submenu pointer grace area is ported (see
+/// <see cref="SubmenuCoordinator.GraceMs"/>), while sub triggers omit <c>aria-controls</c>
+/// because the nested primitive's content id cannot be read or set; <c>Portal</c>,
+/// <c>Arrow</c>, item label/description/icon parts, <c>modal</c> and indeterminate checkbox
+/// items are deferred as on <see cref="DropdownMenu"/>, and there is no <c>as</c> polymorphism
+/// (library-wide v1 decision). A part used outside a <see cref="ContextMenu"/> throws this
+/// context's error (<c>No value provided for context 'NetWasm.UI.BareComponents.ContextMenu'</c>).
 /// </para>
 /// </remarks>
 public sealed class ContextMenu : Component
@@ -569,10 +571,12 @@ public sealed class ContextMenuContent : Component
     {
         var state = Use(ContextMenuState.Context);
         Provide(MenuSubState.CoordinatorContext, state.Coordinator);
+        OnCleanup(state.Coordinator.ClearGrace);
         var own = new Content[]
         {
             Attr("data-anchor-x", () => state.AnchorXText()),
             Attr("data-anchor-y", () => state.AnchorYText()),
+            On("pointermove", e => state.Coordinator.TrackPointerMove(e)),
 
             // The primitive's panel restores focus to its (invisible) anchor when the browser
             // closes it; its own beforetoggle handler runs first (it is registered on the panel
@@ -654,18 +658,19 @@ public sealed class ContextMenuSub : Component
 /// The row of the parent menu that opens a <see cref="ContextMenuSub"/> (Kobalte's
 /// <c>ContextMenu.SubTrigger</c>): the parent menu's primitive item, so it takes part in
 /// the parent's arrow navigation, highlight and <see cref="TextValue"/> typeahead, carrying
-/// <c>aria-haspopup="menu"</c>, reactive <c>aria-expanded</c>/<c>aria-controls</c> (while
-/// open, as in Kobalte) and <c>data-state="open"|"closed"</c>. Click, Enter/Space and
-/// ArrowRight open the submenu on its first enabled item; hovering with the mouse opens it
-/// after <see cref="MenuSubState.HoverOpenMs"/> without moving focus into it; moving focus
-/// or the pointer to another parent item closes it. Must be used inside a
+/// <c>aria-haspopup="menu"</c>, reactive <c>aria-expanded</c> and <c>data-state="open"|"closed"</c>.
+/// Click, Enter/Space and ArrowRight open the submenu on its first enabled item; hovering with
+/// the mouse opens it after <see cref="MenuSubState.HoverOpenMs"/> without moving focus into
+/// it; moving focus or the pointer to another parent item closes it unless the pointer is in
+/// the grace area while travelling diagonally from this trigger to the open submenu panel
+/// (Kobalte's pointer grace area, ported). Must be used inside a
 /// <see cref="ContextMenuSub"/> (using it outside throws).
 /// </summary>
 /// <remarks>
-/// Deviations from Kobalte: the pointer grace area is not ported (crossing another parent
-/// item closes the submenu), as on <see cref="DropdownMenuSubTrigger"/>; the
-/// <c>aria-controls</c> id likewise does not resolve to the primitive-generated content id
-/// in 0.21 (see <see cref="ContextMenuSubContent"/>).
+/// Deviations from Kobalte: the sub trigger omits <c>aria-controls</c> because the nested
+/// primitive overwrites the content panel's generated id and the core cannot read or set it
+/// (the panel's <c>aria-labelledby</c> at the trigger still names it); placement is local as
+/// on <see cref="DropdownMenuSubTrigger"/>.
 /// </remarks>
 public sealed class ContextMenuSubTrigger : Component
 {
@@ -699,9 +704,9 @@ public sealed class ContextMenuSubTrigger : Component
 /// </summary>
 /// <remarks>
 /// Deviations from Kobalte: as on <see cref="DropdownMenuSubContent"/>: placement is
-/// computed locally next to the trigger row (the 0.21 primitive cannot anchor to a row),
+/// computed locally next to the trigger row (the primitive cannot anchor to a row),
 /// the props are separate <c>Side</c>/<c>Align</c> strings, and the primitive-generated
-/// content <c>id</c> means the trigger's <c>aria-controls</c> does not resolve in 0.21.
+/// content <c>id</c> cannot be read or set, so the sub trigger omits <c>aria-controls</c>.
 /// </remarks>
 public sealed class ContextMenuSubContent : Component
 {

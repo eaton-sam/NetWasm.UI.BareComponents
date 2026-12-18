@@ -120,11 +120,13 @@ internal sealed class DropdownMenuState
 /// </para>
 /// <para>
 /// Deviations from Kobalte: submenu placement is computed locally next to the sub trigger
-/// row (the 0.21 primitive anchors its panel to its own trigger element, which a sub
-/// trigger row is not; see <see cref="DropdownMenuSubContent"/>) and the pointer grace
-/// area that keeps a submenu open while the pointer travels diagonally into it is not
-/// ported (crossing another parent item closes the submenu); there are likewise no
-/// <c>Portal</c>, <c>Arrow</c>, <c>Icon</c>, <c>ItemLabel</c>,
+/// row (the primitive anchors its panel to its own trigger element, which a sub trigger
+/// row is not; see <see cref="DropdownMenuSubContent"/>). Kobalte's pointer grace area for
+/// submenus is ported (the pointer may cross parent items while travelling diagonally from a
+/// sub trigger into its open panel for <see cref="SubmenuCoordinator.GraceMs"/>); the
+/// sub trigger still omits <c>aria-controls</c> because the nested primitive generates the
+/// panel id and the core cannot read or set it. There are likewise no <c>Portal</c>,
+/// <c>Arrow</c>, <c>Icon</c>, <c>ItemLabel</c>,
 /// <c>ItemDescription</c> or <c>GroupLabel</c> parts (the content is already in the top layer;
 /// item text, icons and descriptions are plain content inside the item, and a group is named
 /// with a <see cref="DropdownMenuLabel"/> given an <c>id</c> plus <c>aria-labelledby</c> on the
@@ -243,6 +245,15 @@ public sealed class DropdownMenuContent : Component
     {
         var state = Use(DropdownMenuState.Context);
         Provide(MenuSubState.CoordinatorContext, state.Coordinator);
+        OnCleanup(state.Coordinator.ClearGrace);
+        var own = new Content[]
+        {
+            On("pointermove", e => state.Coordinator.TrackPointerMove(e)),
+        };
+        var merged = new Content[own.Length + Attributes.Length + 1];
+        merged[0] = Part.Slot("dropdown-menu-content");
+        Array.Copy(own, 0, merged, 1, own.Length);
+        Array.Copy(Attributes, 0, merged, 1 + own.Length, Attributes.Length);
         return new NetWasm.UI.Primitives.MenuContent
         {
             Side = Side,
@@ -251,7 +262,7 @@ public sealed class DropdownMenuContent : Component
             AlignOffset = AlignOffset,
             CollisionPadding = CollisionPadding,
             AvoidCollisions = AvoidCollisions,
-            Attributes = Part.WithSlot("dropdown-menu-content", Attributes),
+            Attributes = merged,
             ChildContent = ChildContent,
         }.Render();
     }
@@ -309,19 +320,19 @@ public sealed class DropdownMenuSub : Component
 /// The row of the parent menu that opens a <see cref="DropdownMenuSub"/> (Kobalte's
 /// <c>DropdownMenu.SubTrigger</c>): the parent menu's primitive item, so it takes part in
 /// the parent's arrow navigation, highlight and <see cref="TextValue"/> typeahead, carrying
-/// <c>aria-haspopup="menu"</c>, reactive <c>aria-expanded</c>/<c>aria-controls</c> (while
-/// open, as in Kobalte) and <c>data-state="open"|"closed"</c>. Click, Enter/Space and
-/// ArrowRight open the submenu on its first enabled item; hovering with the mouse opens it
-/// after <see cref="MenuSubState.HoverOpenMs"/> without moving focus into it; moving focus
-/// or the pointer to another parent item closes it. Must be used inside a
+/// <c>aria-haspopup="menu"</c>, reactive <c>aria-expanded</c> and <c>data-state="open"|"closed"</c>.
+/// Click, Enter/Space and ArrowRight open the submenu on its first enabled item; hovering with
+/// the mouse opens it after <see cref="MenuSubState.HoverOpenMs"/> without moving focus into
+/// it; moving focus or the pointer to another parent item closes it unless the pointer is in
+/// the grace area while travelling diagonally from this trigger to the open submenu panel
+/// (Kobalte's pointer grace area, ported). Must be used inside a
 /// <see cref="DropdownMenuSub"/> (using it outside throws).
 /// </summary>
 /// <remarks>
-/// Deviation from Kobalte: Kobalte's pointer grace area (keeping the submenu open while
-/// the pointer travels diagonally into it) is not ported; crossing another parent item
-/// closes the submenu, and the <c>aria-controls</c> id is the submenu's own generated id,
-/// which the 0.21 primitive overwrites on the content element with its own (see
-/// <see cref="DropdownMenuSubContent"/>), so it does not resolve to the panel in 0.21.
+/// Deviations from Kobalte: the sub trigger omits <c>aria-controls</c> because the nested
+/// primitive overwrites the content panel's generated id and the core cannot read or set it
+/// (the panel's <c>aria-labelledby</c> at the trigger still names it); placement is local as
+/// described on <see cref="DropdownMenuSubContent"/>.
 /// </remarks>
 public sealed class DropdownMenuSubTrigger : Component
 {
@@ -355,12 +366,12 @@ public sealed class DropdownMenuSubTrigger : Component
 /// </summary>
 /// <remarks>
 /// Deviations from Kobalte: placement is computed locally next to the trigger row rather
-/// than by the primitive's popper (the 0.21 primitive anchors its panel to its own trigger
+/// than by the primitive's popper (the primitive anchors its panel to its own trigger
 /// element, which a sub trigger row is not), flipping to the other side on collision when
 /// <see cref="AvoidCollisions"/> is on; the placement props are separate
 /// <c>Side</c>/<c>Align</c> strings instead of Kobalte's single composite <c>placement</c>;
 /// and the panel's <c>id</c> is generated by the primitive (overwriting the submenu's own
-/// id), so the trigger's <c>aria-controls</c> does not resolve to it in 0.21.
+/// id), so the trigger omits <c>aria-controls</c> because the id cannot be read or set.
 /// </remarks>
 public sealed class DropdownMenuSubContent : Component
 {

@@ -1,36 +1,65 @@
 @using NetWasm.UI.BareComponents
 
 <section class="bc-tabs-demo">
-    <Tabs @bind-Value="tab" OnValueChange="@ApplyTab" class="bc-tabs">
-        <TabList class="bc-tabs-list">
-            <Tab Value="overview" class="bc-tabs-trigger">Overview</Tab>
-            <Tab Value="activity" class="bc-tabs-trigger">Activity</Tab>
-            <Tab Value="settings" Disabled="@true" class="bc-tabs-trigger">Settings (soon)</Tab>
-        </TabList>
-        <TabPanel Value="overview" class="bc-tabs-panel">
-            <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab; the settings tab is disabled, so the arrows skip it.</p>
-        </TabPanel>
-        <TabPanel Value="activity" class="bc-tabs-panel">
-            <p>Only the selected panel is shown; the others stay mounted but hidden.</p>
-        </TabPanel>
-        <TabPanel Value="settings" class="bc-tabs-panel">
-            <p>This panel belongs to the disabled tab, so it never shows.</p>
-        </TabPanel>
-    </Tabs>
-    <p class="bc-tabs-demo-note">Selected: @tabText. Home and End jump to the first and last enabled tab.</p>
+    <div class="bc-tabs-demo-block">
+        <p class="bc-tabs-demo-note">Controlled horizontal tabs with a disabled tab. <code>Orientation="horizontal"</code> (the default) uses ArrowLeft/ArrowRight; Home and End jump to the first and last enabled tab. The <code>TabsIndicator</code> inside the list publishes the selected tab's measured position as <code>--nwui-tabs-indicator-left</code>/<code>-width</code>, which this page's CSS uses to draw the underline.</p>
+        <Tabs @bind-Value="tab" OnValueChange="@ApplyTab" class="bc-tabs">
+            <TabList class="bc-tabs-list" aria-label="Account sections">
+                <TabsIndicator class="bc-tabs-indicator" />
+                <Tab Value="overview" class="bc-tabs-trigger">Overview</Tab>
+                <Tab Value="activity" class="bc-tabs-trigger">Activity</Tab>
+                <Tab Value="settings" Disabled="@true" class="bc-tabs-trigger">Settings (soon)</Tab>
+            </TabList>
+            <TabPanel Value="overview" class="bc-tabs-panel">
+                <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab; the settings tab is disabled, so the arrows skip it.</p>
+            </TabPanel>
+            <TabPanel Value="activity" class="bc-tabs-panel">
+                <p>Only the selected panel is shown; the others stay mounted but hidden.</p>
+            </TabPanel>
+            <TabPanel Value="settings" class="bc-tabs-panel">
+                <p>This panel belongs to the disabled tab, so it never shows.</p>
+            </TabPanel>
+        </Tabs>
+        <p class="bc-tabs-demo-note bc-tabs-demo-status">Selected: @tabText. Home and End jump to the first and last enabled tab.</p>
+    </div>
 
-    <Tabs Vertical="@true" DefaultValue="profile" class="bc-tabs">
-        <TabList class="bc-tabs-list bc-tabs-list-vertical">
-            <Tab Value="profile" class="bc-tabs-trigger">Profile</Tab>
-            <Tab Value="notifications" class="bc-tabs-trigger">Notifications</Tab>
-        </TabList>
-        <TabPanel Value="profile" class="bc-tabs-panel">
-            <p>Vertical tabs take the up and down arrows instead.</p>
-        </TabPanel>
-        <TabPanel Value="notifications" class="bc-tabs-panel">
-            <p>Notification preferences live here.</p>
-        </TabPanel>
-    </Tabs>
+    <div class="bc-tabs-demo-block">
+        <p class="bc-tabs-demo-note"><code>Orientation="vertical"</code> publishes vertical orientation and uses ArrowUp/ArrowDown instead; the indicator publishes <code>--nwui-tabs-indicator-top</code>/<code>-height</code> instead.</p>
+        <Tabs Orientation="vertical" DefaultValue="profile" class="bc-tabs">
+            <TabList class="bc-tabs-list bc-tabs-list-vertical" aria-label="Settings sections">
+                <TabsIndicator class="bc-tabs-indicator" />
+                <Tab Value="profile" class="bc-tabs-trigger">Profile</Tab>
+                <Tab Value="notifications" class="bc-tabs-trigger">Notifications</Tab>
+            </TabList>
+            <TabPanel Value="profile" class="bc-tabs-panel">
+                <p>Vertical tabs take the up and down arrows instead.</p>
+            </TabPanel>
+            <TabPanel Value="notifications" class="bc-tabs-panel">
+                <p>Notification preferences live here.</p>
+            </TabPanel>
+        </Tabs>
+    </div>
+
+    <div class="bc-tabs-demo-block">
+        <p class="bc-tabs-demo-note"><code>ActivationMode="manual"</code> moves focus with the arrow keys (and Home/End) without changing the selection; Enter, Space or a click selects the focused tab.</p>
+        <Tabs ActivationMode="manual" DefaultValue="draft" class="bc-tabs">
+            <TabList class="bc-tabs-list" aria-label="Manual activation sections">
+                <TabsIndicator class="bc-tabs-indicator" />
+                <Tab Value="draft" class="bc-tabs-trigger">Draft</Tab>
+                <Tab Value="review" class="bc-tabs-trigger">Review</Tab>
+                <Tab Value="published" class="bc-tabs-trigger">Published</Tab>
+            </TabList>
+            <TabPanel Value="draft" class="bc-tabs-panel">
+                <p>Focus moves first here; press Enter or Space to select a focused tab.</p>
+            </TabPanel>
+            <TabPanel Value="review" class="bc-tabs-panel">
+                <p>Review is selected after pressing Enter or Space on its tab.</p>
+            </TabPanel>
+            <TabPanel Value="published" class="bc-tabs-panel">
+                <p>Published shows once its tab is selected.</p>
+            </TabPanel>
+        </Tabs>
+    </div>
 </section>
 
 @code {

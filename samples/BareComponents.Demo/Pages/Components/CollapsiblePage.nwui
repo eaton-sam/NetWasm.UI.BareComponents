@@ -4,34 +4,37 @@
     <div class="space-y-2">
         <h1 class="text-2xl font-semibold tracking-tight">Collapsible</h1>
         <p class="max-w-2xl text-sm text-zinc-600">
-            An expandable region on the disclosure primitive. The trigger button's content
-            goes in the named <code>Trigger</code> slot and the panel content is the default
-            content — there are no separate trigger/content parts, so the caller attributes
-            land on the root and the button and panel are styled from it. The panel is
-            <code>hidden</code> while closed and every part publishes
-            <code>data-state="open"|"closed"</code>.
+            An expandable region built from parts: <code>CollapsibleTrigger</code> is the
+            button and <code>CollapsibleContent</code> is the <code>role="region"</code>
+            panel, each carrying its own attributes and <code>data-slot</code>. The panel is
+            <code>hidden</code> while closed (not unmounted), every part publishes
+            <code>data-state="open"|"closed"</code>, and while open the panel publishes its
+            measured height as <code>--nwui-collapsible-content-height</code>.
         </p>
     </div>
 
     <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
         <h2 class="text-sm font-medium text-zinc-500">Uncontrolled</h2>
         <p class="text-sm text-zinc-600">
-            The collapsible keeps its own open state. The button below is styled from the
-            root ([&gt;button] selectors), as is the panel.
+            The collapsible keeps its own open state. Style the trigger and panel through
+            their parts (<code>CollapsibleTrigger</code> and <code>CollapsibleContent</code>).
         </p>
         <Collapsible class="space-y-2 [&>button]:rounded-lg [&>button]:bg-zinc-900 [&>button]:px-3.5 [&>button]:py-1.5 [&>button]:text-sm [&>button]:font-medium [&>button]:text-white [&>button]:hover:bg-zinc-800 [&_[role=region]]:rounded-lg [&_[role=region]]:border [&_[role=region]]:border-zinc-200 [&_[role=region]]:bg-zinc-50 [&_[role=region]]:p-3 [&_[role=region]]:text-sm [&_[role=region]]:text-zinc-600">
-            <template slot="Trigger"><span>Shipping details</span></template>
-            <div>
-                <p>Orders ship within 24 hours. The panel is hidden — not unmounted — while closed, and the trigger announces its state with <code>aria-expanded</code>.</p>
-            </div>
+            <CollapsibleTrigger><span>Shipping details</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>Orders ship within 24 hours. The panel is hidden — not unmounted — while closed, and the trigger announces its state with <code>aria-expanded</code>.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
     </div>
 
     <div class="space-y-3 rounded-xl border border-zinc-200 p-4">
         <h2 class="text-sm font-medium text-zinc-500">Controlled and disabled</h2>
         <p class="text-sm text-zinc-600">
-            The page owns the open signal with <code>bind-Open</code>; the second collapsible
-            is disabled, so its trigger cannot be activated.
+            The page owns the open signal with <code>bind-Open</code> and writes it back in
+            <code>OnOpenChange</code>; the second collapsible is disabled, so its trigger
+            cannot be activated.
         </p>
         <div class="flex flex-wrap items-center gap-2">
             <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="() => controlledOpen.Value = true">Open from the page</button>
@@ -39,16 +42,20 @@
             <span class="text-sm text-zinc-600">Last change: @controlledStatus</span>
         </div>
         <Collapsible @bind-Open="controlledOpen" OnOpenChange="@OnControlledOpenChange" class="space-y-2 [&>button]:rounded-lg [&>button]:bg-zinc-900 [&>button]:px-3.5 [&>button]:py-1.5 [&>button]:text-sm [&>button]:font-medium [&>button]:text-white [&>button]:hover:bg-zinc-800 [&_[role=region]]:rounded-lg [&_[role=region]]:border [&_[role=region]]:border-zinc-200 [&_[role=region]]:bg-zinc-50 [&_[role=region]]:p-3 [&_[role=region]]:text-sm [&_[role=region]]:text-zinc-600">
-            <template slot="Trigger"><span>Controlled details</span></template>
-            <div>
-                <p>Open and close this one from the page buttons above, or with its own trigger — the status line follows user changes only.</p>
-            </div>
+            <CollapsibleTrigger><span>Controlled details</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>Open and close this one from the page buttons above, or with its own trigger — the status line follows user changes only.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
         <Collapsible Disabled="@true" class="space-y-2 opacity-60 [&>button]:rounded-lg [&>button]:border [&>button]:border-zinc-300 [&>button]:px-3.5 [&>button]:py-1.5 [&>button]:text-sm [&>button]:font-medium">
-            <template slot="Trigger"><span>Disabled details</span></template>
-            <div>
-                <p>This panel stays hidden: the trigger is disabled.</p>
-            </div>
+            <CollapsibleTrigger><span>Disabled details</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>This panel stays hidden: the trigger is disabled.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
     </div>
 </section>
@@ -57,6 +64,9 @@
     private readonly Signal<bool> controlledOpen = new(false);
     private readonly Signal<string> controlledStatus = new("none yet");
 
-    private void OnControlledOpenChange(bool open) =>
+    private void OnControlledOpenChange(bool open)
+    {
+        controlledOpen.Value = open;
         controlledStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
 }

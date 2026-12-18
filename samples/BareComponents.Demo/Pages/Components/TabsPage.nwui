@@ -5,13 +5,16 @@
         <h1 class="text-2xl font-semibold tracking-tight">Tabs</h1>
         <p class="max-w-2xl text-sm text-zinc-600">
             A set of layered sections showing one panel at a time, modeled on Kobalte's tabs and
-            built on the <code>NwUi.Primitives</code> tabs: only the selected tab is in the tab
-            order, arrow keys (left/right, or up/down with <code>Vertical</code>), Home and End
-            move the selection and the focus — wrapping and skipping disabled tabs — and inactive
-            panels stay mounted but <code>hidden</code>. The selected tab and panel publish
-            <code>data-state="active"</code>. The value is an ownable triple —
-            <code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code> — and part
-            names follow the primitive (<code>Tab</code> is Kobalte's trigger, <code>TabPanel</code>
+            implemented locally: only the selected tab is in the tab order, arrow keys along
+            <code>Orientation</code> (left/right for <code>horizontal</code>, up/down for
+            <code>vertical</code>), Home and End move the selection and the focus — wrapping and
+            skipping disabled tabs — and inactive panels stay mounted but <code>hidden</code>.
+            <code>ActivationMode="manual"</code> moves focus only and selects on Enter/Space,
+            <code>Disabled</code> works on the root and per tab, and <code>TabsIndicator</code>
+            publishes the selected tab's measured geometry as CSS custom properties. The selected
+            tab and panel publish <code>data-state="active"</code>. The value is an ownable triple
+            — <code>Value</code> / <code>DefaultValue</code> / <code>OnValueChange</code> — and
+            part names follow the library (<code>Tab</code> is Kobalte's trigger, <code>TabPanel</code>
             its content).
         </p>
     </div>
@@ -20,13 +23,14 @@
         <div class="space-y-2">
             <h2 class="text-sm font-medium text-zinc-500">Uncontrolled</h2>
             <Tabs class="space-y-2">
-                <TabList class="flex gap-1">
+                <TabList class="relative flex gap-1">
+                    <TabsIndicator class="pointer-events-none absolute bottom-0 left-[var(--nwui-tabs-indicator-left,0px)] h-0.5 w-[var(--nwui-tabs-indicator-width,0px)] rounded bg-zinc-900 transition-all" />
                     <Tab Value="overview" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Overview</Tab>
                     <Tab Value="activity" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Activity</Tab>
-                    <Tab Value="settings" Disabled="@true" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Settings (soon)</Tab>
+                    <Tab Value="settings" Disabled="@true" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Settings (soon)</Tab>
                 </TabList>
                 <TabPanel Value="overview" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
-                    <p>The first enabled tab is selected when no <code>DefaultValue</code> is given. Arrow across, or click a tab.</p>
+                    <p>The first enabled tab is selected when no <code>DefaultValue</code> is given. Arrow across, or click a tab. The indicator is positioned from <code>--nwui-tabs-indicator-left</code>/<code>-width</code>.</p>
                 </TabPanel>
                 <TabPanel Value="activity" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
                     <p>Panels are labelled by their tabs and hidden while inactive — this one only shows while its tab is selected.</p>
@@ -40,9 +44,9 @@
         <div class="space-y-2">
             <h2 class="text-sm font-medium text-zinc-500">Controlled</h2>
             <p class="text-sm text-zinc-600">
-                The page owns the value signal with <code>bind-Value</code>; writing it from the
-                buttons below selects a tab without firing <code>OnValueChange</code>, while user
-                tab changes do. Last change: @controlledStatus
+                The page owns the value signal with <code>bind-Value</code> and writes it back in
+                <code>OnValueChange</code>; writing it from the buttons below selects a tab without
+                firing <code>OnValueChange</code>, while user tab changes do. Last change: @controlledStatus
             </p>
             <div class="flex flex-wrap gap-2">
                 <button class="rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-zinc-100" @onclick="SelectAccount">Account</button>
@@ -64,16 +68,50 @@
 
         <div class="space-y-2">
             <h2 class="text-sm font-medium text-zinc-500">Vertical</h2>
-            <Tabs Vertical="@true" DefaultValue="general" class="space-y-2">
-                <TabList class="flex flex-col items-start gap-1">
+            <Tabs Orientation="vertical" DefaultValue="general" class="space-y-2">
+                <TabList class="relative flex flex-col items-start gap-1 border-r border-zinc-200 pr-2">
+                    <TabsIndicator class="pointer-events-none absolute left-0 top-[var(--nwui-tabs-indicator-top,0px)] h-[var(--nwui-tabs-indicator-height,0px)] w-0.5 rounded bg-zinc-900 transition-all" />
                     <Tab Value="general" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">General</Tab>
                     <Tab Value="advanced" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Advanced</Tab>
                 </TabList>
                 <TabPanel Value="general" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
-                    <p>Up/down arrows move between these tabs (and Home/End jump to the ends).</p>
+                    <p>Up/down arrows move between these tabs (and Home/End jump to the ends). The indicator uses <code>--nwui-tabs-indicator-top</code>/<code>-height</code>.</p>
                 </TabPanel>
                 <TabPanel Value="advanced" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
                     <p>Advanced options live here.</p>
+                </TabPanel>
+            </Tabs>
+        </div>
+
+        <div class="space-y-2">
+            <h2 class="text-sm font-medium text-zinc-500">Manual activation and root disabled</h2>
+            <p class="text-sm text-zinc-600">
+                <code>ActivationMode="manual"</code> moves focus with the arrows without changing
+                the selection; Enter, Space or a click selects. <code>Disabled="@true"</code> on the
+                root disables every tab at once.
+            </p>
+            <Tabs ActivationMode="manual" DefaultValue="draft" class="space-y-2">
+                <TabList class="flex gap-1" aria-label="Manual activation">
+                    <Tab Value="draft" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Draft</Tab>
+                    <Tab Value="review" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Review</Tab>
+                </TabList>
+                <TabPanel Value="draft" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Focus moves first here; press Enter or Space to select a focused tab.</p>
+                </TabPanel>
+                <TabPanel Value="review" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Review shows after Enter or Space selects its tab.</p>
+                </TabPanel>
+            </Tabs>
+            <Tabs Disabled="@true" DefaultValue="locked" class="space-y-2 opacity-60">
+                <TabList class="flex gap-1" aria-label="Disabled tabs">
+                    <Tab Value="locked" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600 data-[state=active]:bg-zinc-900 data-[state=active]:text-white">Locked</Tab>
+                    <Tab Value="also-locked" class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-zinc-600">Also locked</Tab>
+                </TabList>
+                <TabPanel Value="locked" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>Every tab is disabled by the root, so none can be selected or focused.</p>
+                </TabPanel>
+                <TabPanel Value="also-locked" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">
+                    <p>This panel never shows.</p>
                 </TabPanel>
             </Tabs>
         </div>
@@ -88,6 +126,9 @@
 
     private void SelectBilling() => controlledTab.Value = "billing";
 
-    private void OnControlledTabChange(string value) =>
+    private void OnControlledTabChange(string value)
+    {
+        controlledTab.Value = value;
         controlledStatus.Value = "selected by the user: " + value;
+    }
 }

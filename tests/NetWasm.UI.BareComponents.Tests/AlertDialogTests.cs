@@ -10,17 +10,23 @@ namespace NetWasm.UI.BareComponents.Tests;
 /// <summary>
 /// Covers <see cref="AlertDialog"/> and its parts, which wrap the
 /// <c>NwUi.Primitives.AlertDialog</c> primitive: rendering with the alertdialog role and
-/// title/description wiring, focus starting on Cancel, backdrop clicks not dismissing,
-/// Escape (the native <c>cancel</c> event) cancelling, the action running the caller's
-/// handler and closing, cancel closing, controlled/uncontrolled state, caller attributes on
-/// every part (including the action's <c>@onclick</c>), and parts outside the root throwing.
+/// title/description wiring, focus starting on Cancel, backdrop clicks not dismissing by
+/// default and closing once when <see cref="AlertDialogContent.CloseOnBackdrop"/> is on
+/// (rect-based hit-testing, mirrored from the dialog primitive's backdrop rule), Escape (the
+/// native <c>cancel</c> event) cancelling, the action running the caller's handler and closing,
+/// cancel closing, controlled/uncontrolled state, caller attributes on every part (including
+/// the action's <c>@onclick</c>), and parts outside the root throwing.
 /// </summary>
 public class AlertDialogTests
 {
     private static AlertDialogTrigger MakeTrigger() => new() { ChildContent = new Slot(() => Text("Delete")) };
 
-    private static AlertDialogContent MakeContent(Content[]? actionAttributes = null, Content[]? cancelAttributes = null) => new()
+    private static AlertDialogContent MakeContent(
+        Content[]? actionAttributes = null,
+        Content[]? cancelAttributes = null,
+        bool closeOnBackdrop = false) => new()
     {
+        CloseOnBackdrop = closeOnBackdrop,
         ChildContent = new Slot(() => new Content[]
         {
             new AlertDialogTitle { ChildContent = new Slot(() => Text("Delete the file?")) },
@@ -41,7 +47,8 @@ public class AlertDialogTests
         Signal<bool>? open = null,
         bool defaultOpen = false,
         Content[]? actionAttributes = null,
-        Content[]? cancelAttributes = null) => new()
+        Content[]? cancelAttributes = null,
+        bool closeOnBackdrop = false) => new()
     {
         Open = open,
         DefaultOpen = defaultOpen,
@@ -50,7 +57,7 @@ public class AlertDialogTests
         ChildContent = new Slot(() => new Content[]
         {
             MakeTrigger(),
-            MakeContent(actionAttributes, cancelAttributes),
+            MakeContent(actionAttributes, cancelAttributes, closeOnBackdrop),
         }),
     };
 
@@ -105,6 +112,74 @@ public class AlertDialogTests
         r.Dispatch(dialog, new DomEvent("cancel"));
         Assert.Equal("closed", dialog.GetAttribute("data-state"));
         Assert.Equal([true, false], changes);
+    }
+
+    [Fact]
+    public void A_backdrop_click_does_not_close_by_default()
+    {
+        var changes = new List<bool>();
+        var open = new Signal<bool>(true);
+        using var r = TestRenderer.Render(NewAlertDialog(changes, open));
+        var dialog = r.Find("dialog");
+        r.SetRect(dialog, new Rect(100, 100, 400, 300));
+
+        r.Dispatch(dialog, new DomEvent("pointerdown", clientX: 10, clientY: 10));
+        r.Dispatch(dialog, new DomEvent("click", clientX: 10, clientY: 10));
+
+        Assert.True(open.Value);
+        Assert.Equal("open", dialog.GetAttribute("data-state"));
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public void With_CloseOnBackdrop_a_backdrop_click_closes_and_reports_once()
+    {
+        var changes = new List<bool>();
+        var open = new Signal<bool>(true);
+        using var r = TestRenderer.Render(NewAlertDialog(changes, open, closeOnBackdrop: true));
+        var dialog = r.Find("dialog");
+        var trigger = r.Find("button[data-slot=alert-dialog-trigger]");
+        r.SetRect(dialog, new Rect(100, 100, 400, 300));
+
+        r.Dispatch(dialog, new DomEvent("pointerdown", clientX: 10, clientY: 10));
+        r.Dispatch(dialog, new DomEvent("click", clientX: 10, clientY: 10));
+
+        Assert.False(open.Value);
+        Assert.Equal("closed", dialog.GetAttribute("data-state"));
+        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Equal([false], changes);
+    }
+
+    [Fact]
+    public void With_CloseOnBackdrop_a_click_inside_the_dialog_or_a_drag_from_inside_does_not_close()
+    {
+        var changes = new List<bool>();
+        var open = new Signal<bool>(true);
+        using var r = TestRenderer.Render(NewAlertDialog(changes, open, closeOnBackdrop: true));
+        var dialog = r.Find("dialog");
+        var title = r.Find("[data-slot=alert-dialog-title]");
+        r.SetRect(dialog, new Rect(100, 100, 400, 300));
+
+        // The dialog's own padding: the target is the dialog, but the point is inside its box.
+        r.Dispatch(dialog, new DomEvent("pointerdown", clientX: 120, clientY: 120));
+        r.Dispatch(dialog, new DomEvent("click", clientX: 120, clientY: 120));
+        Assert.True(open.Value);
+
+        // A click on the dialog's content (target is a child, not the dialog element).
+        r.Dispatch(title, new DomEvent("pointerdown", clientX: 10, clientY: 10));
+        r.Dispatch(title, new DomEvent("click", clientX: 10, clientY: 10));
+        Assert.True(open.Value);
+
+        // A drag that starts inside the dialog and ends on the backdrop.
+        r.Dispatch(dialog, new DomEvent("pointerdown", clientX: 300, clientY: 200));
+        r.Dispatch(dialog, new DomEvent("click", clientX: 10, clientY: 10));
+        Assert.True(open.Value);
+        Assert.Empty(changes);
+
+        r.Dispatch(dialog, new DomEvent("pointerdown", clientX: 10, clientY: 10));
+        r.Dispatch(dialog, new DomEvent("click", clientX: 10, clientY: 10));
+        Assert.False(open.Value);
+        Assert.Equal([false], changes);
     }
 
     [Fact]

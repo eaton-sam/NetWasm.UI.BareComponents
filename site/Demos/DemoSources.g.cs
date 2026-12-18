@@ -152,6 +152,26 @@ internal static class DemoSources
         </AlertDialog>
         <p class="bc-alert-dialog-demo-note">Publishes confirmed: @publishes.</p>
     </div>
+
+    <div class="bc-alert-dialog-demo-block">
+        <h3 class="bc-alert-dialog-demo-heading">Backdrop dismissal, opted in</h3>
+        <p class="bc-alert-dialog-demo-note">The default ignores backdrop clicks; <code>CloseOnBackdrop="@true"</code> on <code>AlertDialogContent</code> opts in. A backdrop click then closes through the shared open signal and reports the user change once.</p>
+        <AlertDialog OnOpenChange="@ApplyBackdropOpenChange">
+            <AlertDialogTrigger class="bc-alert-dialog-trigger">Dismiss on backdrop</AlertDialogTrigger>
+            <AlertDialogContent CloseOnBackdrop="@true" class="bc-alert-dialog-content">
+                <div class="bc-alert-dialog-body">
+                    <div class="bc-alert-dialog-heading">
+                        <AlertDialogTitle class="bc-alert-dialog-title">Dismiss on backdrop?</AlertDialogTitle>
+                        <AlertDialogDescription class="bc-alert-dialog-description">This dialog closes when you click outside its box.</AlertDialogDescription>
+                    </div>
+                    <div class="bc-alert-dialog-actions">
+                        <AlertDialogCancel class="bc-alert-dialog-button-secondary">Keep open</AlertDialogCancel>
+                    </div>
+                </div>
+            </AlertDialogContent>
+        </AlertDialog>
+        <p class="bc-alert-dialog-demo-note">Backdrop status: @backdropStatus. Closes reported: @backdropCloses.</p>
+    </div>
 </section>
 
 @code {
@@ -160,11 +180,22 @@ internal static class DemoSources
     private readonly Signal<int> deletions = new(0);
     private readonly Signal<string> confirmStatus = new("none yet");
     private readonly Signal<int> publishes = new(0);
+    private readonly Signal<int> backdropCloses = new(0);
+    private readonly Signal<string> backdropStatus = new("none yet");
 
     private void ApplyConfirmOpen(bool open)
     {
         confirmOpen.Value = open;
         confirmStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void ApplyBackdropOpenChange(bool open)
+    {
+        backdropStatus.Value = open ? "opened by the user" : "closed by the user";
+        if (!open)
+        {
+            backdropCloses.Value++;
+        }
     }
 
     private void Choose(bool delete)
@@ -485,12 +516,14 @@ internal static class DemoSources
 <section class="bc-collapsible-demo">
     <div class="bc-collapsible-demo-block">
         <h3 class="bc-collapsible-demo-heading">Controlled details</h3>
-        <p class="bc-collapsible-demo-note">The trigger's content goes in the named <code>Trigger</code> slot and the panel's content is the default content. There are no separate trigger/content parts, so the button and panel are styled from the root. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed.</p>
+        <p class="bc-collapsible-demo-note">The collapsible is built from parts: <code>CollapsibleTrigger</code> is the button and <code>CollapsibleContent</code> is the <code>role="region"</code> panel. The page owns the open signal and writes it back in <code>OnOpenChange</code>; the panel stays mounted but <code>hidden</code> while closed, and its measured height is published as <code>--nwui-collapsible-content-height</code> while open.</p>
         <Collapsible @bind-Open="detailsOpen" OnOpenChange="@ApplyDetailsOpen" class="bc-collapsible">
-            <template slot="Trigger"><span>Shipping details</span></template>
-            <div>
-                <p>Orders ship within 24 hours. The trigger announces its state with <code>aria-expanded</code>, and every part publishes <code>data-state="open"</code> or <code>"closed"</code>.</p>
-            </div>
+            <CollapsibleTrigger><span>Shipping details</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>Orders ship within 24 hours. The trigger announces its state with <code>aria-expanded</code>, and every part publishes <code>data-state="open"</code> or <code>"closed"</code>.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
         <div class="bc-collapsible-demo-row">
             <button type="button" class="bc-collapsible-demo-button" @onclick="OpenFromPage">Open from the page</button>
@@ -502,16 +535,20 @@ internal static class DemoSources
     <div class="bc-collapsible-demo-block">
         <h3 class="bc-collapsible-demo-heading">Open by default, and disabled</h3>
         <Collapsible DefaultOpen="@true" class="bc-collapsible">
-            <template slot="Trigger"><span>Advanced options</span></template>
-            <div>
-                <p>This one starts open: <code>DefaultOpen</code> seeds its own state when no signal is given.</p>
-            </div>
+            <CollapsibleTrigger><span>Advanced options</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>This one starts open: <code>DefaultOpen</code> seeds its own state when no signal is given.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
         <Collapsible Disabled="@true" class="bc-collapsible">
-            <template slot="Trigger"><span>Disabled details</span></template>
-            <div>
-                <p>This panel stays hidden: the trigger is disabled.</p>
-            </div>
+            <CollapsibleTrigger><span>Disabled details</span></CollapsibleTrigger>
+            <CollapsibleContent>
+                <div>
+                    <p>This panel stays hidden: the trigger is disabled.</p>
+                </div>
+            </CollapsibleContent>
         </Collapsible>
     </div>
 </section>
@@ -1114,7 +1151,7 @@ internal static class DemoSources
         var result = new List<Lang>();
         foreach (var lang in Languages)
         {
-            if (lang.Text.Contains(text, StringComparison.OrdinalIgnoreCase))
+            if (TextMatch.Contains(lang.Text, text))
             {
                 result.Add(lang);
             }
@@ -2111,6 +2148,32 @@ internal static class DemoSources
             <button type="button" class="bc-menubar-demo-button" @onclick="CloseControlled">Close programmatically</button>
         </div>
     </div>
+
+    <div class="bc-menubar-demo-block">
+        <h3 class="bc-menubar-demo-heading">Vertical menubar</h3>
+        <p class="bc-menubar-demo-note">An <code>Orientation="vertical"</code> menubar: ArrowUp/ArrowDown move between triggers (ArrowLeft/ArrowRight keep their horizontal meaning) with wrapping and disabled skipping, switching the open menu while one is open; Enter/Space open the focused menu. Inside an open menu ArrowUp/ArrowDown still navigate items and ArrowLeft/ArrowRight switch menus (a documented limit of the menu primitive).</p>
+        <Menubar Orientation="vertical" class="bc-menubar bc-menubar-vertical">
+            <MenubarMenu Value="vertical-file">
+                <MenubarTrigger class="bc-menubar-trigger">File</MenubarTrigger>
+                <MenubarContent Side="right" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="New" OnSelect="@OnNew" class="bc-menubar-item">New</MenubarItem>
+                    <MenubarItem TextValue="Save" OnSelect="@OnSave" class="bc-menubar-item">Save</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu Value="vertical-edit">
+                <MenubarTrigger class="bc-menubar-trigger">Edit</MenubarTrigger>
+                <MenubarContent Side="right" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="Undo" OnSelect="@OnUndo" class="bc-menubar-item">Undo</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+            <MenubarMenu Value="vertical-view">
+                <MenubarTrigger class="bc-menubar-trigger" Disabled="@true">View</MenubarTrigger>
+                <MenubarContent Side="right" Align="start" SideOffset="@(4.0)" class="bc-menubar-content">
+                    <MenubarItem TextValue="Zoom" class="bc-menubar-item">Zoom</MenubarItem>
+                </MenubarContent>
+            </MenubarMenu>
+        </Menubar>
+    </div>
 </section>
 
 @code {
@@ -2278,7 +2341,7 @@ internal static class DemoSources
         var result = new List<Lang>();
         foreach (var lang in Languages)
         {
-            if (lang.Text.Contains(text, StringComparison.OrdinalIgnoreCase))
+            if (TextMatch.Contains(lang.Text, text))
             {
                 result.Add(lang);
             }
@@ -2533,7 +2596,7 @@ internal static class DemoSources
 <section class="bc-popover-demo">
     <div class="bc-popover-demo-block">
         <h3 class="bc-popover-demo-heading">Filters, controlled</h3>
-        <p class="bc-popover-demo-note">A non-modal panel anchored to its trigger (there is no separate anchor part): a native <code>popover="auto"</code> element that Escape and an outside click dismiss. The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>; placement comes from the content's <code>Side</code>/<code>Align</code> props.</p>
+        <p class="bc-popover-demo-note">A non-modal panel anchored to its trigger, or to a separate <code>PopoverAnchor</code> when one is rendered: a native <code>popover="auto"</code> element that Escape and an outside click dismiss. <code>PopoverTitle</code> and <code>PopoverDescription</code> wire the content's <code>aria-labelledby</code>/<code>aria-describedby</code>. The page owns the open signal with <code>@("@bind-Open")</code> and writes it back in <code>OnOpenChange</code>; placement comes from the content's <code>Side</code>/<code>Align</code> props.</p>
         <div class="bc-popover-demo-row">
             <button type="button" class="bc-popover-demo-button" @onclick="OpenFromPage">Open from the page</button>
             <button type="button" class="bc-popover-demo-button" @onclick="CloseFromPage">Close from the page</button>
@@ -2541,10 +2604,10 @@ internal static class DemoSources
         </div>
         <Popover @bind-Open="popoverOpen" OnOpenChange="@ApplyPopoverOpen">
             <PopoverTrigger class="bc-popover-trigger">Filters</PopoverTrigger>
-            <PopoverContent Side="bottom" Align="start" SideOffset="@(8.0)" aria-label="Filters" class="bc-popover-content">
+            <PopoverContent Side="bottom" Align="start" SideOffset="@(8.0)" class="bc-popover-content">
                 <div class="bc-popover-body">
-                    <p class="bc-popover-title">Filters</p>
-                    <p class="bc-popover-text">Narrow the list below. Close with Done, Escape, a click outside, or the page button above.</p>
+                    <PopoverTitle class="bc-popover-title">Filters</PopoverTitle>
+                    <PopoverDescription class="bc-popover-text">Narrow the list below. Close with Done, Escape, a click outside, or the page button above.</PopoverDescription>
                     <div class="bc-popover-field">
                         <label for="bc-popover-filter" class="bc-popover-label">Contains</label>
                         <input @bind="filter" id="bc-popover-filter" type="text" placeholder="Type to filter" class="bc-popover-input" />
@@ -2561,10 +2624,27 @@ internal static class DemoSources
         <p class="bc-popover-demo-note">The popover keeps its own open state. Focus moves into the panel on open and back to the trigger on close; <code>data-side</code> on the content tells where it actually ended up after collision handling.</p>
         <Popover>
             <PopoverTrigger class="bc-popover-trigger">Share</PopoverTrigger>
-            <PopoverContent Side="top" Align="center" SideOffset="@(8.0)" aria-label="Share" class="bc-popover-content">
+            <PopoverContent Side="top" Align="center" SideOffset="@(8.0)" class="bc-popover-content">
                 <div class="bc-popover-body">
-                    <p class="bc-popover-title">Share this page</p>
-                    <p class="bc-popover-text">Placed above its trigger this time. Anyone with the link can view it.</p>
+                    <PopoverTitle class="bc-popover-title">Share this page</PopoverTitle>
+                    <PopoverDescription class="bc-popover-text">Placed above its trigger this time. Anyone with the link can view it.</PopoverDescription>
+                    <PopoverClose class="bc-popover-button-secondary">Done</PopoverClose>
+                </div>
+            </PopoverContent>
+        </Popover>
+    </div>
+
+    <div class="bc-popover-demo-block">
+        <h3 class="bc-popover-demo-heading">Anchored to a separate element, uncontrolled</h3>
+        <p class="bc-popover-demo-note"><code>PopoverAnchor</code> wraps the trigger with extra padding: the panel is placed against the anchor's box instead of the button's, while the visible trigger stays where it is. The hidden proxy trigger carries the primitive's placement anchor over the measured rectangle.</p>
+        <Popover>
+            <PopoverAnchor class="bc-popover-anchor">
+                <PopoverTrigger class="bc-popover-trigger">Anchor popover</PopoverTrigger>
+            </PopoverAnchor>
+            <PopoverContent Side="bottom" Align="start" SideOffset="@(8.0)" class="bc-popover-content">
+                <div class="bc-popover-body">
+                    <PopoverTitle class="bc-popover-title">Anchored</PopoverTitle>
+                    <PopoverDescription class="bc-popover-text">Placed against the anchor box, not the trigger button.</PopoverDescription>
                     <PopoverClose class="bc-popover-button-secondary">Done</PopoverClose>
                 </div>
             </PopoverContent>
@@ -3252,36 +3332,65 @@ internal static class DemoSources
 @using NetWasm.UI.BareComponents
 
 <section class="bc-tabs-demo">
-    <Tabs @bind-Value="tab" OnValueChange="@ApplyTab" class="bc-tabs">
-        <TabList class="bc-tabs-list">
-            <Tab Value="overview" class="bc-tabs-trigger">Overview</Tab>
-            <Tab Value="activity" class="bc-tabs-trigger">Activity</Tab>
-            <Tab Value="settings" Disabled="@true" class="bc-tabs-trigger">Settings (soon)</Tab>
-        </TabList>
-        <TabPanel Value="overview" class="bc-tabs-panel">
-            <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab; the settings tab is disabled, so the arrows skip it.</p>
-        </TabPanel>
-        <TabPanel Value="activity" class="bc-tabs-panel">
-            <p>Only the selected panel is shown; the others stay mounted but hidden.</p>
-        </TabPanel>
-        <TabPanel Value="settings" class="bc-tabs-panel">
-            <p>This panel belongs to the disabled tab, so it never shows.</p>
-        </TabPanel>
-    </Tabs>
-    <p class="bc-tabs-demo-note">Selected: @tabText. Home and End jump to the first and last enabled tab.</p>
+    <div class="bc-tabs-demo-block">
+        <p class="bc-tabs-demo-note">Controlled horizontal tabs with a disabled tab. <code>Orientation="horizontal"</code> (the default) uses ArrowLeft/ArrowRight; Home and End jump to the first and last enabled tab. The <code>TabsIndicator</code> inside the list publishes the selected tab's measured position as <code>--nwui-tabs-indicator-left</code>/<code>-width</code>, which this page's CSS uses to draw the underline.</p>
+        <Tabs @bind-Value="tab" OnValueChange="@ApplyTab" class="bc-tabs">
+            <TabList class="bc-tabs-list" aria-label="Account sections">
+                <TabsIndicator class="bc-tabs-indicator" />
+                <Tab Value="overview" class="bc-tabs-trigger">Overview</Tab>
+                <Tab Value="activity" class="bc-tabs-trigger">Activity</Tab>
+                <Tab Value="settings" Disabled="@true" class="bc-tabs-trigger">Settings (soon)</Tab>
+            </TabList>
+            <TabPanel Value="overview" class="bc-tabs-panel">
+                <p>The first enabled tab is selected when no default is given. Arrow across, or click a tab; the settings tab is disabled, so the arrows skip it.</p>
+            </TabPanel>
+            <TabPanel Value="activity" class="bc-tabs-panel">
+                <p>Only the selected panel is shown; the others stay mounted but hidden.</p>
+            </TabPanel>
+            <TabPanel Value="settings" class="bc-tabs-panel">
+                <p>This panel belongs to the disabled tab, so it never shows.</p>
+            </TabPanel>
+        </Tabs>
+        <p class="bc-tabs-demo-note bc-tabs-demo-status">Selected: @tabText. Home and End jump to the first and last enabled tab.</p>
+    </div>
 
-    <Tabs Vertical="@true" DefaultValue="profile" class="bc-tabs">
-        <TabList class="bc-tabs-list bc-tabs-list-vertical">
-            <Tab Value="profile" class="bc-tabs-trigger">Profile</Tab>
-            <Tab Value="notifications" class="bc-tabs-trigger">Notifications</Tab>
-        </TabList>
-        <TabPanel Value="profile" class="bc-tabs-panel">
-            <p>Vertical tabs take the up and down arrows instead.</p>
-        </TabPanel>
-        <TabPanel Value="notifications" class="bc-tabs-panel">
-            <p>Notification preferences live here.</p>
-        </TabPanel>
-    </Tabs>
+    <div class="bc-tabs-demo-block">
+        <p class="bc-tabs-demo-note"><code>Orientation="vertical"</code> publishes vertical orientation and uses ArrowUp/ArrowDown instead; the indicator publishes <code>--nwui-tabs-indicator-top</code>/<code>-height</code> instead.</p>
+        <Tabs Orientation="vertical" DefaultValue="profile" class="bc-tabs">
+            <TabList class="bc-tabs-list bc-tabs-list-vertical" aria-label="Settings sections">
+                <TabsIndicator class="bc-tabs-indicator" />
+                <Tab Value="profile" class="bc-tabs-trigger">Profile</Tab>
+                <Tab Value="notifications" class="bc-tabs-trigger">Notifications</Tab>
+            </TabList>
+            <TabPanel Value="profile" class="bc-tabs-panel">
+                <p>Vertical tabs take the up and down arrows instead.</p>
+            </TabPanel>
+            <TabPanel Value="notifications" class="bc-tabs-panel">
+                <p>Notification preferences live here.</p>
+            </TabPanel>
+        </Tabs>
+    </div>
+
+    <div class="bc-tabs-demo-block">
+        <p class="bc-tabs-demo-note"><code>ActivationMode="manual"</code> moves focus with the arrow keys (and Home/End) without changing the selection; Enter, Space or a click selects the focused tab.</p>
+        <Tabs ActivationMode="manual" DefaultValue="draft" class="bc-tabs">
+            <TabList class="bc-tabs-list" aria-label="Manual activation sections">
+                <TabsIndicator class="bc-tabs-indicator" />
+                <Tab Value="draft" class="bc-tabs-trigger">Draft</Tab>
+                <Tab Value="review" class="bc-tabs-trigger">Review</Tab>
+                <Tab Value="published" class="bc-tabs-trigger">Published</Tab>
+            </TabList>
+            <TabPanel Value="draft" class="bc-tabs-panel">
+                <p>Focus moves first here; press Enter or Space to select a focused tab.</p>
+            </TabPanel>
+            <TabPanel Value="review" class="bc-tabs-panel">
+                <p>Review is selected after pressing Enter or Space on its tab.</p>
+            </TabPanel>
+            <TabPanel Value="published" class="bc-tabs-panel">
+                <p>Published shows once its tab is selected.</p>
+            </TabPanel>
+        </Tabs>
+    </div>
 </section>
 
 @code {

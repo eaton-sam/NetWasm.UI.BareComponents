@@ -1049,13 +1049,15 @@ internal static class ExampleSources
 }
 """,
         "collapsible" => """
-/* Example styles for the Collapsible family. There are no trigger/content
-   parts: the primitive renders the button and the role="region" panel itself,
-   so both are styled from the root (data-slot="collapsible", via the
-   bc-collapsible class here). Root, trigger and panel publish
-   data-state="open"|"closed"; the trigger also carries aria-expanded and,
-   while disabled, data-disabled plus the disabled attribute. The panel is
-   hidden (not unmounted) while closed. */
+/* Example styles for the Collapsible family. CollapsibleTrigger renders the
+   button and CollapsibleContent renders the role="region" panel, both direct
+   children of the root (data-slot="collapsible", via the bc-collapsible class
+   here). Root, trigger and panel publish data-state="open"|"closed" (and the
+   data-expanded/data-closed pair); the trigger also carries aria-expanded and,
+   while disabled, data-disabled plus the disabled attribute. The panel stays
+   mounted and hidden while closed, and while open publishes its measured
+   height as --nwui-collapsible-content-height (px) for consumer animations
+   (for example height: var(--nwui-collapsible-content-height)). */
 
 .bc-collapsible-demo {
   display: grid;
@@ -4527,6 +4529,11 @@ internal static class ExampleSources
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
 }
 
+.bc-menubar-vertical {
+  flex-direction: column;
+  align-items: stretch;
+}
+
 .bc-menubar-trigger {
   padding: 0.375rem 0.75rem;
   border: 0;
@@ -5613,6 +5620,12 @@ internal static class ExampleSources
 
 .bc-popover-trigger[data-state="open"] {
   border-color: #0284c7;
+}
+
+.bc-popover-anchor {
+  padding: 0.5rem;
+  border: 1px dashed #a1a1aa;
+  border-radius: 0.75rem;
 }
 
 .bc-popover-content {
@@ -7106,14 +7119,19 @@ internal static class ExampleSources
         "tabs" => """
 /* Example styles for the Tabs family. Tabs publish data-state="active" while
    selected (and data-disabled while disabled); panels publish the same
-   data-state and stay hidden while inactive. The root publishes
-   data-orientation; only the selected tab is in the tab order. */
+   data-state and stay hidden while inactive. The root, list, tabs, indicator
+   and panels publish data-orientation; only the selected tab is in the tab
+   order. TabsIndicator is a decorative span whose measured selected-tab
+   geometry arrives as --nwui-tabs-indicator-left/-width (horizontal) or
+   -top/-height (vertical); the rules below use those variables to position the
+   underline. */
 
 .bc-tabs {
   max-width: 28rem;
 }
 
 .bc-tabs-list {
+  position: relative;
   display: flex;
   gap: 0.25rem;
   border-bottom: 1px solid #e4e4e7;
@@ -7125,6 +7143,30 @@ internal static class ExampleSources
   border-bottom: 0;
   border-right: 1px solid #e4e4e7;
   padding-right: 0.5rem;
+}
+
+.bc-tabs-indicator {
+  position: absolute;
+  display: block;
+  background: #0284c7;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.bc-tabs-list:not(.bc-tabs-list-vertical) .bc-tabs-indicator {
+  left: var(--nwui-tabs-indicator-left, 0px);
+  bottom: -1px;
+  width: var(--nwui-tabs-indicator-width, 0px);
+  height: 2px;
+  transition: left 0.15s ease, width 0.15s ease;
+}
+
+.bc-tabs-list-vertical .bc-tabs-indicator {
+  top: var(--nwui-tabs-indicator-top, 0px);
+  left: 0;
+  width: 2px;
+  height: var(--nwui-tabs-indicator-height, 0px);
+  transition: top 0.15s ease, height 0.15s ease;
 }
 
 .bc-tabs-trigger {
@@ -7191,8 +7233,13 @@ internal static class ExampleSources
   gap: 1.25rem;
 }
 
+.bc-tabs-demo-block {
+  display: grid;
+  gap: 0.5rem;
+}
+
 .bc-tabs-demo-note {
-  margin: 0.5rem 0 0;
+  margin: 0;
   color: #52525b;
   font-size: 0.875rem;
 }

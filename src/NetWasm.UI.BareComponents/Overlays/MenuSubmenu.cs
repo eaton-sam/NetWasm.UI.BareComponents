@@ -28,14 +28,135 @@ internal sealed class MenuSubItemEntry
 }
 
 /// <summary>
+/// The safe polygon Kobalte (ported from Radix) builds from the sub trigger's pointer-leave
+/// point and the open sub content's rect, so a pointer moving diagonally from the trigger to
+/// the submenu does not close it when it crosses another parent item. Internal.
+/// </summary>
+internal sealed class PointerGraceArea
+{
+    private readonly double[] xs;
+    private readonly double[] ys;
+
+    private PointerGraceArea(string side, double[] xs, double[] ys)
+    {
+        Side = side;
+        this.xs = xs;
+        this.ys = ys;
+    }
+
+    /// <summary>The base placement side the submenu opened on: <c>left</c>, <c>right</c>, <c>top</c> or <c>bottom</c>.</summary>
+    public string Side { get; }
+
+    /// <summary>
+    /// Builds the polygon Kobalte's <c>getPointerGraceArea</c> builds: the pointer's position
+    /// (extended 5px towards the trigger side) and the content rect's corners in the rotation
+    /// for <paramref name="side"/>.
+    /// </summary>
+    /// <param name="side">The placement side the submenu opened on.</param>
+    /// <param name="pointerX">The pointer's <c>clientX</c> when it left the trigger.</param>
+    /// <param name="pointerY">The pointer's <c>clientY</c> when it left the trigger.</param>
+    /// <param name="content">The open sub content's rect.</param>
+    /// <returns>The grace polygon.</returns>
+    public static PointerGraceArea Create(string side, double pointerX, double pointerY, Rect content)
+    {
+        var xs = new double[5];
+        var ys = new double[5];
+        var left = content.Left;
+        var top = content.Top;
+        var right = content.Right;
+        var bottom = content.Bottom;
+        if (side == "top")
+        {
+            xs[0] = pointerX; ys[0] = pointerY + 5;
+            xs[1] = left; ys[1] = bottom;
+            xs[2] = left; ys[2] = top;
+            xs[3] = right; ys[3] = top;
+            xs[4] = right; ys[4] = bottom;
+        }
+        else if (side == "bottom")
+        {
+            xs[0] = pointerX; ys[0] = pointerY - 5;
+            xs[1] = right; ys[1] = top;
+            xs[2] = right; ys[2] = bottom;
+            xs[3] = left; ys[3] = bottom;
+            xs[4] = left; ys[4] = top;
+        }
+        else if (side == "left")
+        {
+            xs[0] = pointerX + 5; ys[0] = pointerY;
+            xs[1] = right; ys[1] = bottom;
+            xs[2] = left; ys[2] = bottom;
+            xs[3] = left; ys[3] = top;
+            xs[4] = right; ys[4] = top;
+        }
+        else
+        {
+            xs[0] = pointerX - 5; ys[0] = pointerY;
+            xs[1] = left; ys[1] = top;
+            xs[2] = right; ys[2] = top;
+            xs[3] = right; ys[3] = bottom;
+            xs[4] = left; ys[4] = bottom;
+        }
+
+        return new PointerGraceArea(side, xs, ys);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="x"/>,<paramref name="y"/> is inside this polygon or on its edge
+    /// (the even-odd ray test Kobalte's <c>isPointInPolygon</c> uses, with a point on an edge
+    /// counting as inside).
+    /// </summary>
+    /// <param name="x">The point's x coordinate.</param>
+    /// <param name="y">The point's y coordinate.</param>
+    /// <returns>True when the point is in the grace area.</returns>
+    public bool Contains(double x, double y)
+    {
+        var inside = false;
+        for (int i = 0, j = xs.Length - 1; i < xs.Length; j = i++)
+        {
+            var xi = xs[i];
+            var yi = ys[i];
+            var xj = xs[j];
+            var yj = ys[j];
+            var where = (xj - xi) * (y - yi) - (yj - yi) * (x - xi);
+            if (where == 0
+                && x >= Math.Min(xi, xj) && x <= Math.Max(xi, xj)
+                && y >= Math.Min(yi, yj) && y <= Math.Max(yi, yj))
+            {
+                return true;
+            }
+
+            if ((yi > y) != (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
+            {
+                inside = !inside;
+            }
+        }
+
+        return inside;
+    }
+}
+
+/// <summary>
 /// The submenus directly inside one menu content: the siblings that must not be open
 /// together. Opening one closes the others; entering a plain item closes all of them;
-/// entering a sub trigger closes all but its own. Internal: shared by the dropdown
+/// entering a sub trigger closes all but its own. It also carries Kobalte's pointer grace
+/// state for the content: the last horizontal pointer direction and the safe polygon set
+/// when the pointer leaves an open sub trigger (cleared after
+/// <see cref="GraceMs"/>), which keeps a plain parent item from closing the submenu while
+/// the pointer travels diagonally into the submenu panel. Internal: shared by the dropdown
 /// menu, context menu and menubar submenu parts.
 /// </summary>
 internal sealed class SubmenuCoordinator
 {
+    /// <summary>How long a pointer grace area stays valid after the pointer leaves an open sub trigger, in milliseconds (Kobalte's 300&nbsp;ms).</summary>
+    public const int GraceMs = 300;
+
     private readonly List<MenuSubState> subs = new();
+    private string pointerDirection = "right";
+    private double lastPointerX;
+    private PointerGraceArea? grace;
+    private IDisposable? graceTimer;
+    private bool suppressNextFocusClose;
 
     /// <summary>Records a built submenu (paired with <see cref="Unregister"/> on cleanup).</summary>
     /// <param name="state">The submenu to record.</param>
@@ -45,10 +166,80 @@ internal sealed class SubmenuCoordinator
     /// <param name="state">The submenu to remove.</param>
     public void Unregister(MenuSubState state) => subs.Remove(state);
 
+    /// <summary>
+    /// Tracks the horizontal pointer direction for the grace test (Kobalte's content
+    /// <c>pointermove</c> tracking): a mouse move that changes <c>clientX</c> sets the
+    /// direction to <c>"right"</c> or <c>"left"</c>. Touch and pen moves are ignored.
+    /// </summary>
+    /// <param name="e">The pointer event.</param>
+    public void TrackPointerMove(DomEvent e)
+    {
+        if (e.PointerType != "mouse")
+        {
+            return;
+        }
+
+        if (e.ClientX != lastPointerX)
+        {
+            pointerDirection = e.ClientX > lastPointerX ? "right" : "left";
+            lastPointerX = e.ClientX;
+        }
+    }
+
+    /// <summary>Whether <paramref name="e"/> is moving towards the open submenu inside the grace area (Kobalte's <c>isPointerMovingToSubmenu</c>).</summary>
+    /// <param name="e">The pointer event carrying the current pointer point.</param>
+    /// <returns>True while the direction matches the grace side and the point is inside the polygon.</returns>
+    public bool IsPointerMovingToSubmenu(DomEvent e) =>
+        grace is not null && pointerDirection == grace.Side && grace.Contains(e.ClientX, e.ClientY);
+
+    /// <summary>Marks the next <c>focusin</c> from the primitive's pointer-driven item focus as one that must not close submenus (Kobalte's <c>onItemEnter</c> preventDefault); cleared on the next tick.</summary>
+    public void SuppressNextFocusClose()
+    {
+        suppressNextFocusClose = true;
+        _ = After(0, () => suppressNextFocusClose = false);
+    }
+
+    /// <summary>Consumes the suppression flag: true when the pending <c>focusin</c> came from a pointer move inside the grace area.</summary>
+    /// <returns>True to skip closing submenus for this focusin.</returns>
+    public bool ConsumeFocusCloseSuppression()
+    {
+        if (!suppressNextFocusClose)
+        {
+            return false;
+        }
+
+        suppressNextFocusClose = false;
+        return true;
+    }
+
+    /// <summary>Sets the grace area and starts the <see cref="GraceMs"/> timer that clears it (replacing any earlier area and timer).</summary>
+    /// <param name="area">The safe polygon.</param>
+    public void SetGrace(PointerGraceArea area)
+    {
+        ClearGrace();
+        grace = area;
+        graceTimer = After(GraceMs, () =>
+        {
+            grace = null;
+            graceTimer = null;
+        });
+    }
+
+    /// <summary>Clears the grace area and its timer (on leave without an open submenu, on the next item/trigger entry, and on cleanup).</summary>
+    public void ClearGrace()
+    {
+        graceTimer?.Dispose();
+        graceTimer = null;
+        grace = null;
+        suppressNextFocusClose = false;
+    }
+
     /// <summary>Closes every registered submenu except <paramref name="except"/> (every one when it is null).</summary>
     /// <param name="except">The submenu to leave open, or null to close every submenu.</param>
     public void Entered(MenuSubState? except)
     {
+        ClearGrace();
+
         // Copy: closing a submenu reports through callbacks that may unregister subs.
         var copy = subs.ToArray();
         for (var i = 0; i < copy.Length; i++)
@@ -154,7 +345,7 @@ internal sealed class MenuSubState
     /// <summary>The id the sub trigger's row carries (and the nested content's <c>aria-labelledby</c> points at).</summary>
     public string TriggerId { get; }
 
-    /// <summary>The id offered to the sub content panel. The 0.21 primitive regenerates the content element's id internally, so the panel does not adopt this one and no <c>aria-controls</c> is published on the sub trigger (see the sub content parts' remarks).</summary>
+    /// <summary>The id offered to the sub content panel. The primitive regenerates the content element's id internally (its <c>Id</c> is applied after the caller attributes and the core offers no attribute read), so the panel does not adopt this one and the sub trigger omits <c>aria-controls</c> (the panel's <c>aria-labelledby</c> at the trigger row still names it).</summary>
     public string ContentId { get; }
 
     /// <summary>The sub trigger row's element, recorded by the trigger while it builds; null before it does (or after it leaves).</summary>
@@ -162,6 +353,9 @@ internal sealed class MenuSubState
 
     /// <summary>The nested content panel's element, recorded by the content while it builds; null when absent.</summary>
     public Element? ContentElement { get; set; }
+
+    /// <summary>The submenu panel's current placement side (<c>left</c>, <c>right</c>, <c>top</c> or <c>bottom</c>), used to build the pointer grace area on trigger leave.</summary>
+    public string CurrentSide { get; set; } = "right";
 
     /// <summary>Whether the parent menu (or outer submenu) is currently open.</summary>
     public bool IsParentOpen() => isParentOpen();
@@ -325,14 +519,43 @@ internal sealed class MenuSubState
         });
     }
 
-    /// <summary>A pointer leave on the sub trigger (mouse only): cancels a pending hover opening. An open submenu stays open (the pointer may be travelling into its content).</summary>
-    /// <param name="e">The pointer event.</param>
+    /// <summary>
+    /// A pointer leave on the sub trigger (mouse only): cancels a pending hover opening and,
+    /// when the submenu is open and its panel rect can be read, sets the parent content's
+    /// pointer grace area (Kobalte's <c>getPointerGraceArea</c> on the pointer-leave point and
+    /// the open panel's rect) so crossing another parent item towards the submenu does not
+    /// close it for <see cref="SubmenuCoordinator.GraceMs"/>; leaving while closed clears any
+    /// grace area instead. An open submenu stays open (the pointer may be travelling into its
+    /// content); the timed clear cancels the area when the pointer stops or leaves it.
+    /// </summary>
+    /// <param name="e">The pointer event (its <c>clientX</c>/<c>clientY</c> are the leave point).</param>
     public void PointerLeave(DomEvent e)
     {
-        if (e.PointerType == "mouse")
+        if (e.PointerType != "mouse")
         {
-            CancelHover();
+            return;
         }
+
+        CancelHover();
+        var panel = ContentElement;
+        if (!OpenSignal.Peek() || panel is null)
+        {
+            ParentCoordinator.ClearGrace();
+            return;
+        }
+
+        Rect rect;
+        try
+        {
+            rect = panel.GetRect();
+        }
+        catch (NotSupportedException)
+        {
+            ParentCoordinator.ClearGrace();
+            return;
+        }
+
+        ParentCoordinator.SetGrace(PointerGraceArea.Create(CurrentSide, e.ClientX, e.ClientY, rect));
     }
 
     /// <summary>
@@ -461,11 +684,11 @@ internal static class MenuSubmenu
     /// Builds a sub trigger row: the parent menu's primitive item (so it takes part in the
     /// parent's roving focus, highlight and typeahead) carrying the submenu's ARIA
     /// (<c>aria-haspopup="menu"</c>, reactive <c>aria-expanded</c> and <c>data-state</c>; no
-    /// <c>aria-controls</c>, because the primitive regenerates the content panel's id in 0.21 so
-    /// any value published here would not resolve: the panel's <c>aria-labelledby</c> at this
-    /// row still names it) and the open/hover/keyboard paths. Selecting the row sets
-    /// <c>KeepOpen</c> on the primitive's select args (the parent must not close) and opens
-    /// the submenu on its first item.
+    /// <c>aria-controls</c>, because the primitive overwrites the content panel's id and the
+    /// core has no attribute read to discover it, so any published reference would not resolve:
+    /// the panel's <c>aria-labelledby</c> at this row still names it) and the open/hover/keyboard
+    /// paths. Selecting the row sets <c>KeepOpen</c> on the primitive's select args (the parent
+    /// must not close) and opens the submenu on its first item.
     /// </summary>
     /// <param name="state">The enclosing submenu's state.</param>
     /// <param name="disabled">Whether the trigger is disabled.</param>
@@ -544,16 +767,20 @@ internal static class MenuSubmenu
 
     /// <summary>
     /// Builds a sub content: the nested menu primitive root around its content panel,
-    /// providing the item registry and the child coordinator to the items inside. The
-    /// panel's keydown stops propagation at the panel (keys inside a submenu are the
-    /// nested menu's, and the parent panel is its DOM ancestor): ArrowLeft and Escape
-    /// close the submenu and return focus to the trigger, Tab is left to the primitive
-    /// (which closes the submenu; the focus return is marked), and any other key goes to
-    /// <paramref name="contentKeyDown"/> when given (the menubar's next/previous menu
-    ///switch from inside an open submenu). Placement is local: the primitive anchors its
-    /// panel to its own trigger, which a sub trigger row is not, so the panel is placed
-    /// next to the row from the trigger's and panel's rects (flipping on collision) and
-    /// published through the joined style and <c>data-side</c>.
+    /// providing the item registry and the child coordinator to the items inside. Its own
+    /// <c>pointermove</c> tracks the pointer direction for nested submenu grace and stops
+    /// propagation so the parent content's direction/grace tracking does not see moves inside
+    /// the submenu. The panel's keydown stops propagation at the panel (keys inside a submenu
+    /// are the nested menu's, and the parent panel is its DOM ancestor): ArrowLeft and Escape
+    /// close the submenu and return focus to the trigger, Tab is left to the primitive (which
+    /// closes the submenu; the focus return is marked), and any other key goes to
+    /// <paramref name="contentKeyDown"/> when given (the menubar's next/previous menu switch
+    /// from inside an open submenu). Placement is local: the primitive anchors its panel to
+    /// its own trigger, which a sub trigger row is not, so the panel is placed next to the row
+    /// from the trigger's and panel's rects (flipping on collision) and published through the
+    /// joined style and <c>data-side</c>; the resulting side is recorded on the state for the
+    /// pointer grace area. The primitive-generated panel id still overwrites the submenu's
+    /// offered <see cref="MenuSubState.ContentId"/>, so the trigger omits <c>aria-controls</c>.
     /// </summary>
     /// <param name="state">The enclosing submenu's state.</param>
     /// <param name="slotName">The part's <c>data-slot</c> name.</param>
@@ -586,6 +813,7 @@ internal static class MenuSubmenu
         var styleSignal = new Signal<string>("");
         var initialSide = side == "left" || side == "top" || side == "bottom" ? side : "right";
         var sideSignal = new Signal<string>(initialSide);
+        state.CurrentSide = initialSide;
         Element? panelElement = null;
 
         void Position()
@@ -702,6 +930,7 @@ internal static class MenuSubmenu
 
             styleSignal.Value = "top:" + Px(y) + ";left:" + Px(x);
             sideSignal.Value = actualSide;
+            state.CurrentSide = actualSide;
         }
 
         var own = new Content[]
@@ -711,6 +940,7 @@ internal static class MenuSubmenu
             Attr("data-side", () => sideSignal.Value),
             Attr("data-align", align == "center" || align == "end" ? align : "start"),
             Id(state.ContentId),
+            On("pointermove", e => state.OwnCoordinator.TrackPointerMove(e), ListenerFlags.StopPropagation),
             On("keydown", e =>
             {
                 if (e.Key == "Escape" || e.Key == "ArrowLeft")
@@ -762,6 +992,7 @@ internal static class MenuSubmenu
         }.Render();
         OnCleanup(() =>
         {
+            state.OwnCoordinator.ClearGrace();
             if (ReferenceEquals(state.ContentElement, panelElement))
             {
                 state.ContentElement = null;
@@ -780,6 +1011,7 @@ internal static class MenuSubmenu
             {
                 styleSignal.Value = "";
                 sideSignal.Value = initialSide;
+                state.CurrentSide = initialSide;
             }
         });
         OnWindow("resize", _ => Position(), ListenerFlags.Passive);
@@ -791,8 +1023,11 @@ internal static class MenuSubmenu
     /// A plain item part's attributes with the submenu coordination added: entering the
     /// item (focus, pointer move or click) closes the submenus of its content (the
     /// nearest coordinator), except that a touch pointer move does not (the primitive
-    /// item does not take focus for touch either). With no coordinator in scope this is
-    /// exactly <see cref="Part.WithSlot(string, Content[])"/>.
+    /// item does not take focus for touch either), and a mouse move that stays inside the
+    /// open submenu's pointer grace area (travelling towards the submenu) does not close it
+    /// (the primitive's focus call on that move is also kept from closing it through the
+    /// focus suppression flag). With no coordinator in scope this is exactly
+    /// <see cref="Part.WithSlot(string, Content[])"/>.
     /// </summary>
     /// <param name="slotName">The part's <c>data-slot</c> name.</param>
     /// <param name="attributes">The caller's attributes.</param>
@@ -807,13 +1042,27 @@ internal static class MenuSubmenu
 
         var merged = new Content[attributes.Length + 4];
         merged[0] = Part.Slot(slotName);
-        merged[1] = On("focusin", () => coordinator.Entered(null));
-        merged[2] = On("pointermove", e =>
+        merged[1] = On("focusin", () =>
         {
-            if (e.PointerType != "touch")
+            if (!coordinator.ConsumeFocusCloseSuppression())
             {
                 coordinator.Entered(null);
             }
+        });
+        merged[2] = On("pointermove", e =>
+        {
+            if (e.PointerType == "touch")
+            {
+                return;
+            }
+
+            if (coordinator.IsPointerMovingToSubmenu(e))
+            {
+                coordinator.SuppressNextFocusClose();
+                return;
+            }
+
+            coordinator.Entered(null);
         });
         merged[3] = On("click", () => coordinator.Entered(null));
         Array.Copy(attributes, 0, merged, 4, attributes.Length);

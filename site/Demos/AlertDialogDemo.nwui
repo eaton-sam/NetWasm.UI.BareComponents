@@ -42,6 +42,26 @@
         </AlertDialog>
         <p class="bc-alert-dialog-demo-note">Publishes confirmed: @publishes.</p>
     </div>
+
+    <div class="bc-alert-dialog-demo-block">
+        <h3 class="bc-alert-dialog-demo-heading">Backdrop dismissal, opted in</h3>
+        <p class="bc-alert-dialog-demo-note">The default ignores backdrop clicks; <code>CloseOnBackdrop="@true"</code> on <code>AlertDialogContent</code> opts in. A backdrop click then closes through the shared open signal and reports the user change once.</p>
+        <AlertDialog OnOpenChange="@ApplyBackdropOpenChange">
+            <AlertDialogTrigger class="bc-alert-dialog-trigger">Dismiss on backdrop</AlertDialogTrigger>
+            <AlertDialogContent CloseOnBackdrop="@true" class="bc-alert-dialog-content">
+                <div class="bc-alert-dialog-body">
+                    <div class="bc-alert-dialog-heading">
+                        <AlertDialogTitle class="bc-alert-dialog-title">Dismiss on backdrop?</AlertDialogTitle>
+                        <AlertDialogDescription class="bc-alert-dialog-description">This dialog closes when you click outside its box.</AlertDialogDescription>
+                    </div>
+                    <div class="bc-alert-dialog-actions">
+                        <AlertDialogCancel class="bc-alert-dialog-button-secondary">Keep open</AlertDialogCancel>
+                    </div>
+                </div>
+            </AlertDialogContent>
+        </AlertDialog>
+        <p class="bc-alert-dialog-demo-note">Backdrop status: @backdropStatus. Closes reported: @backdropCloses.</p>
+    </div>
 </section>
 
 @code {
@@ -50,11 +70,22 @@
     private readonly Signal<int> deletions = new(0);
     private readonly Signal<string> confirmStatus = new("none yet");
     private readonly Signal<int> publishes = new(0);
+    private readonly Signal<int> backdropCloses = new(0);
+    private readonly Signal<string> backdropStatus = new("none yet");
 
     private void ApplyConfirmOpen(bool open)
     {
         confirmOpen.Value = open;
         confirmStatus.Value = open ? "opened by the user" : "closed by the user";
+    }
+
+    private void ApplyBackdropOpenChange(bool open)
+    {
+        backdropStatus.Value = open ? "opened by the user" : "closed by the user";
+        if (!open)
+        {
+            backdropCloses.Value++;
+        }
     }
 
     private void Choose(bool delete)

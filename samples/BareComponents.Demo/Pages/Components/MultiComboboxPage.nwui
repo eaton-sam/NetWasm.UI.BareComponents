@@ -9,7 +9,7 @@
             toggles its value as a chip and keeps the list open, Backspace in an empty input
             removes the last value, and a chip's remove button removes its value. As with
             <code>Combobox</code>, <strong>the caller filters</strong> the options by
-            <code>Query</code> (this page folds ASCII case by hand) and renders one chip per
+            <code>Query</code> with <code>TextMatch.Contains</code> and renders one chip per
             value. The values are an ownable triple — <code>Values</code> /
             <code>DefaultValues</code> / <code>OnValuesChange</code> — and with
             <code>Name</code> set, one hidden input per value rides along in a native form
@@ -81,7 +81,7 @@
         var result = new List<Lang>();
         foreach (var lang in Languages)
         {
-            if (ContainsIgnoringCase(lang.Text, text))
+            if (TextMatch.Contains(lang.Text, text))
             {
                 result.Add(lang);
             }
@@ -90,27 +90,4 @@
         return result;
     }
 
-    // ASCII case folding: OrdinalIgnoreCase and ToLowerInvariant would pull the Unicode
-    // tables into the Wasm, so fold 'A'-'Z' by hand (a plain contains, no substring search
-    // beyond that).
-    private static bool ContainsIgnoringCase(string text, string query)
-    {
-        for (var start = 0; start + query.Length <= text.Length; start++)
-        {
-            var i = 0;
-            while (i < query.Length && Fold(text[start + i]) == Fold(query[i]))
-            {
-                i++;
-            }
-
-            if (i == query.Length)
-            {
-                return true;
-            }
-        }
-
-        return query.Length == 0;
-    }
-
-    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
 }

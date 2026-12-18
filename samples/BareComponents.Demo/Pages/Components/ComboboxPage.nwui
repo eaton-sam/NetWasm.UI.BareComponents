@@ -10,8 +10,8 @@
             Enter picks, Escape closes the list (and a second Escape clears input and value).
             <strong>The caller filters</strong>: <code>Query</code> is the input's text and
             this page renders only the languages matching it — keyed by the query, so each new
-            query builds them in order — with a plain ASCII case-insensitive match (folding
-            <code>A</code>–<code>Z</code> by hand, no culture tables). The value is an
+            query builds them in order — with <code>TextMatch.Contains</code>, an ASCII
+            case-insensitive match that pulls in no culture tables. The value is an
             ownable triple — <code>Value</code> / <code>DefaultValue</code> /
             <code>OnValueChange</code>.
         </p>
@@ -85,7 +85,7 @@
         var result = new List<Lang>();
         foreach (var lang in Languages)
         {
-            if (ContainsIgnoringCase(lang.Text, text))
+            if (TextMatch.Contains(lang.Text, text))
             {
                 result.Add(lang);
             }
@@ -94,27 +94,4 @@
         return result;
     }
 
-    // ASCII case folding: OrdinalIgnoreCase and ToLowerInvariant would pull the Unicode
-    // tables into the Wasm, so fold 'A'-'Z' by hand (a plain contains, no substring search
-    // beyond that).
-    private static bool ContainsIgnoringCase(string text, string query)
-    {
-        for (var start = 0; start + query.Length <= text.Length; start++)
-        {
-            var i = 0;
-            while (i < query.Length && Fold(text[start + i]) == Fold(query[i]))
-            {
-                i++;
-            }
-
-            if (i == query.Length)
-            {
-                return true;
-            }
-        }
-
-        return query.Length == 0;
-    }
-
-    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
 }

@@ -148,28 +148,37 @@ OnKeyDown(e => { if (e.Key == "Enter" || e.Key == " ") OpenPicker(); }); // scro
 [JSImport("copyText", "site.interop")] public static extern void CopyText(string text);
 ```
 
-### No content-text reading; caller-side filtering and explicit `TextValue`
+### Filtering is library-owned; no content-text reading; explicit `TextValue`
 - **Affected:** `Combobox`, `MultiCombobox`, `Select`, and menu typeahead in
   `DropdownMenu`/`ContextMenu`/`Menubar`.
-- **Missing:** Primitives cannot read the text of rich item content and do not filter
-  options themselves; typing only updates `Query` and opens the list
-  (`Navigation/Combobox.cs`, `Navigation/MultiCombobox.cs`, `Navigation/Select.cs`). The
-  primitive reads `TextValue` for the trigger text, picked value and typeahead; items
+- **Library-owned filtering (resolved):** `TextMatch` (`TextMatch.cs`, root namespace)
+  provides ASCII case-insensitive `Contains`, `StartsWith` and `Equals` over the registered
+  `Value`/`TextValue` text (`TextMatch.Contains` mirrors Kobalte's default combobox
+  filter). It folds only `'A'`–`'Z'` by an ASCII loop (non-ASCII characters are left
+  untouched), is null/empty-safe, and uses no culture tables; the site and sample demos use
+  it instead of `StringComparison.OrdinalIgnoreCase` or hand-rolled fold loops.
+- **Missing from the primitive:** Primitives cannot read the rendered text of rich item
+  content and do not filter options themselves; typing only updates `Query` and opens the
+  list (`Navigation/Combobox.cs`, `Navigation/MultiCombobox.cs`, `Navigation/Select.cs`).
+  The primitive reads `TextValue` for the trigger text, picked value and typeahead; items
   without it fall back to `Value` (Select/Combobox) or are skipped by typeahead until the
-  primitive reads rendered text (`Overlays/DropdownMenu.cs`).
-- **Workaround:** The caller owns `Query`, filters and renders matching items reactively,
-  keyed by the query so build order matches display order (navigation follows build order,
-  not DOM order). Items with rich content or icons set `TextValue` explicitly.
-- **Impact:** Matching logic lives in application code, and a label differing from `Value`
-  needs `TextValue` or it is matched/displayed by bare value.
+  primitive reads rendered text (`Overlays/DropdownMenu.cs`, issue #83 in the primitive
+  XML docs).
+- **Workaround:** The caller owns `Query`, filters the registered item text with
+  `TextMatch` and renders the matching items reactively, keyed by the query so build order
+  matches display order (navigation follows build order, not DOM order). Items with rich
+  content or icons set `TextValue` explicitly.
+- **Impact:** Reading rendered content text still needs the primitive (#83), and a label
+  differing from `Value` needs `TextValue` or it is matched/displayed by bare value.
+  Matching itself no longer lives in application code.
 - **Example:**
 
 ```razor
 <Combobox Query="@query" DefaultValue="C#">
     <ComboboxContent>
-        @foreach (var lang in Languages.Where(l => Matches(l, query.Value)))
+        @foreach (var lang in Languages.Where(l => TextMatch.Contains(l.Text, query.Value)))
         {
-            <ComboboxItem @key="@(query.Value + "|" + lang)" Value="@lang" TextValue="@lang" />
+            <ComboboxItem @key="@(query.Value + "|" + lang.Value)" Value="@lang.Value" TextValue="@lang.Text" />
         }
         <ComboboxEmpty>No language matches.</ComboboxEmpty>
     </ComboboxContent>
@@ -180,62 +189,108 @@ OnKeyDown(e => { if (e.Key == "Enter" || e.Key == " ") OpenPicker(); }); // scro
 ### Primitive-owned keys: vertical `Menubar` and menu triggers
 - **Affected:** `Menubar` (`Overlays/Menubar.cs`), `ContextMenu` (`Overlays/ContextMenu.cs`).
 - **Missing:** The primitive `MenuTrigger` unconditionally owns ArrowUp/ArrowDown as its
-  open keys, leaving no way for a vertical menubar to use ArrowUp/ArrowDown between
-  triggers while ArrowLeft/Right enter menus (`Overlays/Menubar.cs`,
-  `docs/accessibility.md` M2).
-- **Workaround:** `Menubar` always navigates triggers with ArrowLeft/ArrowRight and
-  Home/End; `Orientation="vertical"` only publishes `data-orientation`/`aria-orientation`.
-  `ContextMenu` adds capture-phase `click`/`keydown` listeners to swallow the primitive
-  trigger's toggle and ArrowDown/ArrowUp/Enter/Space keys, leaving right-click/Shift+F10
-  (`Overlays/ContextMenu.cs`).
-- **Impact:** A vertical menubar's keyboard model does not match APG menubar keys
-  (`M2` open/deferred); arrow keys between triggers stay horizontal.
-- **Example:** `<Menubar Orientation="vertical">` publishes vertical state attributes, but
-  ArrowLeft/ArrowRight still move between triggers while ArrowUp/ArrowDown open a menu.
+  open keys, and the primitive `MenuContent` has no orientation (it always navigates items
+  with ArrowUp/ArrowDown), leaving no way for a vertical menubar to rotate both the trigger
+  row and the open menu's axes (`Overlays/Menubar.cs`, `docs/accessibility.md` M2).
+- **Workaround:** A vertical `Menubar` routes its trigger-row keys itself: a capture-phase
+  `keydown` listener with `StopPropagation` handles ArrowUp/ArrowDown (plus
+  ArrowLeft/ArrowRight, Home/End) between triggers before the primitive trigger's open keys
+  see them, with wrapping, disabled skipping and open-menu switching; Enter/Space still
+  activate the native button. ArrowLeft/ArrowRight keep their horizontal meaning (moving
+  triggers/switching menus). `ContextMenu` adds capture-phase `click`/`keydown` listeners to
+  swallow the primitive trigger's toggle and ArrowDown/ArrowUp/Enter/Space keys, leaving
+  right-click/Shift+F10 (`Overlays/ContextMenu.cs`). Inside an open menu, the primitive
+  always navigates items with ArrowUp/ArrowDown, so ArrowLeft/ArrowRight switch menubar
+  menus in both orientations.
+- **Impact:** A vertical menubar's trigger row now follows the APG menubar keys (up/down,
+  wrapping, Home/End, disabled skipping, switching the open menu). Its open menu does not
+  rotate: items stay ArrowUp/ArrowDown and menu switching inside the content stays
+  ArrowLeft/ArrowRight, where Kobalte rotates the item axis to horizontal and switches
+  menus with ArrowUp/ArrowDown inside the content. A clean trigger-key opt-out belongs in
+  `MenuTrigger` and an `Orientation` on `MenuContent`.
+- **Example:** `<Menubar Orientation="vertical">` moves between triggers with
+  ArrowUp/ArrowDown and ArrowLeft/ArrowRight; inside its open menu ArrowUp/ArrowDown move
+  between items and ArrowLeft/ArrowRight switch menus.
 
-### Regenerated content ids and submenu placement
+### Regenerated content ids, submenu placement and pointer grace
 - **Affected:** `DropdownMenuSubContent`, `ContextMenuSubContent`, `MenubarSubContent`
   via `Overlays/MenuSubmenu.cs` (`DropdownMenu`, `ContextMenu`, `Menubar`).
 - **Missing:** The menu primitive anchors panels to its own trigger element, not to a
-  row, regenerates the content element's id internally, and exposes no submenu placement
-  hook, pointer-grace area or shortcut part (`Overlays/MenuSubmenu.cs`,
-  `Overlays/DropdownMenu.cs`, `Overlays/ContextMenu.cs`, `Overlays/Menubar.cs`).
+  row, regenerates the content element's id internally with no caller id control, and
+  exposes no submenu placement hook or shortcut part. The core `Element` has no attribute
+  read, so the primitive-generated panel id cannot be discovered either
+  (`Overlays/MenuSubmenu.cs`, `Overlays/DropdownMenu.cs`, `Overlays/ContextMenu.cs`,
+  `Overlays/Menubar.cs`). Kobalte's pointer grace area is ported locally.
 - **Workaround:** Submenu placement is computed locally next to the trigger row (flipping
-  on collision); sub triggers omit `aria-controls` because the primitive overwrites the
-  panel id (they still use `aria-labelledby`); shortcut hints are labelled markup; there
-  is no pointer-grace area.
-- **Impact:** Submenu placement is library code, `aria-controls` is absent on sub
-  triggers, a diagonal pointer path closes the submenu, and shortcuts are visual only.
-- **Example:** `<DropdownMenuSubContent Side="right" Align="start">` places itself from the
-  row; shortcut content is plain labelled markup such as
-  `<DropdownMenuItem>Copy <span aria-hidden="true">Ctrl+C</span></DropdownMenuItem>`.
+  on collision). The pointer grace area is ported from Kobalte: each menu content tracks
+  the horizontal pointer direction on `pointermove`, a sub trigger's `pointerleave` builds
+  the safe polygon from the leave point and the open panel's rect
+  (`getPointerGraceArea`, 5px offset and rotated content corners for the placement side),
+  clears it after 300 ms, and parent items inside the polygon in the matching direction do
+  not close the submenu (their focus close is suppressed for that move). Sub triggers omit
+  `aria-controls` because the primitive overwrites the panel id and the id cannot be read or
+  set (they still use `aria-labelledby`); shortcut hints are labelled markup.
+- **Impact:** A diagonal pointer path from a sub trigger to its open submenu keeps it open
+  (dropping the submenu only outside the polygon or after the 300 ms timer). Submenu
+  placement is library code, `aria-controls` is absent on sub triggers, and shortcuts are
+  visual only.
+- **Example:** `<MenubarSubContent Side="right" Align="start">` places itself from the
+  row and gets a grace polygon while open; shortcut content is plain labelled markup such
+  as `<MenubarItem>Copy <span aria-hidden="true">Ctrl+C</span></MenubarItem>`.
 
-### Missing parts and seams: Popover, Collapsible, Tabs, Dialog/AlertDialog, NavigationMenu
-- **Affected:** `Popover`, `HoverCard`, `Collapsible`, `Tabs`, `Accordion`, `Dialog`,
+### Missing parts and seams: Popover, Tabs, Dialog/AlertDialog, NavigationMenu
+- **Affected:** `Popover`, `HoverCard`, `Tabs`, `Accordion`, `Dialog`,
   `AlertDialog`, `Drawer`, `NavigationMenu`.
-- **Popover Anchor:** NwUi 0.22 has no separate anchor part, so `PopoverTrigger` is the
-  anchor; no `Portal` (content is a native top-layer popover), no `Title`/`Description`
-  parts, and no `onOpenAutoFocus`/`onCloseAutoFocus`/`onEscapeKeyDown`/outside-interaction
-  handler props (the primitive does not expose them; same handler gap on `Dialog`,
-  `AlertDialog`, `Drawer`, `DropdownMenu`). *Impact:* no anchoring to a separate element;
-  give content `aria-label`/`aria-labelledby` yourself (`Overlays/Popover.cs`).
-- **Collapsible parts:** The primitive renders trigger and panel itself with no seam to
-  attach caller attributes or `data-slot`, so there are no `Root`/`Trigger`/`Content`
-  parts. `Collapsible` uses the primitive's two-slot API (`Trigger` + `ChildContent`), puts
-  `data-slot="collapsible"` on the one part carrying caller attributes, and styles through
-  root selectors; no `--kb-collapsible-content-height`/`-width` variables or height
-  animation (`Overlays/Collapsible.cs`).
-- **Tabs:** No `Indicator` part, activation is always automatic (no manual mode), no root
-  `disabled` prop (per-tab only), ids are generated so `Tab.Value` must stay id-safe, and
-  orientation is published only on root and list (`Navigation/Tabs.cs`).
-- **AlertDialog backdrop:** The primitive hard-codes "backdrop click does not close", so
-  there is no `CloseOnBackdrop` prop (`Overlays/AlertDialog.cs`).
+- **Popover parts (resolved locally; anchor workaround):** `PopoverTitle` and
+  `PopoverDescription` are implemented locally as `h2`/`p` parts whose ids derive from the
+  root's `UseId` and whose registration wires the content's reactive
+  `aria-labelledby`/`aria-describedby`. `PopoverAnchor` is implemented locally without
+  moving the visible trigger: a hidden, `aria-hidden` proxy `PopoverTrigger`
+  (`data-slot="popover-anchor-proxy"`) is fixed over the anchor's measured rectangle and
+  re-measured on open, initial mount, window resize/scroll and anchor resize, and focus
+  restored to the proxy moves to the visible trigger (`Overlays/Popover.cs`). The primitive
+  still has no separate anchor part, so the clean fix remains an anchor part / `anchorRef`
+  on `NwUi.Primitives.Popover`; the proxy is an extra hidden element and a layout shift that
+  triggers no resize or scroll is picked up only on the next positioning event. There is no
+  `Portal` (content is a native top-layer popover) and still no
+  `onOpenAutoFocus`/`onCloseAutoFocus`/`onEscapeKeyDown`/outside-interaction handler props
+  (the primitive does not expose them; same handler gap on `Dialog`, `AlertDialog`,
+  `Drawer`, `DropdownMenu`). *Impact:* title/description naming and separate anchoring work
+  through the wrapper; use `aria-label` only when no `PopoverTitle` is rendered.
+- **Collapsible parts (resolved locally):** The primitive renders trigger and panel itself
+  with no seam to attach caller attributes or `data-slot`. `Collapsible` therefore no longer
+  wraps `NwUi.Primitives.Disclosure`: the library implements the disclosure locally as
+  `Collapsible`, `CollapsibleTrigger` and `CollapsibleContent` parts, with caller attributes
+  and `data-slot` on every part and `--nwui-collapsible-content-height` measured with
+  `GetRect`/`OnResize` while open (`Overlays/Collapsible.cs`). The primitive gap remains;
+  the local parts keep the closed content mounted with `hidden` unless `ForceMount` and
+  publish only the height variable (no width variable).
+- **Tabs parts/props (resolved locally):** The primitive `Tabs` has no `Indicator` part, no
+  manual activation mode, no root `disabled` prop, no id control and publishes orientation only on
+  the root and list. `Tabs` therefore no longer wraps `NwUi.Primitives.Tabs`: the library
+  implements `Tabs`, `TabList`, `Tab`, `TabPanel` and `TabsIndicator` locally
+  (`Navigation/Tabs.cs`) with `Orientation`, `ActivationMode`, root `Disabled`, `Dir`, ids from
+  one root `UseId`, orientation/data-selected on every part, and indicator geometry published as
+  CSS custom properties measured with `GetRect`/`OnResize` (the `NavigationMenu` pattern). The
+  primitive itself still lacks these options and seams.
+- **AlertDialog backdrop (resolved locally in the wrapper):** The primitive hard-codes
+  "backdrop click does not close" and its `AlertDialogContent` has no `CloseOnBackdrop`
+  prop. The wrapper now exposes `CloseOnBackdrop` on `AlertDialogContent` (a `Prop<bool>`,
+  `false` by default, matching Kobalte's alert dialog) and detects a backdrop press/click on
+  the dialog element itself, checking the pointer against the dialog's box with `GetRect` so
+  a click on the dialog's own padding is not a backdrop click. It closes through the shared
+  open signal and reports the user change once without re-entering the primitive, whose own
+  callback does not fire (`Overlays/AlertDialog.cs`). The clean fix remains a
+  `CloseOnBackdrop` prop on the primitive's `AlertDialogContent`, like
+  `DialogContent.CloseOnBackdrop`.
 - **NavigationMenu:** `NwUi.Primitives.Popover` keeps closed content in the DOM, which
   does not fit the indicator/viewport model; the component renders its own panels and
   computes viewport/indicator geometry and CSS variables locally (`Overlays/NavigationMenu.cs`).
 - **Example:** `<Popover><PopoverTrigger>Open</PopoverTrigger><PopoverContent
-  aria-label="Filters" Side="bottom">…</PopoverContent></Popover>` — the trigger is also the
-  anchor, and the content needs its own accessible name.
+  Side="bottom"><PopoverTitle>Filters</PopoverTitle><PopoverDescription>Narrow the
+  list.</PopoverDescription>…</PopoverContent></Popover>` — the trigger is the anchor unless
+  a `PopoverAnchor` is rendered, and the title/description parts name and describe the
+  content while they are rendered.
 
 ## What could be solved without NwUi.Primitives
 The table splits the remaining limitations into the work this library can do itself with the
@@ -257,25 +312,28 @@ pinned `NetWasm.UI.XML` and `NetWasm.UI.Primitives.XML` docs (0.22.0).
 | 7 | Target queries — `Drawer` swipe guard (`Overlays/Drawer.cs`) | needs core | Tag/attribute/ancestor query by target node id. `DomEvent.TargetId` is only an integer and `Element.Contains` needs a handle; arbitrary caller controls cannot be inspected. |
 | 8 | Form-reset notification — `TextField`, `Checkbox`, `Switch`, `RadioGroup`, `NumberField`, `Rating`, `OTPField`, `DateField`, `TimeField`, `ColorField`, Color widgets, `Slider` (`Forms/TextField.cs`, `Forms/NumberField.cs`, `Pointer/Slider.cs`, …) | needs core | A reset notification (or target-to-form association); without it a custom control cannot tell that its owning `<form>` reset. |
 | 9 | Clipboard-text API — `OTPField` paste (`Forms/OTPField.cs`), site copy buttons (`site/SiteJs.cs`, `site/site.interop.mjs`) | needs core | Clipboard read/write in the core (or explicit JS interop; plain C# has no clipboard API). |
-| 10 | Content text reading/filtering — `Combobox`, `MultiCombobox`, `Select`, menu typeahead in `DropdownMenu`/`ContextMenu`/`Menubar` (`Navigation/Combobox.cs`, `Navigation/MultiCombobox.cs`, `Navigation/Select.cs`, `Overlays/DropdownMenu.cs`) | ours to fix + needs primitive change | Filtering over registered `Value`/`TextValue` can be owned by the library wrapper (it can always own `Query`); reading rendered content and primitive typeahead/trigger text needs the primitive to expose item text (#83 in the primitive XML). |
-| 11 | Primitive-owned keys: vertical `Menubar` and menu triggers — `Menubar`, `ContextMenu` (`Overlays/Menubar.cs`, `Overlays/ContextMenu.cs`, `docs/accessibility.md` M2) | ours to fix + needs primitive change | `ContextMenu` already proves capture-phase listeners with `StopPropagation` can suppress the primitive trigger; the same pattern can route vertical menubar keys. A clean trigger-key opt-out belongs in `MenuTrigger`. |
-| 12 | Regenerated content ids and submenu placement — `DropdownMenuSubContent`, `ContextMenuSubContent`, `MenubarSubContent` (`Overlays/MenuSubmenu.cs`, `Overlays/DropdownMenu.cs`, `Overlays/ContextMenu.cs`, `Overlays/Menubar.cs`) | ours to fix + needs primitive change | Submenu placement and pointer-grace timing are library-side (rects + timers); `aria-controls` needs the primitive's content id to be controllable/exposed, and a row/virtual anchor belongs in `AnchoredPanel`. |
-| 13 | Popover missing parts — `Popover`, `HoverCard` (`Overlays/Popover.cs`, `Overlays/HoverCard.cs`) | ours to fix + needs primitive change | Title/Description parts can be added locally (markup + ids wired through attributes; `Portal` is not needed for a native popover). A separate Anchor needs a primitive `Popover` anchor part/anchor prop. |
+| 10 | Content text reading/filtering — `Combobox`, `MultiCombobox`, `Select`, menu typeahead in `DropdownMenu`/`ContextMenu`/`Menubar` (`Navigation/Combobox.cs`, `Navigation/MultiCombobox.cs`, `Navigation/Select.cs`, `Overlays/DropdownMenu.cs`) | resolved locally for filtering + needs primitive change | `TextMatch` (`TextMatch.cs`) owns ASCII case-insensitive `Contains`/`StartsWith`/`Equals` over registered `Value`/`TextValue`, and the demos use it. Reading rendered content and primitive typeahead/trigger text still needs the primitive to expose item text (#83 in the primitive XML). |
+| 11 | Primitive-owned keys: vertical `Menubar` and menu triggers — `Menubar`, `ContextMenu` (`Overlays/Menubar.cs`, `Overlays/ContextMenu.cs`, `docs/accessibility.md` M2) | resolved locally for trigger row + needs primitive change | Vertical `Menubar` now routes ArrowUp/ArrowDown/Left/Right/Home/End between triggers in a capture-phase keydown listener with `StopPropagation` (the `ContextMenu` pattern), suppressing the primitive trigger's open keys; `ContextMenu` already suppresses its trigger the same way. Inside an open menu the primitive `MenuContent` has no orientation, so menu-axis rotation needs the primitive; a clean trigger-key opt-out belongs in `MenuTrigger`. |
+| 12 | Regenerated content ids and submenu placement — `DropdownMenuSubContent`, `ContextMenuSubContent`, `MenubarSubContent` (`Overlays/MenuSubmenu.cs`, `Overlays/DropdownMenu.cs`, `Overlays/ContextMenu.cs`, `Overlays/Menubar.cs`) | resolved locally for pointer grace + needs primitive change | Pointer grace is ported locally (content pointer direction, safe polygon from the trigger leave point and open panel rect, 300 ms timer, item close/focus suppression). Submenu placement is library-side; `aria-controls` still needs the primitive's content id to be controllable/exposed (and the core has no attribute read), and a row/virtual anchor belongs in `AnchoredPanel`. |
+| 13 | Popover missing parts — `Popover`, `HoverCard` (`Overlays/Popover.cs`, `Overlays/HoverCard.cs`) | resolved locally | `PopoverTitle`/`PopoverDescription` are local parts whose ids derive from the root `UseId` and wire the content's `aria-labelledby`/`aria-describedby`; `PopoverAnchor` anchors through a hidden proxy trigger fixed over the anchor's measured rect (re-measured on open, resize, scroll and anchor resize) without moving the visible trigger. `Portal` is not needed for a native popover. A primitive `Popover` anchor part/anchorRef would still remove the proxy and its re-measure timing limits. |
 | 14 | Overlay handler props — `Popover`, `Dialog`, `AlertDialog`, `Drawer`, `DropdownMenu` (`Overlays/Popover.cs`, `Overlays/Dialog.cs`, `Overlays/AlertDialog.cs`, `Overlays/Drawer.cs`, `Overlays/DropdownMenu.cs`) | needs primitive change | Auto-focus, Escape-keydown and outside-interaction callbacks must come from the primitive; its content types expose no such props. |
-| 15 | Collapsible parts/seams — `Collapsible` (`Overlays/Collapsible.cs`) | ours to fix + needs primitive change | A local disclosure (button + panel + open signal) would provide `Root`/`Trigger`/`Content` and CSS variables; keeping `NwUi.Primitives.Disclosure` needs attribute/slot seams on its trigger and panel. |
-| 16 | Tabs parts/props — `Tabs`, `Tab`, `TabPanel` (`Navigation/Tabs.cs`) | ours to fix + needs primitive change | The wrapper can publish orientation on tabs/panels, propagate root `Disabled` through context, and measure an indicator locally (as `NavigationMenu` does). Manual activation and id control need the primitive's tabs options. |
-| 17 | AlertDialog backdrop — `AlertDialog` (`Overlays/AlertDialog.cs`) | ours to fix + needs primitive change | The wrapper can detect a backdrop click on the native dialog (target check + `GetRect`) and write the shared open state; the clean fix is `CloseOnBackdrop` on `AlertDialogContent`, matching `DialogContent`. |
+| 15 | Collapsible parts/seams - `Collapsible` (`Overlays/Collapsible.cs`) | resolved locally | `Collapsible` no longer wraps `NwUi.Primitives.Disclosure`: it implements `Collapsible`/`CollapsibleTrigger`/`CollapsibleContent` locally with caller attributes, `data-slot` and the `--nwui-collapsible-content-height` variable. The primitive itself still lacks attribute/slot seams. |
+| 16 | Tabs parts/props — `Tabs`, `Tab`, `TabPanel`, `TabsIndicator` (`Navigation/Tabs.cs`) | resolved locally | `Tabs` no longer wraps `NwUi.Primitives.Tabs`: it implements `Tabs`/`TabList`/`Tab`/`TabPanel`/`TabsIndicator` locally with `Orientation`, `ActivationMode`, root `Disabled`, `Dir`, one root id, orientation/data-selected on every part and indicator geometry measured with `GetRect`/`OnResize`. The primitive itself still lacks these options and seams. |
+| 17 | AlertDialog backdrop — `AlertDialog` (`Overlays/AlertDialog.cs`) | resolved locally | The wrapper now exposes `CloseOnBackdrop` (default `false`, matching Kobalte) on `AlertDialogContent`, detects a backdrop press/click on the native dialog (target check + `GetRect`), and closes through the shared open signal reporting once. The clean fix remains `CloseOnBackdrop` on the primitive `AlertDialogContent`, matching `DialogContent`. |
 | 18 | NavigationMenu popover mismatch — `NavigationMenu` (`Overlays/NavigationMenu.cs`) | ours to fix | Already solved locally: the component renders its own panels, viewport, indicator and CSS variables because a primitive popover keeps closed content mounted. No framework change required. |
 
 **Counts (18 limitations, counting both fully and partly):**
 
 - **resolved in 0.22.0:** 1 (row 1).
+- **resolved locally:** 4 (rows 13, 15, 16 and 17).
 - **needs core:** 8 (8 fully core-reliant; rows 2–9).
-- **needs primitive change:** 8 (1 fully primitive-reliant, row 14; 7 partly, rows 10–13 and 15–17).
-- **ours to fix:** 8 (1 fully ours, row 18; 7 partly, rows 10–13 and 15–17).
+- **needs primitive change:** 4 (1 fully primitive-reliant, row 14; 3 partly, rows 10–12).
+- **ours to fix:** 1 (row 18).
 
-Rows 10–13 and 15–17 are the seven combinations (ours + primitive); rows 2–9 are core-only,
-row 14 is primitive-only and row 18 is ours-only.
+Rows 10–12 are resolved locally where this library can help (filtering via `TextMatch` for
+row 10, the vertical trigger row for row 11, pointer grace for row 12) and each still needs the
+primitive for the remainder (rendered item text #83, menu orientation, content id); rows 2–9
+are core-only, row 14 is primitive-only and row 18 is ours-only.
 
 ## Required NetWasm.UI changes
 These are the remaining additions the framework would need, checked against the 0.22.0 package
@@ -332,29 +390,44 @@ below are still absent.
   `ContextMenu` drop its hidden second trigger.
 - **Menu content id control (submenus, row 12):** let `MenuContent` accept a caller id (or
   expose its generated id) so a sub trigger can point `aria-controls` at it. The primitive
-  generates the id internally; `MenuContent` has only placement props.
+  generates the id internally and applies it after caller attributes (`Splat` then `Id`);
+  `MenuContent` has only placement props, and the core `Element` has no attribute read, so
+  the library cannot read or set the rendered panel's id.
+- **Menu content orientation (vertical `Menubar`, row 11):** let `MenuContent` accept the
+  menu orientation so a vertical menubar's open menu can rotate its item axis to
+  ArrowLeft/ArrowRight and switch menus with ArrowUp/ArrowDown, as Kobalte does. The
+  primitive always navigates items vertically.
 - **Trigger click/keydown opt-out (`Menubar`/`ContextMenu`, row 11):** let `MenuTrigger` opt
   out of the left-click toggle and the ArrowUp/ArrowDown/Enter/Space open keys (or configure
-  its open keys). `MenuTrigger` has no such props; the primitive unconditionally owns them.
+  its open keys). `MenuTrigger` has no such props; the primitive unconditionally owns them,
+  so `Menubar` (vertical trigger row) and `ContextMenu` suppress them with capture-phase
+  listeners.
 - **Item text exposure for typeahead/selection (`Combobox`, `MultiCombobox`, `Select`, menu
   typeahead, row 10):** read the rendered item content (or expose an item text accessor) when
   `TextValue` is not set, for typeahead, picked/trigger text. `TextValue` already exists on
   menu/select/combobox items, but the primitive cannot read content text (the primitive XML
-  references issue #83) and does not filter options itself.
-- **Disclosure attribute/slot seams (`Collapsible`, row 15):** accept caller attributes,
-  data slots and content hooks for the trigger and panel (and optionally content-size CSS
-  variables). `Disclosure` exposes only `Open`/`DefaultOpen`/`OnOpenChange`/`Disabled`,
-  `Trigger` and `ChildContent`; its trigger/panel markup has no seam.
-- **Tabs options/parts (`Tabs`, row 16):** add manual activation mode, root-level `Disabled`,
-  an indicator part (or selected-tab geometry/CSS variables), and id control/prefix (the
-  current ids are generated and `Tab.Value` must be id-safe). `Tabs` currently has only
-  `Value`/`DefaultValue`/`OnValueChange`/`Vertical`/`Dir`, and `Tab.Disabled` is per tab.
+  references issue #83) and does not filter options itself; filtering over registered
+  `TextValue` is now owned by the library's `TextMatch` helper.
+- **Disclosure attribute/slot seams (`Collapsible`, row 15; no longer needed by the library):**
+  accept caller attributes, data slots and content hooks for the trigger and panel (and
+  optionally content-size CSS variables). `Disclosure` exposes only
+  `Open`/`DefaultOpen`/`OnOpenChange`/`Disabled`, `Trigger` and `ChildContent`; its
+  trigger/panel markup has no seam, so `Collapsible` now implements the disclosure locally.
+- **Tabs options/parts (`Tabs`, row 16; no longer needed by the library):** the primitive
+  `Tabs` still lacks manual activation mode, root-level `Disabled`, an indicator part (or
+  selected-tab geometry/CSS variables) and id control/prefix, and still has only
+  `Value`/`DefaultValue`/`OnValueChange`/`Vertical`/`Dir` with per-tab `Tab.Disabled`. `Tabs` in
+  this library now implements those locally.
 - **Popover `Anchor` part (row 13):** allow a separate anchor element for
   `PopoverContent` instead of always using `PopoverTrigger`. `Primitives.Popover` has only
-  `PopoverTrigger`, `PopoverContent` and `PopoverClose`; no `Anchor` part.
+  `PopoverTrigger`, `PopoverContent` and `PopoverClose`; no `Anchor` part. The library now
+  implements `PopoverAnchor` with a hidden proxy trigger, so a primitive anchor part or
+  `anchorRef` would remove that proxy and its re-measure timing limits.
 - **AlertDialog backdrop-dismiss prop (row 17):** add `CloseOnBackdrop` to
   `AlertDialogContent` (or its root) like `DialogContent.CloseOnBackdrop` already exists;
-  `AlertDialogContent` currently hard-codes no backdrop close.
+  `AlertDialogContent` currently hard-codes no backdrop close. The library wrapper now
+  exposes `CloseOnBackdrop` and detects backdrop clicks itself; the primitive prop would let
+  the same rule live in the primitive's dialog parts.
 - **Overlay event-handler hooks (row 14):** add handler props for auto-focus on open, focus
   restore/callbacks on close, Escape keydown and outside interaction on the overlay content
   (Popover, Dialog, AlertDialog, Drawer, menu). `DialogContent`/`PopoverContent` expose only

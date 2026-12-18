@@ -5,8 +5,9 @@ namespace NetWasm.UI.BareComponents.BrowserTests;
 
 /// <summary>
 /// Overlays / Collapsible: the trigger toggles <c>aria-expanded</c>/<c>data-state</c> and the
-/// panel's <c>hidden</c> attribute, caller writes do not fire the change callback, and the
-/// open-by-default and disabled collapsibles render their states.
+/// panel's <c>hidden</c> attribute, the open panel publishes its measured height as
+/// <c>--nwui-collapsible-content-height</c>, Space/Enter toggle once, caller writes do not fire
+/// the change callback, and the open-by-default and disabled collapsibles render their states.
 /// </summary>
 [Collection("Browser")]
 public sealed class CollapsibleBrowserTests
@@ -38,9 +39,11 @@ public sealed class CollapsibleBrowserTests
 
         await page.ExpectAttributeAsync(root, "class", "bc-collapsible");
         await page.ExpectAttributeAsync(root, "data-state", "closed");
+        await page.ExpectAttributeAsync(trigger, "data-slot", "collapsible-trigger");
         await page.ExpectAttributeAsync(trigger, "type", "button");
         await page.ExpectAttributeAsync(trigger, "aria-expanded", "false");
         await page.ExpectAttributeAsync(trigger, "data-state", "closed");
+        await page.ExpectAttributeAsync(panel, "data-slot", "collapsible-content");
         await page.ExpectAttributeAsync(panel, "data-state", "closed");
         await page.ExpectAttributeAsync(panel, "hidden", "");
         Assert.Equal(await panel.GetAttributeAsync("id"), await trigger.GetAttributeAsync("aria-controls"));
@@ -57,6 +60,9 @@ public sealed class CollapsibleBrowserTests
         await page.ExpectAttributeAsync(panel, "hidden", null);
         Assert.True(await panel.IsVisibleAsync(), "The open collapsible panel must be visible.");
         await BrowserAssertions.ExpectTextContainsAsync(status, "opened by the user", "collapsible status");
+        var panelHeight = (await page.RectAsync(panel)).Height;
+        await InteractionBrowserHelpers.ExpectStyleVarNearAsync(
+            panel, "--nwui-collapsible-content-height", panelHeight, 1, "collapsible content height");
 
         await page.ClickAsync(trigger);
         await page.ExpectAttributeAsync(root, "data-state", "closed");
@@ -65,6 +71,8 @@ public sealed class CollapsibleBrowserTests
         await page.ExpectAttributeAsync(panel, "hidden", "");
         Assert.False(await panel.IsVisibleAsync(), "The closed collapsible panel must be hidden again.");
         await BrowserAssertions.ExpectTextContainsAsync(status, "closed by the user", "collapsible status");
+        Assert.Equal("", await panel.EvaluateAsync<string>(
+            "el => el.style.getPropertyValue('--nwui-collapsible-content-height')"));
 
         // The page's signal writes toggle the panel without firing the user callback.
         await page.ClickAsync(openButton);
@@ -80,6 +88,20 @@ public sealed class CollapsibleBrowserTests
         await page.ExpectAttributeAsync(panel, "hidden", "");
         Assert.False(await panel.IsVisibleAsync(), "The caller-closed panel must be hidden.");
         await BrowserAssertions.ExpectTextContainsAsync(status, "closed by the user", "collapsible status after a caller close");
+
+        // Keyboard: Space and Enter toggle once (the browser's synthetic click after the key
+        // press must not toggle a second time).
+        await trigger.FocusAsync();
+        await page.PressAsync("Space");
+        await page.ExpectAttributeAsync(root, "data-state", "open");
+        await page.ExpectAttributeAsync(trigger, "aria-expanded", "true");
+        await page.ExpectAttributeAsync(panel, "hidden", null);
+        await BrowserAssertions.ExpectTextContainsAsync(status, "opened by the user", "collapsible status after Space");
+        await page.PressAsync("Enter");
+        await page.ExpectAttributeAsync(root, "data-state", "closed");
+        await page.ExpectAttributeAsync(trigger, "aria-expanded", "false");
+        await page.ExpectAttributeAsync(panel, "hidden", "");
+        await BrowserAssertions.ExpectTextContainsAsync(status, "closed by the user", "collapsible status after Enter");
 
         // Second block: open by default toggles closed and open; the disabled trigger stays closed.
         var second = blocks.Nth(1);
