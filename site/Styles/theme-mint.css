@@ -29,11 +29,15 @@ html[data-theme="light"] {
     radial-gradient(860px 480px at -8% 8%, #f5f5f5 0%, transparent 55%),
     #fafafa;
   --mint-header-bg: rgba(255, 255, 255, 0.8);
+  --mint-header-border: #e5e5e5;
   --mint-card-bg: rgba(255, 255, 255, 0.84);
   --mint-card-border: #e5e5e5;
   --mint-card-shadow: 0 10px 28px -24px rgba(0, 0, 0, 0.22);
   --mint-card-hover-shadow: 0 14px 32px -22px rgba(0, 0, 0, 0.28);
   --mint-pill-shadow: 0 6px 16px -7px rgba(0, 0, 0, 0.25);
+  --menu-bg: #ffffff;
+  --menu-ink: #171717;
+  --menu-border: #e5e5e5;
   color-scheme: light;
 }
 
@@ -62,11 +66,15 @@ html[data-theme="dark"] {
     radial-gradient(880px 480px at -8% 6%, rgba(255, 255, 255, 0.025) 0%, transparent 55%),
     #0a0a0a;
   --mint-header-bg: rgba(10, 10, 10, 0.82);
+  --mint-header-border: rgba(255, 255, 255, 0.07);
   --mint-card-bg: linear-gradient(180deg, rgba(23, 23, 23, 0.94), rgba(16, 16, 16, 0.94));
   --mint-card-border: #262626;
   --mint-card-shadow: 0 6px 16px -16px rgba(0, 0, 0, 0.45);
   --mint-card-hover-shadow: 0 8px 18px -16px rgba(0, 0, 0, 0.55);
   --mint-pill-shadow: 0 4px 10px -8px rgba(0, 0, 0, 0.5);
+  --menu-bg: #111111;
+  --menu-ink: #f5f5f5;
+  --menu-border: #262626;
   color-scheme: dark;
 }
 
@@ -81,7 +89,7 @@ html[data-theme] header {
   z-index: 40;
   background: var(--mint-header-bg);
   backdrop-filter: blur(14px) saturate(1.35);
-  border-color: var(--color-zinc-200);
+  border-color: var(--mint-header-border);
 }
 html[data-theme] header > div > a:first-child {
   background: linear-gradient(95deg, var(--mint-accent), var(--mint-accent-2));
@@ -93,6 +101,48 @@ html[data-theme] header nav a:hover,
 html[data-theme] header nav button:hover {
   background: var(--mint-accent-soft);
   color: var(--mint-accent-strong);
+}
+
+/* Mobile navigation drawer (the library Drawer, a native modal <dialog> shown from the right). */
+html:has(dialog.site-menu-drawer[data-state="open"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+dialog.site-menu-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  width: min(20.5rem, 86vw);
+  max-width: 86vw;
+  height: 100%;
+  max-height: 100%;
+  border: 0;
+  border-left: 1px solid var(--menu-border);
+  background: var(--menu-bg);
+  color: var(--menu-ink);
+  font: inherit;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+dialog.site-menu-drawer::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(2px);
+}
+html[data-theme] [data-site-menu] a:hover,
+html[data-theme] [data-site-menu] button:hover {
+  background: var(--mint-accent-soft);
+  color: var(--mint-accent-strong);
+}
+html[data-theme] [data-site-menu] a.bg-zinc-900 {
+  background: linear-gradient(135deg, var(--mint-accent), var(--mint-accent-2)) !important;
+  color: var(--mint-accent-ink) !important;
+  font-weight: 600;
+  box-shadow: var(--mint-pill-shadow);
+}
+html[data-theme] [data-site-menu] .site-group-label {
+  color: var(--mint-label) !important;
+  letter-spacing: 0.14em;
 }
 
 /* Accent active pills in both header and sidebar. */
